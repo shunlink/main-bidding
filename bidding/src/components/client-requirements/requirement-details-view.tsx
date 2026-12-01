@@ -69,6 +69,10 @@ export function RequirementDetailsView({
               value={formatDateTime(requirement.timing.deliveryBy)}
             />
             <DetailRow
+              label="Bid window"
+              value={`${requirement.timing.bidDurationHours} hours after admin starts (minimum 2h, closes 1h before pickup)`}
+            />
+            <DetailRow
               label="Quantity"
               value={`${requirement.quantity} ${requirement.quantityUnit}`}
             />

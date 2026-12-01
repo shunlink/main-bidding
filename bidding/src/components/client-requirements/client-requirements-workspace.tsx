@@ -366,7 +366,13 @@ export function ClientRequirementsWorkspace({
               title: selected.title,
               pickup: selected.pickup,
               destination: selected.destination,
-              timing: selected.timing,
+              timing: {
+                ...selected.timing,
+                bidDurationHours:
+                  selected.timing.bidDurationHours >= 2
+                    ? selected.timing.bidDurationHours
+                    : 6,
+              },
               materialDescription: selected.materialDescription,
               quantity: selected.quantity,
               quantityUnit: selected.quantityUnit,

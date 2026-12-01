@@ -1,7 +1,14 @@
 import { z } from "zod";
 
+import {
+  MIN_BID_DURATION_HOURS,
+  PICKUP_CLOSE_BUFFER_HOURS,
+} from "@/lib/auction/auction-close-schedule";
+
 import { deriveRequirementTitle } from "./derive-requirement-title";
 import { REQUIREMENT_STATUSES, VEHICLE_TYPES } from "./types";
+
+const MS_PER_HOUR = 60 * 60 * 1000;
 
 const locationSchema = z.object({
   label: z.string().trim().min(3, "Enter a location name or address (min 3 characters)"),
@@ -21,6 +28,14 @@ const timingSchema = z
   .object({
     pickupAt: z.string().min(1, "Pickup date and time is required"),
     deliveryBy: z.string().optional(),
+    bidDurationHours: z.coerce
+      .number({ invalid_type_error: "Bid window hours is required" })
+      .int("Bid window must be a whole number of hours")
+      .min(
+        MIN_BID_DURATION_HOURS,
+        `Bid window must be at least ${MIN_BID_DURATION_HOURS} hours`,
+      )
+      .max(168, "Bid window cannot exceed 168 hours (1 week)"),
   })
   .superRefine((value, ctx) => {
     const pickup = Date.parse(value.pickupAt);
@@ -31,6 +46,24 @@ const timingSchema = z
         path: ["pickupAt"],
       });
       return;
+    }
+    const now = Date.now();
+    if (pickup <= now) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "Pickup must be in the future",
+        path: ["pickupAt"],
+      });
+    }
+    const minPickupMs =
+      now +
+      (value.bidDurationHours + PICKUP_CLOSE_BUFFER_HOURS) * MS_PER_HOUR;
+    if (pickup < minPickupMs) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: `Pickup must be at least ${value.bidDurationHours + PICKUP_CLOSE_BUFFER_HOURS} hours from now (bid window + 1h buffer before pickup)`,
+        path: ["pickupAt"],
+      });
     }
     if (value.deliveryBy) {
       const delivery = Date.parse(value.deliveryBy);
@@ -120,7 +153,7 @@ export type RequirementFormFieldErrors = {
   additionalInstructions?: string;
   pickup?: Partial<Record<keyof z.infer<typeof locationSchema>, string>>;
   destination?: Partial<Record<keyof z.infer<typeof locationSchema>, string>>;
-  timing?: Partial<Record<"pickupAt" | "deliveryBy", string>>;
+  timing?: Partial<Record<"pickupAt" | "deliveryBy" | "bidDurationHours", string>>;
 };
 
 function mapRequirementFormIssues(

@@ -12,6 +12,7 @@ type StandingPayload = {
   currentLowestPrice: number | null;
   auctionStatus: string;
   vendorsUnlocked: boolean;
+  scheduledCloseAt?: string | null;
 };
 
 type VendorAuctionLevelStandingProps = {
@@ -52,6 +53,7 @@ export function VendorAuctionLevelStanding({
       currentLowestPrice: body.currentLowestPrice ?? null,
       auctionStatus: body.auctionStatus,
       vendorsUnlocked: body.vendorsUnlocked ?? true,
+      scheduledCloseAt: body.scheduledCloseAt ?? null,
     };
     setStanding(next);
     onStandingUpdate?.(next);

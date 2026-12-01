@@ -104,6 +104,7 @@ export function VendorRequirementDetailView({
         auctionId={detail.auctionId}
         auctionCurrentLowestPrice={detail.auctionCurrentLowestPrice}
         auctionOpeningPhase={detail.auctionOpeningPhase}
+        auctionScheduledCloseAt={detail.auctionScheduledCloseAt}
       />
 
       <div className="min-w-0 space-y-3">

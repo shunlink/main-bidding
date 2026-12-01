@@ -1,7 +1,16 @@
 import type { AuctionStatus } from "@prisma/client";
 import Decimal from "decimal.js";
 
+import {
+  assertCanStartAuction,
+  assertValidBidDurationHours,
+  isAuctionPastClose,
+} from "@/lib/auction/auction-close-schedule";
 import { nextAuctionStatusForAction } from "@/lib/auction/lifecycle";
+import {
+  openingBidSkipNote,
+  placeAutomatedOpeningBid,
+} from "@/lib/auction/opening-bid-automation";
 import { publishAuctionClosed } from "@/lib/auction/events";
 import {
   assertVendorEligibleForClientCuration,
@@ -29,9 +38,27 @@ import { parseMoneyAmount } from "@/lib/pricing/policy";
 export type StartAuctionResult = {
   auctionId: string;
   loadRequirementId: string;
-  requirementStatus: "AUCTION_LIVE";
+  requirementStatus: "AUCTION_LIVE" | "AUCTION_CLOSED";
   auctionStatus: AuctionStatus;
+  scheduledCloseAt?: string;
+  openingBidPlaced: boolean;
+  /** Present when openingBidPlaced is false (ops misconfiguration or idempotent retry). */
+  openingBidNote?: string;
 };
+
+function withOpeningBidFields(
+  auto: Awaited<ReturnType<typeof placeAutomatedOpeningBid>>,
+  base: Omit<StartAuctionResult, "openingBidPlaced" | "openingBidNote">,
+): StartAuctionResult {
+  if (auto.placed) {
+    return { ...base, openingBidPlaced: true };
+  }
+  return {
+    ...base,
+    openingBidPlaced: false,
+    openingBidNote: openingBidSkipNote(auto.reason),
+  };
+}
 
 export async function startAuction(
   requirementId: string,
@@ -61,12 +88,27 @@ export async function startAuction(
   }
 
   if (requirement.status === "AUCTION_LIVE" && requirement.auction) {
-    return {
+    if (isAuctionPastClose(requirement.auction)) {
+      await closeAuction(requirement.auction.id);
+    }
+    const refreshed = await prisma.auction.findUnique({
+      where: { id: requirement.auction.id },
+    });
+    if (refreshed?.status === "CLOSED") {
+      throw new AppError("This auction has already closed.", {
+        statusCode: 409,
+        code: "AUCTION_CLOSED",
+        expose: true,
+      });
+    }
+    const auto = await placeAutomatedOpeningBid(requirement.auction.id);
+    return withOpeningBidFields(auto, {
       auctionId: requirement.auction.id,
       loadRequirementId: requirement.id,
       requirementStatus: "AUCTION_LIVE",
       auctionStatus: requirement.auction.status,
-    };
+      scheduledCloseAt: requirement.auction.scheduledCloseAt?.toISOString(),
+    });
   }
 
   if (requirement.auction) {
@@ -78,6 +120,21 @@ export async function startAuction(
   }
 
   const nextStatus = nextStatusForAction(requirement.status, "start_auction");
+  const timing = parseTiming(requirement.timing);
+  assertValidBidDurationHours(timing.bidDurationHours);
+  if (!timing.pickupAt) {
+    throw new AppError("Pickup date and time is required before starting an auction.", {
+      statusCode: 422,
+      code: "INVALID_PICKUP_AT",
+      expose: true,
+    });
+  }
+  const startedAt = new Date();
+  const { scheduledCloseAt } = assertCanStartAuction({
+    startedAt,
+    bidDurationHours: timing.bidDurationHours,
+    pickupAtIso: timing.pickupAt,
+  });
 
   const result = await prisma.$transaction(async (tx) => {
     const requirementUpdate = await tx.loadRequirement.updateMany({
@@ -103,18 +160,36 @@ export async function startAuction(
       data: {
         loadRequirementId: requirementId,
         status: "LIVE",
+        auctionStartedAt: startedAt,
+        scheduledCloseAt,
       },
     });
 
     return auction;
   });
 
-  return {
+  const auto = await placeAutomatedOpeningBid(result.id);
+
+  if (scheduledCloseAt.getTime() <= Date.now()) {
+    await closeAuction(result.id);
+    return {
+      auctionId: result.id,
+      loadRequirementId: requirementId,
+      requirementStatus: "AUCTION_CLOSED",
+      auctionStatus: "CLOSED",
+      scheduledCloseAt: scheduledCloseAt.toISOString(),
+      openingBidPlaced: auto.placed,
+      ...(auto.placed ? {} : { openingBidNote: openingBidSkipNote(auto.reason) }),
+    };
+  }
+
+  return withOpeningBidFields(auto, {
     auctionId: result.id,
     loadRequirementId: requirementId,
     requirementStatus: "AUCTION_LIVE",
     auctionStatus: "LIVE",
-  };
+    scheduledCloseAt: scheduledCloseAt.toISOString(),
+  });
 }
 
 export type CloseAuctionResult = {
@@ -587,6 +662,8 @@ export type AdminActiveRequirementListItem = {
     status: string;
     currentLowestPrice: string | null;
     version: number;
+    auctionStartedAt: string | null;
+    scheduledCloseAt: string | null;
   } | null;
 };
 
@@ -597,7 +674,7 @@ export type AdminRequirementDetail = Omit<
 > & {
   pickup: RequirementLocation;
   destination: RequirementLocation;
-  timing: { pickupAt: string; deliveryBy?: string };
+  timing: { pickupAt: string; deliveryBy?: string; bidDurationHours: number };
   materialDescription: string;
   vehicleRequirements: string;
   additionalInstructions: string | null;
@@ -800,6 +877,8 @@ const adminRequirementListInclude = {
       status: true,
       currentLowestPrice: true,
       version: true,
+      auctionStartedAt: true,
+      scheduledCloseAt: true,
     },
   },
 } as const;
@@ -825,6 +904,8 @@ const adminRequirementDetailInclude = {
       status: true,
       currentLowestPrice: true,
       version: true,
+      auctionStartedAt: true,
+      scheduledCloseAt: true,
     },
   },
   pricingSnapshot: {
@@ -859,6 +940,8 @@ type AdminRequirementListRow = {
     status: string;
     currentLowestPrice: Decimal | null;
     version: number;
+    auctionStartedAt: Date | null;
+    scheduledCloseAt: Date | null;
   } | null;
 };
 
@@ -894,6 +977,8 @@ function toAdminActiveRequirementListItem(
             ? new Decimal(row.auction.currentLowestPrice.toString()).toFixed(2)
             : null,
           version: row.auction.version,
+          auctionStartedAt: row.auction.auctionStartedAt?.toISOString() ?? null,
+          scheduledCloseAt: row.auction.scheduledCloseAt?.toISOString() ?? null,
         }
       : null,
   };

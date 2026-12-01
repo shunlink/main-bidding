@@ -483,6 +483,10 @@ model Auction {
   currentLowestPrice   Decimal?      @db.Decimal(14, 2)
   /// Set when the house (ShunLink) vendor submits the opening bid; until then other vendors cannot see the load.
   vendorsUnlockedAt    DateTime?
+  /// When the admin started the live auction (countdown anchor).
+  auctionStartedAt     DateTime?
+  /// min(startedAt + client bid duration, pickupAt − 1h); bidding rejected at or after this instant.
+  scheduledCloseAt     DateTime?
   version              Int           @default(0)
   createdAt            DateTime      @default(now())
   updatedAt            DateTime      @updatedAt
@@ -493,6 +497,7 @@ model Auction {
   curatedQuotes   CuratedQuote[]
 
   @@index([status])
+  @@index([status, scheduledCloseAt])
 }
 
 /// Append-only tape of each auction bid submission (including rebids).

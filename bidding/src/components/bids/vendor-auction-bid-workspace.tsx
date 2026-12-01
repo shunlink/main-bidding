@@ -3,6 +3,7 @@
 import { Gavel, Loader2, Send, TrendingDown } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
+import { VendorAuctionCountdown } from "@/components/bids/vendor-auction-countdown";
 import { VendorAuctionLevelStanding } from "@/components/bids/vendor-auction-level-standing";
 import { Button } from "@/components/ui/button";
 import { submitVendorAuctionBid } from "@/features/bids/api";
@@ -15,6 +16,7 @@ type VendorAuctionBidWorkspaceProps = {
   auctionId: string;
   initialLowestPrice: number | null;
   auctionOpeningPhase?: boolean;
+  auctionScheduledCloseAt?: string | null;
 };
 
 type OpeningHint = {
@@ -28,6 +30,7 @@ export function VendorAuctionBidWorkspace({
   auctionId,
   initialLowestPrice,
   auctionOpeningPhase = false,
+  auctionScheduledCloseAt = null,
 }: VendorAuctionBidWorkspaceProps) {
   const [vendorPriceInr, setVendorPriceInr] = useState("");
   const [busy, setBusy] = useState(false);
@@ -37,6 +40,13 @@ export function VendorAuctionBidWorkspace({
   const [myLevel, setMyLevel] = useState<number | null>(null);
   const [auctionClosed, setAuctionClosed] = useState(false);
   const [openingHint, setOpeningHint] = useState<OpeningHint | null>(null);
+  const [closesAt, setClosesAt] = useState<string | null>(auctionScheduledCloseAt);
+
+  useEffect(() => {
+    if (auctionScheduledCloseAt) {
+      setClosesAt(auctionScheduledCloseAt);
+    }
+  }, [auctionScheduledCloseAt]);
 
   const proposedBid = Number(vendorPriceInr);
 
@@ -71,8 +81,12 @@ export function VendorAuctionBidWorkspace({
       yourStanding: { level: number; amountInr: number } | null;
       currentLowestPrice: number | null;
       auctionStatus: string;
+      scheduledCloseAt?: string | null;
     }) => {
       setLiveLowest(standing.currentLowestPrice);
+      if (standing.scheduledCloseAt) {
+        setClosesAt(standing.scheduledCloseAt);
+      }
       if (standing.auctionStatus === "CLOSED") {
         setAuctionClosed(true);
       }
@@ -152,6 +166,11 @@ export function VendorAuctionBidWorkspace({
       </header>
 
       <div className="space-y-4 p-4">
+        <VendorAuctionCountdown
+          closesAt={closesAt}
+          onClosed={() => setAuctionClosed(true)}
+        />
+
         {auctionOpeningPhase && openingHint ? (
           <div className="rounded-xl border border-amber-500/40 bg-amber-500/10 p-4">
             <p className="text-sm font-semibold text-foreground">Opening bid guidance</p>

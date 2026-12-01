@@ -20,6 +20,10 @@ import { AppError } from "../../src/lib/security/errors";
 const databaseUrl = process.env.DATABASE_URL;
 const describeWithDb = databaseUrl ? describe : describe.skip;
 
+function hoursFromNow(hours: number): string {
+  return new Date(Date.now() + hours * 60 * 60 * 1000).toISOString();
+}
+
 const validForm = {
   title: "Auction visibility load",
   pickup: {
@@ -35,8 +39,9 @@ const validForm = {
     pincode: "600001",
   },
   timing: {
-    pickupAt: "2026-12-01T08:00:00.000Z",
-    deliveryBy: "2026-12-02T20:00:00.000Z",
+    pickupAt: hoursFromNow(72),
+    deliveryBy: hoursFromNow(96),
+    bidDurationHours: 6,
   },
   materialDescription: "HR coils palletized and strapped",
   quantity: 24,
@@ -208,13 +213,7 @@ describeWithDb("auction vendor bid visibility", () => {
 
     const started = await startAuction(requirementId);
     auctionId = started.auctionId;
-
-    await submitAuctionBid({
-      userId: houseVendorId,
-      auctionId,
-      vendorCompanyId: houseVendorCompanyId,
-      bidAmount: 95_000,
-    });
+    assert.equal(started.openingBidPlaced, true);
   });
 
   after(async () => {
@@ -344,13 +343,7 @@ describeWithDb("auction vendor bid visibility", () => {
     });
 
     const started = await startAuction(published.id);
-
-    await submitAuctionBid({
-      userId: houseVendorId,
-      auctionId: started.auctionId,
-      vendorCompanyId: houseVendorCompanyId,
-      bidAmount: 95_000,
-    });
+    assert.equal(started.openingBidPlaced, true);
 
     const result = await submitAuctionBid({
       userId: vendorBId,

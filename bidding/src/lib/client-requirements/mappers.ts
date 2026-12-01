@@ -37,10 +37,14 @@ export function parseRouteDetails(value: Prisma.JsonValue): RouteDetailsJson {
 }
 
 export function parseTiming(value: Prisma.JsonValue): TimingJson {
-  const record = value as TimingJson;
+  const record = value as Partial<TimingJson> & { pickupAt?: string };
   return {
     pickupAt: record.pickupAt ?? "",
     deliveryBy: record.deliveryBy,
+    bidDurationHours:
+      typeof record.bidDurationHours === "number" && Number.isFinite(record.bidDurationHours)
+        ? record.bidDurationHours
+        : 0,
   };
 }
 

@@ -24,6 +24,10 @@ import { hashPassword } from "../../src/lib/auth/password";
 const databaseUrl = process.env.DATABASE_URL;
 const describeWithDb = databaseUrl ? describe : describe.skip;
 
+function hoursFromNow(hours: number): string {
+  return new Date(Date.now() + hours * 60 * 60 * 1000).toISOString();
+}
+
 const validForm = {
   title: "Bid flow load",
   pickup: {
@@ -39,8 +43,9 @@ const validForm = {
     pincode: "600001",
   },
   timing: {
-    pickupAt: "2026-12-01T08:00:00.000Z",
-    deliveryBy: "2026-12-02T20:00:00.000Z",
+    pickupAt: hoursFromNow(72),
+    deliveryBy: hoursFromNow(96),
+    bidDurationHours: 6,
   },
   materialDescription: "Steel coils",
   quantity: 20,

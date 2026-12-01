@@ -38,6 +38,8 @@ export default function BiddingAuctionDeskSection({ busy }: Props) {
   const router = useRouter();
   const [requirements, setRequirements] = useState<RequirementRow[]>([]);
   const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  const [noticeTone, setNoticeTone] = useState<"success" | "warning">("success");
   const [loading, setLoading] = useState(false);
   const [actionBusy, setActionBusy] = useState(false);
 
@@ -75,14 +77,32 @@ export default function BiddingAuctionDeskSection({ busy }: Props) {
   async function startAuction(requirementId: string) {
     setActionBusy(true);
     setError("");
+    setNotice("");
+    setNoticeTone("success");
     try {
       const response = await fetch(
         `/api/bidding-admin/requirements/${encodeURIComponent(requirementId)}/auction`,
         { method: "POST" },
       );
-      const payload = (await response.json()) as { auctionId?: string; error?: string };
+      const payload = (await response.json()) as {
+        auctionId?: string;
+        openingBidPlaced?: boolean;
+        openingBidNote?: string;
+        error?: string;
+      };
       if (!response.ok) {
         throw new Error(payload.error ?? "Could not start auction");
+      }
+      if (payload.openingBidPlaced === true) {
+        setNoticeTone("success");
+        setNotice(
+          "Auction is live. An opening bid at 5% below client budget was placed from the house vendor account.",
+        );
+      } else if (payload.openingBidNote) {
+        setNoticeTone("warning");
+        setNotice(
+          `Auction is live, but no automatic opening bid was placed. ${payload.openingBidNote}`,
+        );
       }
       await refreshRequirements();
       if (payload.auctionId) {
@@ -110,6 +130,19 @@ export default function BiddingAuctionDeskSection({ busy }: Props) {
       </header>
 
       {error ? <p className="tms-error-banner">{error}</p> : null}
+      {notice ? (
+        <p
+          style={{
+            color:
+              noticeTone === "success"
+                ? "var(--tms-success, #16845b)"
+                : "var(--tms-warning, #b56a1e)",
+            marginBottom: "0.75rem",
+          }}
+        >
+          {notice}
+        </p>
+      ) : null}
 
       <div className="tms-table-wrap">
         <table className="tms-table">

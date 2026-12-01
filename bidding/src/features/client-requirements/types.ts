@@ -38,6 +38,8 @@ export type RequirementLocation = {
 export type RequirementTiming = {
   pickupAt: string;
   deliveryBy?: string;
+  /** Hours of live bidding after admin starts auction (min 2). */
+  bidDurationHours: number;
 };
 
 /** Fields the create/edit form collects (client-visible only). */

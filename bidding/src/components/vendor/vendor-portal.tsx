@@ -28,6 +28,7 @@ import { RouteSummaryInline } from "@/components/bidding/route-visual";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { StatusPill, humanizeStatus, toneForStatus } from "@/components/ui/status-pill";
+import { VendorAuctionCountdown } from "@/components/bids/vendor-auction-countdown";
 import { VEHICLE_TYPE_LABELS } from "@/features/client-requirements/constants";
 import { VEHICLE_TYPES } from "@/features/client-requirements/types";
 import {
@@ -585,11 +586,21 @@ function VendorLoadBoard({
                         fresh && "surface-shimmer border-brand/30",
                       )}
                     >
-                      <div className="flex items-center justify-between gap-2 text-[11px] text-muted-foreground">
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-muted-foreground">
                         <span className="flex items-center gap-1.5">
                           <span className="size-1.5 rounded-full bg-success" /> Posted {formatRelative(item.publishedAt)}
                         </span>
-                        <span className="flex items-center gap-1"><CalendarClock className="size-3" /> {formatDate(item.pickupAt)}</span>
+                        <span className="flex flex-wrap items-center justify-end gap-2">
+                          {item.auctionScheduledCloseAt ? (
+                            <VendorAuctionCountdown
+                              closesAt={item.auctionScheduledCloseAt}
+                              variant="compact"
+                            />
+                          ) : null}
+                          <span className="flex items-center gap-1">
+                            <CalendarClock className="size-3" /> {formatDate(item.pickupAt)}
+                          </span>
+                        </span>
                       </div>
                       <RouteSummaryInline summary={item.routeSummary} className="mt-2 text-base font-bold tracking-tight" />
                       <p className="mt-0.5 truncate text-xs text-muted-foreground">{item.title}</p>

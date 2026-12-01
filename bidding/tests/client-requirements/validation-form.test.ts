@@ -8,7 +8,10 @@ const validFill = {
   ...EMPTY_FORM_VALUES,
   pickup: { label: "Plant gate", city: "Pune", state: "MH", pincode: "411001" },
   destination: { label: "Warehouse", city: "Chennai", state: "TN", pincode: "600001" },
-  timing: { pickupAt: new Date(Date.now() + 86_400_000).toISOString() },
+  timing: {
+    pickupAt: new Date(Date.now() + 86_400_000).toISOString(),
+    bidDurationHours: 6,
+  },
   materialDescription: "Steel coils palletized",
   quantity: 10,
   quantityUnit: "MT" as const,

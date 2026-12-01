@@ -20,6 +20,10 @@ import {
 const databaseUrl = process.env.DATABASE_URL;
 const describeWithDb = databaseUrl ? describe : describe.skip;
 
+function hoursFromNow(hours: number): string {
+  return new Date(Date.now() + hours * 60 * 60 * 1000).toISOString();
+}
+
 const validForm = {
   title: "Vendor discovery load",
   pickup: {
@@ -35,8 +39,9 @@ const validForm = {
     pincode: "600001",
   },
   timing: {
-    pickupAt: "2026-12-01T08:00:00.000Z",
-    deliveryBy: "2026-12-02T20:00:00.000Z",
+    pickupAt: hoursFromNow(72),
+    deliveryBy: hoursFromNow(96),
+    bidDurationHours: 6,
   },
   materialDescription: "HR coils palletized and strapped",
   quantity: 24,
@@ -209,12 +214,6 @@ describeWithDb("vendor fleet and discovery", () => {
     });
     const started = await startAuction(published.id);
     auctionId = started.auctionId;
-    await submitAuctionBid({
-      userId: houseVendorId,
-      auctionId,
-      vendorCompanyId: houseVendorCompanyId,
-      bidAmount: 95_000,
-    });
     publishedRequirementId = published.id;
 
     const vehicle = await createVendorVehicle({

@@ -5,6 +5,7 @@ import { PlatformRole, PrismaClient } from "@prisma/client";
 import Decimal from "decimal.js";
 
 import { startAuction } from "../../src/lib/auction/admin-service";
+import { openingBidCapInr } from "../../src/lib/auction/opening-bid-policy";
 import { submitVendorBid } from "../../src/lib/auction/vendor-service";
 import { hashPassword } from "../../src/lib/auth/password";
 import {
@@ -12,15 +13,15 @@ import {
   publishRequirement,
 } from "../../src/lib/client-requirements/service";
 import { AppError } from "../../src/lib/security/errors";
-import {
-  countPublishedRequirementsForVendor,
-  getPublishedRequirementForVendor,
-  listPublishedRequirementsForVendor,
-} from "../../src/lib/vendor/discovery-service";
+import { listPublishedRequirementsForVendor } from "../../src/lib/vendor/discovery-service";
 import { getVendorDashboardSummary } from "../../src/lib/vendor/dashboard-service";
 
 const databaseUrl = process.env.DATABASE_URL;
 const describeWithDb = databaseUrl ? describe : describe.skip;
+
+function hoursFromNow(hours: number): string {
+  return new Date(Date.now() + hours * 60 * 60 * 1000).toISOString();
+}
 
 const validForm = {
   title: "House opening load",
@@ -37,8 +38,9 @@ const validForm = {
     pincode: "600001",
   },
   timing: {
-    pickupAt: "2026-12-01T08:00:00.000Z",
-    deliveryBy: "2026-12-02T20:00:00.000Z",
+    pickupAt: hoursFromNow(72),
+    deliveryBy: hoursFromNow(96),
+    bidDurationHours: 6,
   },
   materialDescription: "HR coils palletized and strapped",
   quantity: 24,
@@ -60,8 +62,8 @@ describeWithDb("house opening bid", () => {
   let otherVendorId: string;
   let otherVendorCompanyId: string;
   let requirementId: string;
-  let auctionId: string;
   const previousHouseEnv = process.env.BIDDING_HOUSE_VENDOR_COMPANY_ID;
+  const previousAutoEnv = process.env.BIDDING_AUTO_OPENING_BID;
 
   before(async () => {
     await prisma.$connect();
@@ -91,6 +93,7 @@ describeWithDb("house opening bid", () => {
     });
     houseVendorCompanyId = houseCo.id;
     process.env.BIDDING_HOUSE_VENDOR_COMPANY_ID = houseVendorCompanyId;
+    delete process.env.BIDDING_AUTO_OPENING_BID;
 
     const otherUser = await prisma.user.create({
       data: {
@@ -173,9 +176,6 @@ describeWithDb("house opening bid", () => {
       expectedVersion: draft.version,
     });
     requirementId = published.id;
-
-    const started = await startAuction(requirementId);
-    auctionId = started.auctionId;
   });
 
   after(async () => {
@@ -184,15 +184,41 @@ describeWithDb("house opening bid", () => {
     } else {
       process.env.BIDDING_HOUSE_VENDOR_COMPANY_ID = previousHouseEnv;
     }
-    await prisma.auctionBidEvent.deleteMany({
-      where: { auction: { loadRequirementId: requirementId } },
+    if (previousAutoEnv === undefined) {
+      delete process.env.BIDDING_AUTO_OPENING_BID;
+    } else {
+      process.env.BIDDING_AUTO_OPENING_BID = previousAutoEnv;
+    }
+    await prisma.auditEvent.deleteMany({
+      where: {
+        companyId: {
+          in: [clientCompanyId, houseVendorCompanyId, otherVendorCompanyId],
+        },
+      },
     });
-    await prisma.bid.deleteMany({ where: { loadRequirementId: requirementId } });
-    await prisma.auction.deleteMany({ where: { loadRequirementId: requirementId } });
-    await prisma.requirementPricingSnapshot.deleteMany({
-      where: { loadRequirementId: requirementId },
-    });
-    await prisma.loadRequirement.deleteMany({ where: { id: requirementId } });
+    const testRequirementIds = (
+      await prisma.loadRequirement.findMany({
+        where: { clientCompanyId },
+        select: { id: true },
+      })
+    ).map((row) => row.id);
+    if (testRequirementIds.length > 0) {
+      await prisma.auctionBidEvent.deleteMany({
+        where: { auction: { loadRequirementId: { in: testRequirementIds } } },
+      });
+      await prisma.bid.deleteMany({
+        where: { loadRequirementId: { in: testRequirementIds } },
+      });
+      await prisma.auction.deleteMany({
+        where: { loadRequirementId: { in: testRequirementIds } },
+      });
+      await prisma.requirementPricingSnapshot.deleteMany({
+        where: { loadRequirementId: { in: testRequirementIds } },
+      });
+      await prisma.loadRequirement.deleteMany({
+        where: { id: { in: testRequirementIds } },
+      });
+    }
     await prisma.onboardingApplication.deleteMany({
       where: {
         companyId: {
@@ -223,90 +249,22 @@ describeWithDb("house opening bid", () => {
     await prisma.$disconnect();
   });
 
-  it("hides auction from other vendors until house opening bid", async () => {
-    assert.equal(await countPublishedRequirementsForVendor(houseVendorCompanyId), 1);
-    assert.equal(await countPublishedRequirementsForVendor(otherVendorCompanyId), 0);
+  it("places opening bid automatically at 5% margin when auction starts", async () => {
+    const started = await startAuction(requirementId);
+    assert.equal(started.openingBidPlaced, true);
 
-    const houseDashboard = await getVendorDashboardSummary({
-      userId: houseVendorId,
-      companyId: houseVendorCompanyId,
+    const auction = await prisma.auction.findUniqueOrThrow({
+      where: { id: started.auctionId },
     });
-    assert.equal(houseDashboard.discovery.publishedLoads, 1);
-
-    const list = await listPublishedRequirementsForVendor({
-      userId: otherVendorId,
-      companyId: otherVendorCompanyId,
-      query: {
-        search: "",
-        vehicleType: "ALL",
-        matchMyFleet: false,
-        sortBy: "publishedAt",
-        sortDir: "desc",
-        page: 1,
-        pageSize: 20,
-      },
-    });
-    assert.equal(list.items.length, 0);
-
-    await assert.rejects(
-      () =>
-        getPublishedRequirementForVendor({
-          userId: otherVendorId,
-          companyId: otherVendorCompanyId,
-          requirementId,
-        }),
-      (error: unknown) => error instanceof AppError && error.code === "NOT_FOUND",
+    assert.ok(auction.auctionStartedAt);
+    assert.ok(auction.scheduledCloseAt);
+    assert.ok(started.scheduledCloseAt);
+    assert.ok(auction.vendorsUnlockedAt);
+    const expectedCap = openingBidCapInr(new Decimal(validForm.clientBudgetInr));
+    assert.ok(
+      new Decimal(auction.currentLowestPrice?.toString() ?? "0").equals(expectedCap),
+      `expected lowest price ${expectedCap.toFixed(2)}`,
     );
-
-    await assert.rejects(
-      () =>
-        submitVendorBid({
-          userId: otherVendorId,
-          auctionId,
-          vendorCompanyId: otherVendorCompanyId,
-          bidAmount: 90_000,
-        }),
-      (error: unknown) =>
-        error instanceof AppError && error.code === "HOUSE_BID_PENDING",
-    );
-  });
-
-  it("lets house vendor see load and rejects bid above margin cap", async () => {
-    const houseList = await listPublishedRequirementsForVendor({
-      userId: houseVendorId,
-      companyId: houseVendorCompanyId,
-      query: {
-        search: "",
-        vehicleType: "ALL",
-        matchMyFleet: false,
-        sortBy: "publishedAt",
-        sortDir: "desc",
-        page: 1,
-        pageSize: 20,
-      },
-    });
-    assert.ok(houseList.items.some((row) => row.id === requirementId));
-
-    await assert.rejects(
-      () =>
-        submitVendorBid({
-          userId: houseVendorId,
-          auctionId,
-          vendorCompanyId: houseVendorCompanyId,
-          bidAmount: 96_000,
-        }),
-      (error: unknown) =>
-        error instanceof AppError && error.code === "OPENING_BID_ABOVE_CAP",
-    );
-  });
-
-  it("unlocks load for all vendors after house opening bid", async () => {
-    await submitVendorBid({
-      userId: houseVendorId,
-      auctionId,
-      vendorCompanyId: houseVendorCompanyId,
-      bidAmount: 94_000,
-    });
 
     const list = await listPublishedRequirementsForVendor({
       userId: otherVendorId,
@@ -325,9 +283,129 @@ describeWithDb("house opening bid", () => {
 
     await submitVendorBid({
       userId: otherVendorId,
-      auctionId,
+      auctionId: started.auctionId,
       vendorCompanyId: otherVendorCompanyId,
       bidAmount: 93_000,
     });
+  });
+
+  it("hides auction from other vendors when auto opening is disabled", async () => {
+    process.env.BIDDING_AUTO_OPENING_BID = "false";
+
+    const draft = await createDraftRequirement({
+      userId: clientAdminId,
+      companyId: clientCompanyId,
+      body: { ...validForm, title: `House manual ${suffix}` },
+    });
+    const published = await publishRequirement({
+      userId: clientAdminId,
+      companyId: clientCompanyId,
+      requirementId: draft.id,
+      expectedVersion: draft.version,
+    });
+
+    const started = await startAuction(published.id);
+    assert.equal(started.openingBidPlaced, false);
+
+    const hiddenForOther = await listPublishedRequirementsForVendor({
+      userId: otherVendorId,
+      companyId: otherVendorCompanyId,
+      query: {
+        search: "",
+        vehicleType: "ALL",
+        matchMyFleet: false,
+        sortBy: "publishedAt",
+        sortDir: "desc",
+        page: 1,
+        pageSize: 20,
+      },
+    });
+    assert.ok(!hiddenForOther.items.some((row) => row.id === published.id));
+
+    await assert.rejects(
+      () =>
+        submitVendorBid({
+          userId: otherVendorId,
+          auctionId: started.auctionId,
+          vendorCompanyId: otherVendorCompanyId,
+          bidAmount: 90_000,
+        }),
+      (error: unknown) =>
+        error instanceof AppError && error.code === "HOUSE_BID_PENDING",
+    );
+
+    const houseList = await listPublishedRequirementsForVendor({
+      userId: houseVendorId,
+      companyId: houseVendorCompanyId,
+      query: {
+        search: "",
+        vehicleType: "ALL",
+        matchMyFleet: false,
+        sortBy: "publishedAt",
+        sortDir: "desc",
+        page: 1,
+        pageSize: 20,
+      },
+    });
+    assert.ok(houseList.items.some((row) => row.id === published.id));
+
+    await assert.rejects(
+      () =>
+        submitVendorBid({
+          userId: houseVendorId,
+          auctionId: started.auctionId,
+          vendorCompanyId: houseVendorCompanyId,
+          bidAmount: 96_000,
+        }),
+      (error: unknown) =>
+        error instanceof AppError && error.code === "OPENING_BID_ABOVE_CAP",
+    );
+
+    await submitVendorBid({
+      userId: houseVendorId,
+      auctionId: started.auctionId,
+      vendorCompanyId: houseVendorCompanyId,
+      bidAmount: 94_000,
+    });
+
+    const houseDashboard = await getVendorDashboardSummary({
+      userId: houseVendorId,
+      companyId: houseVendorCompanyId,
+    });
+    assert.ok(houseDashboard.discovery.publishedLoads >= 1);
+
+    const otherList = await listPublishedRequirementsForVendor({
+      userId: otherVendorId,
+      companyId: otherVendorCompanyId,
+      query: {
+        search: "",
+        vehicleType: "ALL",
+        matchMyFleet: false,
+        sortBy: "publishedAt",
+        sortDir: "desc",
+        page: 1,
+        pageSize: 20,
+      },
+    });
+    assert.ok(otherList.items.some((row) => row.id === published.id));
+
+    await prisma.auctionBidEvent.deleteMany({
+      where: { auction: { loadRequirementId: published.id } },
+    });
+    await prisma.bid.deleteMany({ where: { loadRequirementId: published.id } });
+    await prisma.auction.deleteMany({ where: { loadRequirementId: published.id } });
+    await prisma.requirementPricingSnapshot.deleteMany({
+      where: { loadRequirementId: published.id },
+    });
+    await prisma.loadRequirement.deleteMany({ where: { id: published.id } });
+  });
+
+  it("idempotent startAuction retries auto opening when still locked", async () => {
+    const retry = await startAuction(requirementId);
+    assert.equal(retry.openingBidPlaced, false);
+    const auction = await prisma.auction.findUniqueOrThrow({
+      where: { id: retry.auctionId },
+    });
+    assert.ok(auction.vendorsUnlockedAt);
   });
 });

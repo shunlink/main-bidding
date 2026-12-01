@@ -22,6 +22,7 @@ export type VendorRequirementListItem = {
   quantityUnit: "MT" | "UNITS" | "TRIPS";
   pickupAt: string;
   publishedAt?: string;
+  auctionScheduledCloseAt?: string | null;
 };
 
 export type VendorRequirementDetail = VendorRequirementListItem & {
@@ -36,6 +37,7 @@ export type VendorRequirementDetail = VendorRequirementListItem & {
   auctionCurrentLowestPrice: number | null;
   /** House vendor only: auction started but opening bid not placed yet. */
   auctionOpeningPhase?: boolean;
+  auctionScheduledCloseAt?: string | null;
 };
 
 export type VendorVehicle = {

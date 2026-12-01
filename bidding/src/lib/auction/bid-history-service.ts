@@ -310,6 +310,7 @@ export type VendorAuctionStandingResult = {
   auctionStatus: AuctionStatus;
   currentLowestPrice: number | null;
   vendorsUnlocked: boolean;
+  scheduledCloseAt: string | null;
   l1: { level: 1; amountInr: number } | null;
   yourStanding: { level: number; amountInr: number } | null;
 };
@@ -319,6 +320,9 @@ export async function listVendorAuctionStanding(input: {
   auctionId: string;
   vendorCompanyId: string;
 }): Promise<VendorAuctionStandingResult> {
+  const { tryCloseAuctionIfDue } = await import("@/lib/auction/close-due-auctions");
+  await tryCloseAuctionIfDue(input.auctionId.trim());
+
   await requireCompanyAccess({
     userId: input.userId,
     companyId: input.vendorCompanyId,
@@ -333,6 +337,7 @@ export async function listVendorAuctionStanding(input: {
       currentLowestPrice: true,
       status: true,
       vendorsUnlockedAt: true,
+      scheduledCloseAt: true,
     },
   });
 
@@ -387,6 +392,7 @@ export async function listVendorAuctionStanding(input: {
       ? bidAmountAsNumber(auction.currentLowestPrice)
       : lowestFromBids,
     vendorsUnlocked,
+    scheduledCloseAt: auction.scheduledCloseAt?.toISOString() ?? null,
     l1,
     yourStanding,
   };

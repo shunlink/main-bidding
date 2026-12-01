@@ -36,6 +36,8 @@ const envSchema = z.object({
   PUSHER_SECRET: z.string().optional(),
   PUSHER_CLUSTER: z.string().optional(),
   BIDDING_HOUSE_VENDOR_COMPANY_ID: z.string().optional(),
+  BIDDING_HOUSE_VENDOR_USER_ID: z.string().optional(),
+  BIDDING_AUTO_OPENING_BID: z.enum(["true", "false", "1", "0", "yes", "no"]).optional(),
   BIDDING_OPENING_BID_MARGIN_RATE: z.coerce.number().min(0).max(0.99).optional(),
 });
 

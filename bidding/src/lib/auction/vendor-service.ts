@@ -1,5 +1,7 @@
 import Decimal from "decimal.js";
 
+import { isAuctionBiddingOpen } from "@/lib/auction/auction-close-schedule";
+import { tryCloseAuctionIfDue } from "@/lib/auction/close-due-auctions";
 import {
   assertBidBeatsCurrentLowest,
   updateAuctionLowestPriceWithLock,
@@ -43,6 +45,8 @@ export async function submitVendorBid(input: {
   });
 
   const amount = parseMoneyAmount(input.bidAmount);
+
+  await tryCloseAuctionIfDue(input.auctionId);
 
   const result = await prisma.$transaction(async (tx) => {
     const auction = await tx.auction.findUnique({
@@ -91,6 +95,14 @@ export async function submitVendorBid(input: {
       throw new AppError("This auction is not live.", {
         statusCode: 409,
         code: "AUCTION_NOT_LIVE",
+        expose: true,
+      });
+    }
+
+    if (!isAuctionBiddingOpen(auction)) {
+      throw new AppError("This auction has closed for bidding.", {
+        statusCode: 409,
+        code: "AUCTION_CLOSED",
         expose: true,
       });
     }

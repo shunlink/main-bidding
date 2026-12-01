@@ -26,7 +26,7 @@ export const DEFAULT_PAGE_SIZE = 10;
 export const EMPTY_FORM_VALUES = {
   pickup: { label: "", city: "", state: "", pincode: "" },
   destination: { label: "", city: "", state: "", pincode: "" },
-  timing: { pickupAt: "", deliveryBy: "" },
+  timing: { pickupAt: "", deliveryBy: "", bidDurationHours: 6 },
   materialDescription: "",
   quantity: 1,
   quantityUnit: "MT" as const,

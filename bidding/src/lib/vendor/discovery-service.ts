@@ -12,6 +12,7 @@ import { requireCompanyAccess } from "@/lib/authorization/membership";
 import { prisma } from "@/lib/db";
 import { AppError } from "@/lib/security/errors";
 
+import { closeDueAuctions } from "@/lib/auction/close-due-auctions";
 import { isHouseVendorCompany } from "@/lib/auction/house-vendor";
 
 import { fleetVehicleTypesForMatching } from "./fleet-service";
@@ -118,6 +119,7 @@ export async function listPublishedRequirementsForVendor(input: {
   query: VendorDiscoveryListQuery;
 }): Promise<VendorDiscoveryListResult> {
   await requireApprovedVendorDiscovery(input);
+  await closeDueAuctions({ limit: 20 });
 
   const where = await buildDiscoveryWhere(input.companyId, input.query);
 
@@ -133,10 +135,16 @@ export async function listPublishedRequirementsForVendor(input: {
       orderBy,
       skip: (input.query.page - 1) * input.query.pageSize,
       take: input.query.pageSize,
+      include: {
+        auction: { select: { scheduledCloseAt: true } },
+      },
     }),
   ]);
 
-  let items = rows.map((row) => toListItem(row));
+  let items = rows.map((row) => ({
+    ...toListItem(row),
+    auctionScheduledCloseAt: row.auction?.scheduledCloseAt?.toISOString() ?? null,
+  }));
 
   if (input.query.sortBy === "pickupAt") {
     items = [...items].sort((a, b) => {
@@ -159,6 +167,7 @@ export async function getPublishedRequirementForVendor(input: {
   requirementId: string;
 }): Promise<VendorRequirementDetail> {
   await requireApprovedVendorDiscovery(input);
+  await closeDueAuctions({ limit: 20 });
 
   const house = isHouseVendorCompany(input.companyId);
   const row = await prisma.loadRequirement.findFirst({
@@ -175,6 +184,8 @@ export async function getPublishedRequirementForVendor(input: {
           id: true,
           currentLowestPrice: true,
           vendorsUnlockedAt: true,
+          scheduledCloseAt: true,
+          status: true,
         },
       },
     },
@@ -196,6 +207,7 @@ export async function getPublishedRequirementForVendor(input: {
       : null,
     auctionOpeningPhase:
       house && row.auction != null && row.auction.vendorsUnlockedAt == null,
+    auctionScheduledCloseAt: row.auction?.scheduledCloseAt?.toISOString() ?? null,
   };
   assertVendorSafePayload(detail);
   return detail;

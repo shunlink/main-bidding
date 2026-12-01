@@ -15,6 +15,7 @@ import {
 import type { RequirementFormValues } from "@/features/client-requirements/types";
 import { VEHICLE_TYPES } from "@/features/client-requirements/types";
 import { VEHICLE_TYPE_LABELS } from "@/features/client-requirements/constants";
+import { MIN_BID_DURATION_HOURS } from "@/lib/auction/auction-close-schedule";
 import { formatDateTime, formatInr } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { ClientOnlyNotice } from "./client-only-notice";
@@ -235,6 +236,29 @@ export function RequirementForm({
                       }
                     />
                   </FormField>
+                  <FormField
+                    label="Bid window (hours after auction starts)"
+                    htmlFor="bid-duration-hours"
+                    required
+                    error={errors.timing?.bidDurationHours}
+                    hint={`Minimum ${MIN_BID_DURATION_HOURS} hours. Bidding always ends at least 1 hour before pickup.`}
+                  >
+                    <input
+                      id="bid-duration-hours"
+                      type="number"
+                      min={MIN_BID_DURATION_HOURS}
+                      step={1}
+                      className={fieldControlClass}
+                      value={values.timing.bidDurationHours}
+                      disabled={formDisabled}
+                      onChange={(event) =>
+                        update("timing", {
+                          ...values.timing,
+                          bidDurationHours: Number(event.target.value),
+                        })
+                      }
+                    />
+                  </FormField>
                 </div>
               </>
             ) : null}
@@ -355,6 +379,10 @@ export function RequirementForm({
                   <dl className="mt-3 grid grid-cols-2 gap-3 text-sm">
                     <Summary label="Lane" value={`${values.pickup.city || values.pickup.label || "—"} → ${values.destination.city || values.destination.label || "—"}`} />
                     <Summary label="Pickup" value={formatDateTime(values.timing.pickupAt)} />
+                    <Summary
+                      label="Bid window"
+                      value={`Up to ${values.timing.bidDurationHours}h after admin starts (closes 1h before pickup if sooner)`}
+                    />
                     <Summary label="Load" value={`${values.quantity} ${values.quantityUnit} · ${VEHICLE_TYPE_LABELS[values.vehicleType]}`} />
                     <Summary label="Budget" value={values.clientBudgetInr ? formatInr(values.clientBudgetInr) : "Not set"} />
                   </dl>

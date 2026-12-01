@@ -144,10 +144,9 @@ Run bidding with `NEXT_PUBLIC_BASE_PATH=/bidding` (test host port often `3003`).
 ## Reverse auction lifecycle (house vendor)
 
 1. Client publishes a load with **required client budget**.
-2. TMS/admin **starts auction** — requirement becomes `AUCTION_LIVE`; `Auction.vendorsUnlockedAt` stays null.
-3. **House vendor** (`BIDDING_HOUSE_VENDOR_COMPANY_ID`) sees the load; other vendors see an **empty load board** until step 4.
-4. House vendor places opening bid (max = client budget × (1 − margin rate)); server sets `vendorsUnlockedAt`.
-5. All approved vendors bid; vendor UI shows **L1 lowest amount** and **their Ln** only (no competitor names).
+2. TMS/admin **starts auction** — requirement becomes `AUCTION_LIVE`; opening bid is placed automatically at client budget × (1 − margin rate), default **5%**, unless `BIDDING_AUTO_OPENING_BID=false`.
+3. **House vendor** (`BIDDING_HOUSE_VENDOR_COMPANY_ID`) acts as the opening bidder; server sets `vendorsUnlockedAt` when that bid is placed (auto or manual).
+4. All approved vendors can bid once unlocked; vendor UI shows **L1 lowest amount** and **their Ln** only (no competitor names).
 
 ## Assumptions
 
