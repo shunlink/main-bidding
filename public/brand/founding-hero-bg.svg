@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 380" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#071217" />
+      <stop offset="0.58" stop-color="#273332" />
+      <stop offset="1" stop-color="#e19a58" />
+    </linearGradient>
+    <linearGradient id="valley" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#33443d" />
+      <stop offset="1" stop-color="#111a1b" />
+    </linearGradient>
+    <linearGradient id="road" x1="0" y1="0" x2="0.8" y2="1">
+      <stop offset="0" stop-color="#3d403b" />
+      <stop offset="1" stop-color="#0c1113" />
+    </linearGradient>
+    <radialGradient id="sun" cx="82%" cy="27%" r="34%">
+      <stop offset="0" stop-color="#fff1b3" stop-opacity=".95" />
+      <stop offset=".22" stop-color="#f8bd69" stop-opacity=".55" />
+      <stop offset="1" stop-color="#e3914e" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="truck" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#202b2d" />
+      <stop offset="1" stop-color="#070c0e" />
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="380" fill="url(#sky)" />
+  <rect width="1200" height="380" fill="url(#sun)" />
+  <path d="M0 184 120 105 205 153 330 61 438 141 570 78 690 159 819 44 940 128 1050 75 1200 155V380H0Z" fill="#172426" opacity=".94" />
+  <path d="M0 220 165 142 292 194 428 104 566 181 706 116 830 191 1000 104 1200 194V380H0Z" fill="#263832" opacity=".9" />
+  <path d="M0 267c174-48 278-21 409-58 141-40 248-42 369 8 143 59 245 13 422-29v192H0Z" fill="url(#valley)" />
+  <path d="M0 342c187-55 316-77 478-55 161 22 283 8 430-48 104-39 190-51 292-37v178H0Z" fill="#0a1113" />
+  <path d="M535 380c36-60 113-103 222-128 96-22 168-41 262-84 55-25 111-39 181-42v254Z" fill="url(#road)" />
+  <path d="M559 380c58-61 133-88 224-111 111-28 182-55 260-91" fill="none" stroke="#d5a35d" stroke-width="4" opacity=".9" />
+  <path d="M752 380c28-45 91-73 177-96 77-20 141-43 196-72" fill="none" stroke="#f1bf70" stroke-width="2" opacity=".65" />
+  <path d="M390 377c68-22 134-30 197-26M941 312l80-19" fill="none" stroke="#c9c1a1" stroke-width="4" stroke-dasharray="38 28" opacity=".65" />
+  <g transform="translate(700 174)">
+    <path d="M0 54h177l34 25v64H0Z" fill="url(#truck)" />
+    <path d="M177 79h56l35 42v22H177Z" fill="#151f21" />
+    <path d="M193 91h37l21 26h-58Z" fill="#728081" opacity=".65" />
+    <path d="M26 73h128v54H26Z" fill="#10191b" stroke="#3f4b4b" stroke-width="2" />
+    <path d="M49 96h83" stroke="#e8eee7" stroke-width="5" opacity=".85" />
+    <path d="M66 107h51" stroke="#cbd4ca" stroke-width="2" opacity=".75" />
+    <rect x="229" y="121" width="22" height="8" rx="2" fill="#f5c66d" />
+    <circle cx="48" cy="145" r="19" fill="#080b0c" stroke="#515956" stroke-width="5" />
+    <circle cx="48" cy="145" r="7" fill="#a6aaa0" />
+    <circle cx="201" cy="145" r="19" fill="#080b0c" stroke="#515956" stroke-width="5" />
+    <circle cx="201" cy="145" r="7" fill="#a6aaa0" />
+    <path d="M6 133h266" stroke="#080b0c" stroke-width="7" />
+  </g>
+  <rect width="1200" height="380" fill="#02090c" opacity=".18" />
+</svg>

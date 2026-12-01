@@ -1,0 +1,621 @@
+.gpf-page {
+  --gpf-content-max: 1320px;
+  --gpf-content-gutter: clamp(18px, 2.4vw, 32px);
+  --gpf-accent-green: #2f8f4e;
+  --gpf-accent-yellow: #f6c040;
+  width: 100%;
+  background: #fff;
+  color: #0a0b10;
+  font-family: Inter, Arial, Helvetica, sans-serif;
+}
+
+.gpf-page a {
+  text-decoration: none;
+  color: inherit;
+}
+
+.gpf-section-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #303030;
+  font-size: 9px;
+  line-height: 1;
+  font-weight: 500;
+  letter-spacing: 1.7px;
+  text-transform: uppercase;
+}
+
+.gpf-green-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--gpf-accent-green);
+  flex-shrink: 0;
+}
+
+.gpf-hero {
+  position: relative;
+  isolation: isolate;
+  min-height: clamp(480px, 48vw, 640px);
+  padding-inline: 0;
+  color: #fff;
+  overflow: hidden;
+  background: #07151d;
+}
+
+.gpf-hero-background {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.gpf-hero-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    90deg,
+    rgba(3, 12, 17, 0.94),
+    rgba(3, 12, 17, 0.78) 40%,
+    rgba(3, 12, 17, 0.35) 68%,
+    rgba(3, 12, 17, 0.15)
+  );
+}
+
+.gpf-hero-content {
+  position: relative;
+  z-index: 1;
+  width: min(
+    var(--gpf-content-max),
+    calc(100% - 2 * var(--gpf-content-gutter))
+  );
+  margin: 0 auto;
+  min-height: clamp(480px, 48vw, 640px);
+  padding: 34px var(--gpf-content-gutter) 38px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 28px;
+}
+
+.gpf-hero .gpf-section-label {
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.gpf-hero-left {
+  max-width: 560px;
+}
+
+.gpf-hero-left h1,
+.gpf-purpose-copy h2,
+.gpf-section-header h2,
+.gpf-serve-header h2,
+.gpf-philosophy-panel h2 {
+  margin: 16px 0 0;
+  font-size: clamp(36px, 4.2vw, 48px);
+  line-height: 1.02;
+  letter-spacing: -1.8px;
+  font-weight: 600;
+}
+
+.gpf-hero-left h1 span,
+.gpf-purpose-copy h2 span,
+.gpf-section-header h2 span,
+.gpf-serve-header h2 span,
+.gpf-philosophy-panel h2 span {
+  color: var(--gpf-accent-green);
+}
+
+.gpf-hero-description {
+  margin: 14px 0 22px;
+  max-width: 500px;
+  font-size: 14px;
+  line-height: 1.58;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.gpf-yellow-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 20px;
+  border-radius: 999px;
+  background: var(--gpf-accent-yellow);
+  color: #0a0b10;
+  font-size: 12px;
+  font-weight: 600;
+  transition: filter 0.15s ease;
+}
+
+.gpf-yellow-button:hover {
+  filter: brightness(1.04);
+}
+
+.gpf-yellow-button svg {
+  width: 14px;
+  height: 14px;
+}
+
+.gpf-hero-right {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 9px;
+  line-height: 1.45;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  flex-shrink: 0;
+  align-self: center;
+}
+
+.gpf-hero-script {
+  margin: 16px 0 0;
+  font-family: "Segoe Script", "Brush Script MT", cursive;
+  font-size: 22px;
+  line-height: 1;
+  letter-spacing: 0;
+  text-transform: none;
+  color: rgba(255, 255, 255, 0.95);
+}
+
+.gpf-purpose,
+.gpf-change,
+.gpf-serve,
+.gpf-collective {
+  padding: 28px var(--gpf-content-gutter) 32px;
+  background: #fff;
+}
+
+.gpf-change {
+  background: #f8f8f8;
+}
+
+.gpf-two-column,
+.gpf-section-header,
+.gpf-change-flow,
+.gpf-serve-grid,
+.gpf-collective-inner {
+  width: min(
+    var(--gpf-content-max),
+    calc(100% - 2 * var(--gpf-content-gutter))
+  );
+  margin: 0 auto;
+}
+
+.gpf-two-column {
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  gap: 36px;
+  align-items: center;
+}
+
+.gpf-purpose-copy p {
+  margin: 16px 0 0;
+  font-size: 13px;
+  line-height: 1.62;
+  color: #3a3d45;
+  max-width: 480px;
+}
+
+.gpf-purpose-pillars {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.gpf-purpose-pillar {
+  text-align: left;
+}
+
+.gpf-purpose-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #edf8ef;
+  display: grid;
+  place-items: center;
+  margin-bottom: 10px;
+  color: #1a1a1a;
+}
+
+.gpf-purpose-icon svg {
+  width: 22px;
+  height: 22px;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  fill: none;
+}
+
+.gpf-purpose-pillar strong {
+  display: block;
+  font-size: 13px;
+  margin-bottom: 4px;
+}
+
+.gpf-purpose-pillar small {
+  display: block;
+  font-size: 10px;
+  line-height: 1.45;
+  color: #5a5f6a;
+}
+
+.gpf-section-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 380px);
+  gap: 24px 40px;
+  margin-bottom: 24px;
+}
+
+.gpf-section-header > p {
+  margin: 22px 0 0;
+  font-size: 13px;
+  line-height: 1.58;
+  color: #3a3d45;
+}
+
+.gpf-change-flow {
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+}
+
+.gpf-change-card {
+  flex: 1;
+  min-width: 0;
+  padding: 18px 16px;
+  background: #fff;
+  border: 1px solid #e8eaee;
+  box-shadow: 0 8px 22px rgba(15, 18, 24, 0.04);
+}
+
+.gpf-change-icon {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 12px;
+  color: #1a1a1a;
+}
+
+.gpf-change-icon svg {
+  width: 20px;
+  height: 20px;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  fill: none;
+}
+
+.gpf-change-card strong {
+  display: block;
+  font-size: 14px;
+  margin-bottom: 8px;
+}
+
+.gpf-change-card p {
+  margin: 0;
+  font-size: 10px;
+  line-height: 1.55;
+  color: #5a5f6a;
+}
+
+.gpf-change-arrow {
+  align-self: center;
+  color: #b8bcc4;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+
+.gpf-serve-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.gpf-serve-image {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: visible;
+}
+
+.gpf-serve-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.gpf-serve-badge {
+  position: absolute;
+  left: 12px;
+  bottom: -18px;
+  z-index: 1;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #fff;
+  border: 3px solid #fff;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+  display: grid;
+  place-items: center;
+  color: var(--gpf-accent-green);
+}
+
+.gpf-serve-badge::after {
+  content: "";
+  position: absolute;
+  inset: -5px;
+  border: 1px solid rgba(47, 143, 78, 0.22);
+  border-radius: 50%;
+}
+
+.gpf-serve-badge svg {
+  width: 18px;
+  height: 18px;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  fill: none;
+}
+
+.gpf-serve-text {
+  padding: 28px 8px 12px;
+}
+
+.gpf-serve-text h3 {
+  margin: 0 0 8px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.gpf-serve-text p {
+  margin: 0;
+  font-size: 10px;
+  line-height: 1.55;
+  color: #5a5f6a;
+}
+
+.gpf-serve-text p + p {
+  margin-top: 4px;
+}
+
+.gpf-philosophy {
+  position: relative;
+  isolation: isolate;
+  min-height: clamp(320px, 38vw, 420px);
+  overflow: hidden;
+  background: #e8efe8;
+}
+
+.gpf-philosophy-background {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.gpf-philosophy-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    90deg,
+    rgba(8, 12, 10, 0.15),
+    rgba(8, 12, 10, 0.08) 45%,
+    rgba(255, 255, 255, 0.35) 70%
+  );
+}
+
+.gpf-philosophy-script {
+  position: absolute;
+  left: clamp(24px, 8vw, 120px);
+  top: 50%;
+  transform: translateY(-50%);
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-family: "Segoe Script", "Brush Script MT", cursive;
+  font-size: clamp(22px, 3vw, 32px);
+  line-height: 1.15;
+  color: rgba(255, 255, 255, 0.92);
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+}
+
+.gpf-philosophy-panel {
+  position: relative;
+  z-index: 1;
+  width: min(420px, calc(100% - 48px));
+  margin-left: auto;
+  margin-right: max(
+    var(--gpf-content-gutter),
+    calc((100% - var(--gpf-content-max)) / 2 + var(--gpf-content-gutter))
+  );
+  margin-top: clamp(40px, 6vw, 64px);
+  margin-bottom: clamp(40px, 6vw, 64px);
+  padding: 28px 26px 32px;
+  background: #fff;
+  box-shadow: 0 16px 40px rgba(15, 18, 24, 0.1);
+}
+
+.gpf-philosophy-panel p {
+  margin: 14px 0 0;
+  font-size: 12px;
+  line-height: 1.6;
+  color: #3a3d45;
+  max-width: 340px;
+}
+
+.gpf-philosophy-leaf {
+  position: absolute;
+  right: 18px;
+  bottom: 16px;
+  width: 72px;
+  height: 72px;
+  color: #cfe8d4;
+  opacity: 0.85;
+  pointer-events: none;
+}
+
+.gpf-philosophy-leaf svg {
+  width: 100%;
+  height: 100%;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.gpf-collective-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) auto;
+  gap: 28px 32px;
+  align-items: center;
+}
+
+.gpf-collective-main h2 {
+  margin: 0;
+  font-size: clamp(28px, 3.5vw, 40px);
+  letter-spacing: -1.2px;
+  font-weight: 600;
+}
+
+.gpf-collective-main p {
+  margin: 14px 0 20px;
+  max-width: 420px;
+  font-size: 13px;
+  line-height: 1.58;
+  color: #3a3d45;
+}
+
+.gpf-collective-partners {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.gpf-partner-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+  font-size: 10px;
+  line-height: 1.35;
+  color: #2a2d34;
+}
+
+.gpf-partner-icon {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #edf8ef;
+  color: #2563eb;
+}
+
+.gpf-partner-icon svg {
+  width: 100%;
+  height: 100%;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  fill: none;
+}
+
+.gpf-collective-script {
+  margin: 0;
+  font-family: "Segoe Script", "Brush Script MT", cursive;
+  font-size: clamp(18px, 2.2vw, 26px);
+  line-height: 1.2;
+  color: #9ca3af;
+  max-width: 140px;
+  text-align: right;
+}
+
+@media (max-width: 1100px) {
+  .gpf-purpose-pillars,
+  .gpf-serve-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .gpf-collective-partners {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .gpf-change-flow {
+    flex-wrap: wrap;
+  }
+
+  .gpf-change-arrow {
+    display: none;
+  }
+
+  .gpf-change-card {
+    flex: 1 1 calc(50% - 8px);
+  }
+}
+
+@media (max-width: 900px) {
+  .gpf-hero-content {
+    flex-direction: column;
+    align-items: flex-start;
+    min-height: auto;
+  }
+
+  .gpf-hero-right {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+  }
+
+  .gpf-hero-script {
+    width: 100%;
+    margin-top: 8px;
+  }
+
+  .gpf-two-column,
+  .gpf-section-header {
+    grid-template-columns: 1fr;
+  }
+
+  .gpf-philosophy-panel {
+    margin-inline: var(--gpf-content-gutter);
+    width: auto;
+  }
+
+  .gpf-philosophy-script {
+    display: none;
+  }
+
+  .gpf-collective-inner {
+    grid-template-columns: 1fr;
+  }
+
+  .gpf-collective-script {
+    text-align: left;
+    max-width: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .gpf-page {
+    --gpf-content-gutter: 16px;
+  }
+
+  .gpf-purpose-pillars,
+  .gpf-serve-grid,
+  .gpf-collective-partners {
+    grid-template-columns: 1fr;
+  }
+
+  .gpf-change-card {
+    flex: 1 1 100%;
+  }
+}

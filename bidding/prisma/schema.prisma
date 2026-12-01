@@ -1,0 +1,660 @@
+// ShunLink Bidding Platform — isolated database (not TMS).
+// See docs/architecture.md for boundaries and invariants.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// --- Auth (NextAuth / Auth.js) ---
+
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  emailVerified DateTime?
+  phone         String?   @unique
+  phoneVerified DateTime?
+  passwordHash  String
+  name          String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  accounts Account[]
+  sessions Session[]
+
+  memberships            PlatformMembership[]
+  onboardingReviews      OnboardingApplication[] @relation("OnboardingReviewer")
+  kycUploads             KycDocument[]           @relation("KycUploader")
+  pricingPoliciesCreated PricingPolicyVersion[]  @relation("PricingPolicyCreator")
+  bidOffersCreated       BidOffer[]              @relation("BidOfferCreator")
+  bidAcceptances         BidAcceptance[]         @relation("BidAcceptanceActor")
+  auditEvents            AuditEvent[]            @relation("AuditActor")
+  verificationChallenges VerificationChallenge[]
+  passwordResetSessions  PasswordResetSession[]
+  loadRequirementsCreated LoadRequirement[]      @relation("LoadRequirementCreator")
+  requirementsAwarded     LoadRequirement[]      @relation("RequirementAwardedBy")
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@index([userId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+// --- Platform domain ---
+
+enum CompanyStatus {
+  DRAFT
+  ACTIVE
+  SUSPENDED
+}
+
+enum MembershipKind {
+  CLIENT
+  VENDOR
+}
+
+enum PlatformRole {
+  COMPANY_ADMIN
+  COMPANY_MEMBER
+  PLATFORM_OPERATOR
+}
+
+enum OnboardingKind {
+  CLIENT
+  VENDOR
+}
+
+enum OnboardingStatus {
+  DRAFT
+  SUBMITTED
+  UNDER_REVIEW
+  ADDITIONAL_INFO_REQUESTED
+  APPROVED
+  REJECTED
+}
+
+enum VerificationPurpose {
+  EMAIL_VERIFY
+  MOBILE_VERIFY
+  PASSWORD_RESET
+}
+
+enum VerificationChannel {
+  EMAIL
+  MOBILE
+}
+
+enum OnboardingDecisionType {
+  SUBMITTED
+  APPROVED
+  REJECTED
+  ADDITIONAL_INFO_REQUESTED
+}
+
+enum KycDocumentType {
+  PAN
+  GST_CERTIFICATE
+  BANK_PROOF
+  INCORPORATION
+  OTHER
+}
+
+enum LoadRequirementStatus {
+  DRAFT
+  PUBLISHED
+  AUCTION_LIVE
+  AUCTION_CLOSED
+  CURATED
+  AWARDED
+  INDENT_CREATED
+  CLOSED
+  CANCELLED
+}
+
+enum AuctionStatus {
+  LIVE
+  CLOSED
+}
+
+enum QuantityUnit {
+  MT
+  UNITS
+  TRIPS
+}
+
+enum RequirementVehicleType {
+  OPEN_BODY
+  CONTAINER
+  TRAILER
+  TANKER
+  REFRIGERATED
+  OTHER
+}
+
+enum BidStatus {
+  ACTIVE
+  WITHDRAWN
+  SUPERSEDED
+  ACCEPTED
+  REJECTED
+}
+
+enum OfferSide {
+  VENDOR
+  CLIENT
+}
+
+enum TripLinkHandoffStatus {
+  PENDING
+  IN_PROGRESS
+  SUCCEEDED
+  FAILED
+  CANCELLED
+}
+
+enum OutboxEventStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+}
+
+model Company {
+  id               String        @id @default(cuid())
+  legalName        String
+  tradeName        String?
+  pan              String?
+  gstin            String?
+  isGstRegistered  Boolean       @default(false)
+  contactEmail     String?
+  contactPhone     String?
+  registeredAddress String?      @db.Text
+  city             String?
+  state            String?
+  pincode          String?
+  bankAccountHolder String?
+  bankName          String?
+  bankAccountNumber String?
+  bankIfsc          String?
+  bankBranch        String?
+  bankUpiId         String?
+  status           CompanyStatus @default(DRAFT)
+  tmsClientId      String?       @unique
+  tmsVendorId      String?       @unique
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+
+  memberships            PlatformMembership[]
+  onboardingApplications OnboardingApplication[]
+  kycDocuments           KycDocument[]
+  vehicles               Vehicle[]
+  drivers                Driver[]
+  clientRequirements     LoadRequirement[]       @relation("ClientCompany")
+  vendorBids             Bid[]                   @relation("VendorCompany")
+  auctionBidEvents       AuctionBidEvent[]
+  curatedQuotes          CuratedQuote[]
+  auditEvents            AuditEvent[]
+  emptyVehiclePostings   EmptyVehiclePosting[]
+
+  @@index([status])
+}
+
+model EmptyVehiclePosting {
+  id                   String   @id @default(cuid())
+  vendorCompanyId      String
+  currentLocation      String
+  preferredDestination String?
+  vehicleType          String
+  availableDate        DateTime
+  createdAt            DateTime @default(now())
+
+  vendor Company @relation(fields: [vendorCompanyId], references: [id], onDelete: Cascade)
+
+  @@index([vendorCompanyId])
+  @@index([createdAt(sort: Desc)])
+}
+
+model PlatformMembership {
+  id        String         @id @default(cuid())
+  userId    String
+  companyId String
+  kind      MembershipKind
+  role      PlatformRole   @default(COMPANY_MEMBER)
+  isActive  Boolean        @default(true)
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  company Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, companyId, kind])
+  @@index([companyId, kind])
+}
+
+model OnboardingApplication {
+  id               String           @id @default(cuid())
+  companyId        String
+  kind             OnboardingKind
+  status           OnboardingStatus @default(DRAFT)
+  version          Int              @default(1)
+  submittedAt      DateTime?
+  reviewedAt       DateTime?
+  reviewedByUserId String?
+  rejectionReason  String?
+  adminMessage     String?          @db.Text
+  notes            String?          @db.Text
+  snapshot         Json?
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+
+  company    Company              @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  reviewedBy User?                @relation("OnboardingReviewer", fields: [reviewedByUserId], references: [id])
+  decisions  OnboardingDecision[]
+
+  @@index([companyId, kind])
+  @@index([status])
+}
+
+model OnboardingDecision {
+  id              String                 @id @default(cuid())
+  applicationId   String
+  decision        OnboardingDecisionType
+  reason          String?                @db.Text
+  actorUserId     String?
+  tmsActorId      String?
+  tmsActorEmail   String?
+  previousStatus  OnboardingStatus
+  newStatus       OnboardingStatus
+  createdAt       DateTime               @default(now())
+
+  application OnboardingApplication @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+
+  @@index([applicationId, createdAt])
+}
+
+model VerificationChallenge {
+  id                    String              @id @default(cuid())
+  userId                String
+  purpose               VerificationPurpose
+  channel               VerificationChannel
+  destinationNormalized String
+  otpHash               String
+  expiresAt             DateTime
+  consumedAt            DateTime?
+  supersededAt          DateTime?
+  attemptCount          Int                 @default(0)
+  maxAttempts           Int                 @default(5)
+  lastAttemptAt         DateTime?
+  createdAt             DateTime            @default(now())
+
+  user                 User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  passwordResetSession PasswordResetSession?
+
+  @@index([userId, purpose, channel])
+  @@index([destinationNormalized, purpose])
+}
+
+model PasswordResetSession {
+  id          String    @id @default(cuid())
+  userId      String
+  challengeId String    @unique
+  tokenHash   String    @unique
+  expiresAt   DateTime
+  consumedAt  DateTime?
+  createdAt   DateTime  @default(now())
+
+  user      User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  challenge VerificationChallenge @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model KycDocument {
+  id               String          @id @default(cuid())
+  companyId        String
+  documentType     KycDocumentType
+  storageKey       String
+  originalFileName String
+  mimeType         String
+  sizeBytes        Int
+  uploadedByUserId String
+  createdAt        DateTime        @default(now())
+
+  company    Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  uploadedBy User    @relation("KycUploader", fields: [uploadedByUserId], references: [id])
+
+  @@index([companyId])
+  @@index([storageKey])
+}
+
+model Vehicle {
+  id           String   @id @default(cuid())
+  companyId    String
+  registration String
+  vehicleType  String?
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  company Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@unique([companyId, registration])
+  @@index([companyId])
+}
+
+model Driver {
+  id        String   @id @default(cuid())
+  companyId String
+  fullName  String
+  phone     String?
+  licenseNo String?
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  company Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@index([companyId])
+}
+
+model PricingPolicyVersion {
+  id            String   @id @default(cuid())
+  versionLabel  String
+  markupRate    Decimal  @db.Decimal(8, 6)
+  currencyCode  String   @default("INR")
+  effectiveFrom DateTime @default(now())
+  createdById   String?
+  createdAt     DateTime @default(now())
+
+  createdBy User? @relation("PricingPolicyCreator", fields: [createdById], references: [id])
+
+  loadRequirements LoadRequirement[]
+  pricingSnapshots RequirementPricingSnapshot[]
+  bidOffers        BidOffer[]
+
+  @@index([effectiveFrom])
+}
+
+model LoadRequirement {
+  id                     String                @id @default(cuid())
+  clientCompanyId        String
+  createdByUserId        String?
+  status                 LoadRequirementStatus @default(DRAFT)
+  title                  String
+  originSummary          String
+  destinationSummary     String
+  routeDetails           Json
+  timing                 Json
+  materialDescription    String                @db.Text
+  quantity               Decimal               @db.Decimal(14, 3)
+  quantityUnit           QuantityUnit
+  vehicleType            RequirementVehicleType
+  vehicleRequirements    String                @db.VarChar(500)
+  additionalInstructions String?               @db.Text
+  clientBudgetAmount     Decimal?              @db.Decimal(14, 2)
+  singleTruck            Boolean               @default(true)
+  pricingPolicyVersionId String?
+  publishedAt            DateTime?
+  cancelledAt            DateTime?
+  awardedBidId           String?
+  awardedAt              DateTime?
+  awardedByUserId        String?
+  version                Int                   @default(1)
+  createdAt              DateTime              @default(now())
+  updatedAt              DateTime              @updatedAt
+
+  clientCompany        Company                     @relation("ClientCompany", fields: [clientCompanyId], references: [id])
+  createdBy            User?                       @relation("LoadRequirementCreator", fields: [createdByUserId], references: [id])
+  pricingPolicyVersion PricingPolicyVersion?       @relation(fields: [pricingPolicyVersionId], references: [id])
+  pricingSnapshot      RequirementPricingSnapshot?
+  auction              Auction?
+  bids                 Bid[]
+  tripLinks            TripLink[]
+  awardedBid           Bid?                        @relation("AwardedRequirement", fields: [awardedBidId], references: [id])
+  awardedBy            User?                       @relation("RequirementAwardedBy", fields: [awardedByUserId], references: [id])
+
+  @@index([clientCompanyId, status])
+  @@index([clientCompanyId, updatedAt])
+  @@index([status, publishedAt])
+  @@index([vehicleType])
+}
+
+/// Immutable snapshot taken when a requirement is published.
+model RequirementPricingSnapshot {
+  id                     String   @id @default(cuid())
+  loadRequirementId      String   @unique
+  pricingPolicyVersionId String
+  markupRate             Decimal  @db.Decimal(8, 6)
+  currencyCode           String   @default("INR")
+  marginMode             String   @default("PERCENTAGE_MARKUP")
+  vendorBudgetVisible    Boolean  @default(false)
+  clientBudgetOptional   Boolean  @default(true)
+  snapshotAt             DateTime @default(now())
+
+  loadRequirement      LoadRequirement      @relation(fields: [loadRequirementId], references: [id], onDelete: Cascade)
+  pricingPolicyVersion PricingPolicyVersion @relation(fields: [pricingPolicyVersionId], references: [id])
+
+  @@index([pricingPolicyVersionId])
+}
+
+/// Reverse-auction session; optional 1:1 link to a load requirement (standalone auctions omit it).
+model Auction {
+  id                   String        @id @default(cuid())
+  loadRequirementId    String?       @unique
+  status               AuctionStatus @default(LIVE)
+  currentLowestPrice   Decimal?      @db.Decimal(14, 2)
+  /// Set when the house (ShunLink) vendor submits the opening bid; until then other vendors cannot see the load.
+  vendorsUnlockedAt    DateTime?
+  version              Int           @default(0)
+  createdAt            DateTime      @default(now())
+  updatedAt            DateTime      @updatedAt
+
+  loadRequirement LoadRequirement? @relation(fields: [loadRequirementId], references: [id], onDelete: Cascade)
+  bids            Bid[]
+  bidEvents       AuctionBidEvent[]
+  curatedQuotes   CuratedQuote[]
+
+  @@index([status])
+}
+
+/// Append-only tape of each auction bid submission (including rebids).
+model AuctionBidEvent {
+  id              String   @id @default(cuid())
+  auctionId       String
+  bidId           String
+  vendorCompanyId String
+  bidAmount       Decimal  @db.Decimal(14, 2)
+  createdAt       DateTime @default(now())
+
+  auction       Auction @relation(fields: [auctionId], references: [id], onDelete: Cascade)
+  bid           Bid     @relation(fields: [bidId], references: [id], onDelete: Cascade)
+  vendorCompany Company @relation(fields: [vendorCompanyId], references: [id])
+
+  @@index([auctionId, createdAt])
+  @@index([bidId, createdAt])
+}
+
+/// Admin-selected shortlist (up to 5) shown to the client after auction closes.
+model CuratedQuote {
+  id              String   @id @default(cuid())
+  auctionId       String
+  vendorCompanyId String
+  vendorPrice     Decimal  @db.Decimal(14, 2)
+  clientPrice     Decimal  @db.Decimal(14, 2)
+  isSelected      Boolean  @default(false)
+  penaltyAccepted Boolean  @default(false)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  auction       Auction @relation(fields: [auctionId], references: [id], onDelete: Cascade)
+  vendorCompany Company @relation(fields: [vendorCompanyId], references: [id])
+
+  @@index([auctionId])
+  @@index([auctionId, isSelected])
+  @@index([vendorCompanyId])
+}
+
+model Bid {
+  id                String    @id @default(cuid())
+  /// Primary link for broker reverse-auction bids (legacy rows may be null until backfill).
+  auctionId         String?
+  /// Denormalized / legacy link; prefer resolving via `auction.loadRequirementId`.
+  loadRequirementId String?
+  vendorCompanyId   String
+  status            BidStatus @default(ACTIVE)
+  /// Latest vendor-facing bid amount for auction UIs (offer chain remains authoritative for negotiation).
+  bidAmount         Decimal   @default(0) @db.Decimal(14, 2)
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  auction         Auction?         @relation(fields: [auctionId], references: [id], onDelete: Cascade)
+  loadRequirement LoadRequirement? @relation(fields: [loadRequirementId], references: [id], onDelete: Cascade)
+  vendorCompany   Company          @relation("VendorCompany", fields: [vendorCompanyId], references: [id])
+  offers                 BidOffer[]
+  acceptance             BidAcceptance?
+  tripLinks              TripLink[]
+  awardedForRequirements LoadRequirement[] @relation("AwardedRequirement")
+  auctionBidEvents       AuctionBidEvent[]
+
+  @@unique([loadRequirementId, vendorCompanyId])
+  @@unique([auctionId, vendorCompanyId])
+  @@index([loadRequirementId, status])
+  @@index([auctionId, status])
+}
+
+/// Immutable offer version — append-only negotiation history.
+model BidOffer {
+  id                     String    @id @default(cuid())
+  bidId                  String
+  sequenceNumber         Int
+  side                   OfferSide
+  vendorPriceAmount      Decimal   @db.Decimal(14, 2)
+  clientPriceAmount      Decimal   @db.Decimal(14, 2)
+  currencyCode           String    @default("INR")
+  pricingPolicyVersionId String
+  createdByUserId        String
+  priorOfferId           String?
+  idempotencyKey         String?   @unique
+  createdAt              DateTime  @default(now())
+
+  bid                  Bid                  @relation(fields: [bidId], references: [id], onDelete: Cascade)
+  pricingPolicyVersion PricingPolicyVersion @relation(fields: [pricingPolicyVersionId], references: [id])
+  createdBy            User                 @relation("BidOfferCreator", fields: [createdByUserId], references: [id])
+  priorOffer           BidOffer?            @relation("OfferChain", fields: [priorOfferId], references: [id])
+  childOffers          BidOffer[]           @relation("OfferChain")
+  acceptance             BidAcceptance?
+
+  @@unique([bidId, sequenceNumber])
+  @@index([bidId, createdAt])
+}
+
+model BidAcceptance {
+  id                String   @id @default(cuid())
+  bidId             String   @unique
+  acceptedOfferId   String   @unique
+  acceptedByUserId  String
+  acceptedAt        DateTime @default(now())
+
+  bid            Bid      @relation(fields: [bidId], references: [id], onDelete: Cascade)
+  acceptedOffer  BidOffer @relation(fields: [acceptedOfferId], references: [id])
+  acceptedBy     User     @relation("BidAcceptanceActor", fields: [acceptedByUserId], references: [id])
+  tripLinks      TripLink[]
+}
+
+/// Idempotent TMS indent handoff record (application enforces single winner per requirement).
+model TripLink {
+  id               String                @id @default(cuid())
+  loadRequirementId String
+  bidId            String
+  bidAcceptanceId  String
+  idempotencyKey   String                @unique
+  handoffStatus    TripLinkHandoffStatus @default(PENDING)
+  tmsIndentRef     String?
+  tmsIndentId      String?
+  tmsIndentNumber  String?
+  attemptCount     Int                   @default(0)
+  lastError        String?               @db.Text
+  createdAt        DateTime              @default(now())
+  updatedAt        DateTime              @updatedAt
+
+  loadRequirement LoadRequirement @relation(fields: [loadRequirementId], references: [id], onDelete: Cascade)
+  bid             Bid             @relation(fields: [bidId], references: [id], onDelete: Cascade)
+  bidAcceptance   BidAcceptance   @relation(fields: [bidAcceptanceId], references: [id], onDelete: Cascade)
+
+  @@index([loadRequirementId])
+  @@index([handoffStatus])
+}
+
+model AuditEvent {
+  id          String   @id @default(cuid())
+  actorUserId String?
+  companyId   String?
+  entityType  String
+  entityId    String
+  action      String
+  metadata    Json     @default("{}")
+  createdAt   DateTime @default(now())
+
+  actor   User?    @relation("AuditActor", fields: [actorUserId], references: [id])
+  company Company? @relation(fields: [companyId], references: [id])
+
+  @@index([entityType, entityId])
+  @@index([companyId, createdAt])
+  @@index([createdAt])
+}
+
+model OutboxEvent {
+  id                   String            @id @default(cuid())
+  aggregateType        String
+  aggregateId          String
+  eventType            String
+  payload              Json
+  status               OutboxEventStatus @default(PENDING)
+  retryCount           Int               @default(0)
+  lastError            String?           @db.Text
+  createdAt            DateTime          @default(now())
+  processedAt          DateTime?
+  processingStartedAt  DateTime?
+
+  @@index([status, createdAt])
+  @@index([aggregateType, aggregateId])
+  @@index([status, processingStartedAt])
+}

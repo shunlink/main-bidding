@@ -1,0 +1,21 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: shunlink-bidding-postgres
+    restart: unless-stopped
+    ports:
+      - "5433:5432"
+    environment:
+      POSTGRES_USER: bidding
+      POSTGRES_PASSWORD: bidding_dev_password
+      POSTGRES_DB: shunlink_bidding
+    volumes:
+      - shunlink_bidding_pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U bidding -d shunlink_bidding"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  shunlink_bidding_pg:

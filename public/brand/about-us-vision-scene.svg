@@ -1,0 +1,4 @@
+<!-- Use inline in about-us-vision.tsx — external images do not load when this file is used as <img src>. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 342" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <image href="about-us-vision-photo.webp" width="1024" height="342" preserveAspectRatio="xMidYMid slice" />
+</svg>

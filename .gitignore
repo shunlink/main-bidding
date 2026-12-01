@@ -1,0 +1,72 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
+.npm-cache/
+
+# Next.js / build
+.next/
+.vinext/
+out/
+build/
+dist/
+*.tsbuildinfo
+next-env.d.ts
+
+# Local DB / Wrangler (D1-compatible state on VPS & dev)
+.wrangler/
+*.db
+*.db-journal
+*.db-shm
+*.db-wal
+
+# Env & secrets (commit only documented examples)
+.env
+.env.*
+!.env.production.example
+**/SHUNLINK-*-CREDENTIALS.txt
+**/*CREDENTIALS*.txt
+
+# Deploy archives & migration dumps (never commit production data)
+*.tgz
+*.tar.gz
+backups/
+bidding/backups/
+
+# Server-only compose overrides (committed: compose.yml, bidding/docker-compose.prod.yml)
+docker-compose.override.yml
+docker.compose.yml
+
+# Logs & debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+logs/
+*.log
+
+# Test & tooling
+coverage/
+.vercel
+.turbo
+outputs/
+work/
+
+# OS & editors
+.DS_Store
+Thumbs.db
+Desktop.ini
+.vscode/
+.idea/
+.cursor/
+*.swp
+*.swo
+*~
+
+# Keys & certs
+*.pem

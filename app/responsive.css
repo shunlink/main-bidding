@@ -1,0 +1,173 @@
+/* Site-wide mobile and tablet compatibility layer */
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  min-width: 0;
+}
+
+/* Prevent iOS zoom on focus for form fields */
+@media (max-width: 800px) {
+  .sl-site :where(input, select, textarea):not([type="checkbox"]):not([type="radio"]) {
+    font-size: max(16px, 1em);
+  }
+
+  .sl-enquiry-drawer-form :where(input, select, textarea) {
+    font-size: 16px;
+  }
+
+  .public-track :where(input, select, textarea) {
+    font-size: 16px;
+  }
+}
+
+/* Shared product-page gutter on phones */
+@media (max-width: 640px) {
+  :where(
+    .ftl-page,
+    .ff-page,
+    .cep-page,
+    .ptl-page,
+    .dc-page,
+    .wh-page,
+    .salt-page,
+    .sa-page,
+    .trivia-page,
+    .media-page,
+    .gpf-page,
+    .sponsor-page,
+    .investor-page,
+    .vas-page
+  ) {
+    --ftl-content-gutter: 16px;
+    --ff-content-gutter: 16px;
+    --cep-content-gutter: 16px;
+    --ptl-content-gutter: 16px;
+    --dc-content-gutter: 16px;
+    --wh-content-gutter: 16px;
+    --salt-content-gutter: 16px;
+    --sa-content-gutter: 16px;
+    --trivia-content-gutter: 16px;
+    --media-content-gutter: 16px;
+    --gpf-content-gutter: 16px;
+    --sponsor-content-gutter: 16px;
+    --investor-content-gutter: 16px;
+    --vas-content-gutter: 16px;
+  }
+}
+
+/* About-us sections: phone spacing */
+@media (max-width: 640px) {
+  .sl-about-vision,
+  .sl-about-ecosystem,
+  .sl-vas,
+  .sl-mission-platform {
+    padding-block: clamp(48px, 12vw, 72px);
+  }
+
+  .sl-about-ecosystem-lead h2,
+  .sl-mission-platform-lead h2,
+  .sl-vas-intro-copy h2 {
+    font-size: clamp(28px, 8vw, 36px);
+  }
+
+  .sl-mission-platform-aside h3 {
+    font-size: clamp(20px, 5.5vw, 26px);
+  }
+}
+
+@media (max-width: 520px) {
+  .sl-about-vision-cta,
+  .sl-about-ecosystem-lead .sl-button,
+  .sl-mission-platform-lead .sl-button {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+/* Hide decorative scripts on narrow screens (content remains in copy) */
+@media (max-width: 640px) {
+  :where(
+    .dc-hero-script,
+    .cep-hero-script,
+    .ftl-hero-script,
+    .gpf-hero-script,
+    .sponsor-hero-script
+  ) {
+    display: none;
+  }
+}
+
+/* Horizontal flow steps: wrap on mobile */
+@media (max-width: 640px) {
+  :where(
+    .wh-flow-steps,
+    .dc-how-row,
+    .salt-workflow-row,
+    .cep-flow-row
+  ) {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+  }
+
+  :where(
+    .dc-how-arrow,
+    .cep-flow-arrow,
+    .salt-workflow-arrow,
+    .wh-flow-line
+  ) {
+    display: none;
+  }
+}
+
+/* Founding team page spacing */
+@media (max-width: 640px) {
+  .founders-section,
+  .explore-section,
+  .journey-section {
+    padding-inline: 16px;
+  }
+}
+
+/* Public tracking page */
+@media (max-width: 640px) {
+  .public-track {
+    padding-inline: 16px;
+  }
+
+  .track-hero {
+    padding: 24px 20px;
+    margin-top: 28px;
+  }
+
+  .track-hero > strong {
+    align-self: flex-start;
+  }
+}
+
+@media (max-width: 480px) {
+  .public-track > header {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .public-track > header img {
+    max-width: 140px;
+    height: auto;
+  }
+}
+
+/* TMS / app shells: safe area padding on phones */
+@media (max-width: 540px) {
+  .tms-drawer,
+  .tms-drawer.wide,
+  .drawer,
+  .modal {
+    width: 100%;
+    max-width: 100%;
+  }
+}

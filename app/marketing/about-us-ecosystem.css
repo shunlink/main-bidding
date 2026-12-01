@@ -1,0 +1,156 @@
+.sl-about-ecosystem {
+  position: relative;
+  overflow: hidden;
+  background: #f3eee4;
+  padding-block: clamp(72px, 9vw, 108px);
+  border-top: 1px solid #e2d9ca;
+}
+
+.sl-about-ecosystem::before {
+  content: "";
+  position: absolute;
+  inset: -20% -10% auto;
+  height: 70%;
+  background:
+    radial-gradient(circle at 12% 30%, #ffffff80 0%, transparent 42%),
+    radial-gradient(circle at 88% 18%, #ffffff66 0%, transparent 38%),
+    radial-gradient(circle at 70% 72%, #e8dfd066 0%, transparent 45%);
+  pointer-events: none;
+}
+
+.sl-about-ecosystem-layout {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 560px) minmax(0, 0.82fr);
+  gap: clamp(20px, 3vw, 40px);
+  align-items: center;
+}
+
+.sl-about-ecosystem-layout > .sl-ecosystem-diagram,
+.sl-about-ecosystem-layout > svg.sl-ecosystem-diagram {
+  width: 100%;
+  max-width: 560px;
+  height: auto;
+  margin-inline: auto;
+  display: block;
+}
+
+.sl-about-ecosystem .sl-eyebrow {
+  color: #8a8478;
+}
+
+.sl-about-ecosystem .sl-eyebrow i {
+  border: 0;
+  background: #f5d33c;
+}
+
+.sl-about-ecosystem-lead h2 {
+  margin-top: 24px;
+  font-size: clamp(32px, 3.6vw, 50px);
+  line-height: 1.08;
+  letter-spacing: -0.055em;
+  text-wrap: balance;
+  font-weight: 600;
+  color: #151515;
+}
+
+.sl-about-ecosystem-lead h2 em {
+  color: #f5d33c;
+  font-style: normal;
+}
+
+.sl-about-ecosystem-lead > p {
+  margin-top: 22px;
+  max-width: 42ch;
+  font-size: 13px;
+  line-height: 1.8;
+  color: #5a564e;
+}
+
+.sl-about-ecosystem-lead .sl-button {
+  margin-top: 28px;
+  border-radius: 999px;
+  padding-inline: 24px;
+  gap: 16px;
+  width: fit-content;
+  max-width: 100%;
+}
+
+.sl-about-ecosystem-aside {
+  padding-left: clamp(20px, 2.5vw, 32px);
+  border-left: 1px solid #d5cbb8;
+}
+
+.sl-about-ecosystem-aside p {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  font-size: clamp(11px, 1vw, 13px);
+  font-weight: 650;
+  letter-spacing: 0.14em;
+  line-height: 1.45;
+  text-transform: uppercase;
+  color: #151515;
+}
+
+.sl-about-ecosystem-aside-rule {
+  display: block;
+  width: 42px;
+  height: 2px;
+  margin: 18px 0;
+  background: #c9bfb0;
+}
+
+@media (max-width: 1100px) {
+  .sl-about-ecosystem-layout {
+    grid-template-columns: 1fr;
+    gap: 40px;
+    align-items: start;
+  }
+
+  .sl-about-ecosystem-aside {
+    border-left: 0;
+    border-top: 1px solid #d5cbb8;
+    padding-left: 0;
+    padding-top: 28px;
+  }
+
+  .sl-about-ecosystem-layout > .sl-ecosystem-diagram {
+    max-width: min(100%, 480px);
+  }
+}
+
+@media (max-width: 640px) {
+  .sl-about-ecosystem {
+    padding-block: clamp(48px, 12vw, 72px);
+  }
+
+  .sl-about-ecosystem-layout {
+    gap: 28px;
+  }
+
+  .sl-about-ecosystem-lead h2 {
+    font-size: clamp(28px, 8vw, 36px);
+  }
+
+  .sl-about-ecosystem-lead > p {
+    max-width: none;
+    font-size: 13px;
+  }
+
+  .sl-about-ecosystem-lead .sl-button {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .sl-about-ecosystem-aside {
+    padding-top: 20px;
+  }
+
+  .sl-about-ecosystem-aside p {
+    letter-spacing: 0.12em;
+    font-size: 10px;
+  }
+}

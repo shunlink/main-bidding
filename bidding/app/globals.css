@@ -1,0 +1,376 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:is(.dark *));
+
+/* Neutral (public landing, dual-role overview): midnight with both persona accents. */
+:root {
+  color-scheme: dark;
+  --background: #07080c;
+  --foreground: #f4f4f5;
+  --card: #0e1016;
+  --card-foreground: #f4f4f5;
+  --popover: #0e1016;
+  --popover-foreground: #f4f4f5;
+  --primary: #f4f4f5;
+  --primary-foreground: #0a0a0a;
+  --secondary: #161922;
+  --secondary-foreground: #e4e4e7;
+  --muted: #13161e;
+  --muted-foreground: #9196a3;
+  --accent: #1b1f2b;
+  --accent-foreground: #f4f4f5;
+  --destructive: #f87171;
+  --destructive-foreground: #0a0a0a;
+  --border: rgb(255 255 255 / 0.08);
+  --input: rgb(255 255 255 / 0.12);
+  --ring: #818cf8;
+  --brand: #818cf8;
+  --brand-2: #22d3ee;
+  --brand-foreground: #0a0a0a;
+  --surface: #0b0d12;
+  --success: #34d399;
+  --warning: #fbbf24;
+  --radius: 0.75rem;
+}
+
+/* Clients / shippers: light workspace — white + ShunLink yellow (#F5D33C). */
+.persona-client {
+  color-scheme: light;
+  --background: #ffffff;
+  --foreground: #141414;
+  --card: #ffffff;
+  --card-foreground: #141414;
+  --popover: #ffffff;
+  --popover-foreground: #141414;
+  --primary: #141414;
+  --primary-foreground: #ffffff;
+  --secondary: #fff9e6;
+  --secondary-foreground: #3d3410;
+  --muted: #f5f5f5;
+  --muted-foreground: #5c5c5c;
+  --accent: #fffdf0;
+  --accent-foreground: #3d3410;
+  --destructive: #dc2626;
+  --destructive-foreground: #ffffff;
+  --border: #ebebeb;
+  --input: #d4d4d4;
+  --ring: #f5d33c;
+  --brand: #f5d33c;
+  --brand-2: #e8c030;
+  --brand-foreground: #141414;
+  --surface: #fafafa;
+  --success: #a67c00;
+  --warning: #c9a227;
+}
+
+/* Vendors / transporters: light carrier desk — white + ShunLink yellow (#F5D33C). */
+.persona-vendor {
+  color-scheme: light;
+  --background: #ffffff;
+  --foreground: #141414;
+  --card: #ffffff;
+  --card-foreground: #141414;
+  --popover: #ffffff;
+  --popover-foreground: #141414;
+  --primary: #141414;
+  --primary-foreground: #ffffff;
+  --secondary: #fff9e6;
+  --secondary-foreground: #3d3410;
+  --muted: #f5f5f5;
+  --muted-foreground: #5c5c5c;
+  --accent: #fffdf0;
+  --accent-foreground: #3d3410;
+  --destructive: #dc2626;
+  --destructive-foreground: #ffffff;
+  --border: #ebebeb;
+  --input: #d4d4d4;
+  --ring: #f5d33c;
+  --brand: #f5d33c;
+  --brand-2: #e8c030;
+  --brand-foreground: #141414;
+  --surface: #fafafa;
+  --success: #a67c00;
+  --warning: #c9a227;
+}
+
+@theme inline {
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-brand: var(--brand);
+  --color-brand-2: var(--brand-2);
+  --color-brand-foreground: var(--brand-foreground);
+  --color-surface: var(--surface);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --radius-sm: calc(var(--radius) - 6px);
+  --radius-md: calc(var(--radius) - 4px);
+  --radius-lg: calc(var(--radius) - 2px);
+  --radius-xl: var(--radius);
+  --radius-2xl: calc(var(--radius) + 6px);
+}
+
+@theme {
+  --animate-spotlight: spotlight 2s ease 0.75s 1 forwards;
+  --animate-meteor: meteor 5s linear infinite;
+  --animate-shimmer: shimmer 2.4s linear infinite;
+  --animate-marquee: marquee 40s linear infinite;
+  --animate-road: road 1.2s linear infinite;
+  --animate-dash: dash 1.6s linear infinite;
+  --animate-float: float 6s ease-in-out infinite;
+  --animate-pulse-ring: pulse-ring 2s cubic-bezier(0.2, 0.6, 0.4, 1) infinite;
+
+  @keyframes spotlight {
+    0% {
+      opacity: 0;
+      transform: translate(-72%, -62%) scale(0.5);
+    }
+    100% {
+      opacity: 1;
+      transform: translate(-50%, -40%) scale(1);
+    }
+  }
+  @keyframes meteor {
+    0% {
+      transform: rotate(215deg) translateX(0);
+      opacity: 1;
+    }
+    70% {
+      opacity: 1;
+    }
+    100% {
+      transform: rotate(215deg) translateX(-500px);
+      opacity: 0;
+    }
+  }
+  @keyframes shimmer {
+    from {
+      background-position: 0 0;
+    }
+    to {
+      background-position: -200% 0;
+    }
+  }
+  @keyframes marquee {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-50%);
+    }
+  }
+  @keyframes road {
+    from {
+      background-position-y: 0;
+    }
+    to {
+      background-position-y: 48px;
+    }
+  }
+  @keyframes dash {
+    to {
+      stroke-dashoffset: -24;
+    }
+  }
+  @keyframes float {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-10px);
+    }
+  }
+  @keyframes pulse-ring {
+    0% {
+      transform: scale(0.8);
+      opacity: 0.7;
+    }
+    100% {
+      transform: scale(2.2);
+      opacity: 0;
+    }
+  }
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--background);
+  color: var(--foreground);
+}
+
+body {
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: "ss01", "cv11";
+}
+
+* {
+  border-color: var(--border);
+}
+
+/* Unlayered so it wins over the shared h-11 field utility. */
+textarea[class] {
+  height: auto;
+  padding-top: 0.625rem;
+  padding-bottom: 0.625rem;
+}
+
+::selection {
+  background: color-mix(in oklab, var(--brand) 30%, transparent);
+}
+
+/* Thin, theme-aware scrollbars for the independent workspace panes. */
+.scroll-pane {
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in oklab, var(--foreground) 18%, transparent)
+    transparent;
+}
+
+.bg-grid {
+  background-image:
+    linear-gradient(to right, color-mix(in oklab, var(--foreground) 7%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in oklab, var(--foreground) 7%, transparent) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+
+.bg-dots {
+  background-image: radial-gradient(
+    color-mix(in oklab, var(--foreground) 16%, transparent) 1px,
+    transparent 1px
+  );
+  background-size: 18px 18px;
+}
+
+.mask-radial {
+  mask-image: radial-gradient(ellipse at center, black 30%, transparent 75%);
+}
+
+.mask-fade-b {
+  mask-image: linear-gradient(to bottom, black 55%, transparent);
+}
+
+.text-gradient-brand {
+  background: linear-gradient(100deg, var(--brand), var(--brand-2));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/** Subtle edge shimmer for freshly posted loads (uses --animate-shimmer). */
+.surface-shimmer::after {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(
+    105deg,
+    transparent 35%,
+    color-mix(in oklab, var(--brand) 22%, transparent) 50%,
+    transparent 65%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 2.4s linear infinite;
+  opacity: 0.55;
+}
+
+/* Vendor centre-line road markings. */
+.road-lines {
+  background-image: linear-gradient(
+    to bottom,
+    color-mix(in oklab, var(--brand) 80%, transparent) 0 24px,
+    transparent 24px 48px
+  );
+  background-size: 4px 48px;
+  background-repeat: repeat-y;
+  background-position-x: center;
+}
+
+a.text-link {
+  color: var(--brand);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+a.text-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Radix dialog/sheet transitions (no tailwindcss-animate in v4 setup). */
+@keyframes sheet-in {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+@keyframes sheet-out {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+@keyframes overlay-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes overlay-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+.sheet-content[data-state="open"] {
+  animation: sheet-in 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.sheet-content[data-state="closed"] {
+  animation: sheet-out 220ms ease-in;
+}
+.sheet-overlay[data-state="open"] {
+  animation: overlay-in 240ms ease-out;
+}
+.sheet-overlay[data-state="closed"] {
+  animation: overlay-out 200ms ease-in;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

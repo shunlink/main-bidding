@@ -1,0 +1,1 @@
+ALTER TABLE `tms_indents` ADD `placement_eta_hours` integer DEFAULT 4 NOT NULL;

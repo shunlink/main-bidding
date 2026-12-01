@@ -1,0 +1,98 @@
+# Production / test VPS stack: Postgres + web + outbox worker.
+#
+# All secrets and passwords come from .env — nothing sensitive is hard-coded here.
+#
+# Usage:
+#   cp .env.example .env
+#   # Required: POSTGRES_PASSWORD, AUTH_SECRET, AUTH_URL, NEXT_PUBLIC_BASE_PATH, etc.
+#   docker compose -f docker-compose.prod.yml --env-file .env up -d --build
+#   docker compose -f docker-compose.prod.yml --env-file .env run --rm bidding-web \
+#     npx prisma migrate deploy
+#
+# Test server (test.shunlink.in) Nginx — CRITICAL:
+# Do NOT use `location /bidding { ... }` — that also matches TMS `/bidding-management`
+# and returns a Bidding 404. Use exact + prefix-with-slash only:
+#
+#   location = /bidding {
+#     proxy_pass http://127.0.0.1:3003;
+#     proxy_http_version 1.1;
+#     proxy_set_header Host $host;
+#     proxy_set_header X-Real-IP $remote_addr;
+#     proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+#     proxy_set_header X-Forwarded-Proto $scheme;
+#   }
+#   location /bidding/ {
+#     proxy_pass http://127.0.0.1:3003;
+#     proxy_http_version 1.1;
+#     proxy_set_header Host $host;
+#     proxy_set_header X-Real-IP $remote_addr;
+#     proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+#     proxy_set_header X-Forwarded-Proto $scheme;
+#   }
+#
+# Do NOT add a rewrite that forces /bidding → /bidding/ (Next trailingSlash=false loops).
+#
+# Default host port 3003 avoids clashing with TMS staging (often 3001/3002).
+# Override with BIDDING_PORT in .env if needed.
+
+name: shunlink-bidding
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-bidding}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:-shunlink_bidding}
+    volumes:
+      - shunlink_bidding_pg:/var/lib/postgresql/data
+    ports:
+      - "127.0.0.1:${BIDDING_DB_PORT:-5435}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  bidding-web:
+    build:
+      context: .
+      args:
+        NEXT_PUBLIC_BASE_PATH: ${NEXT_PUBLIC_BASE_PATH:-/bidding}
+        # Needed at image build time (next build); runtime still uses env_file .env
+        AUTH_SECRET: ${AUTH_SECRET:?Set AUTH_SECRET in .env (32+ chars)}
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    # Bound to loopback for nginx on the same host. TMS containers cannot use
+    # http://172.17.0.1:3003 against this bind — set BIDDING_SERVICE_URL=https://test.shunlink.in instead.
+    ports:
+      - "127.0.0.1:${BIDDING_PORT:-3003}:3002"
+    env_file: .env
+    environment:
+      NODE_ENV: production
+      # Compose overrides host DATABASE_URL so the app talks to the postgres service.
+      DATABASE_URL: postgresql://${POSTGRES_USER:-bidding}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:-shunlink_bidding}?schema=public
+    command: ["npm", "run", "start"]
+
+  bidding-outbox-worker:
+    build:
+      context: .
+      args:
+        NEXT_PUBLIC_BASE_PATH: ${NEXT_PUBLIC_BASE_PATH:-/bidding}
+        AUTH_SECRET: ${AUTH_SECRET:?Set AUTH_SECRET in .env (32+ chars)}
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    env_file: .env
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgresql://${POSTGRES_USER:-bidding}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:-shunlink_bidding}?schema=public
+    command: ["npm", "run", "outbox:worker"]
+
+volumes:
+  shunlink_bidding_pg:

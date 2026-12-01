@@ -1,0 +1,819 @@
+.investor-page {
+  --investor-content-max: 1320px;
+  --investor-content-gutter: clamp(18px, 2.4vw, 32px);
+  width: 100%;
+  background: #f7f6f2;
+  color: #111318;
+  font-family: Inter, Arial, Helvetica, sans-serif;
+  overflow: hidden;
+}
+
+.investor-page a {
+  text-decoration: none;
+  color: inherit;
+}
+
+.investor-section-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #303030;
+  font-size: 9px;
+  line-height: 1;
+  font-weight: 500;
+  letter-spacing: 1.7px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.investor-yellow-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #ffd000;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.investor-section-number {
+  margin-left: 4px;
+  color: #6b6b6b;
+}
+
+.investor-hero {
+  position: relative;
+  isolation: isolate;
+  min-height: 330px;
+  padding-inline: var(--investor-content-gutter);
+  background: #07151d;
+  color: #fff;
+  overflow: hidden;
+}
+
+.investor-hero-background {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.investor-hero-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    90deg,
+    rgba(3, 12, 17, 0.97),
+    rgba(3, 12, 17, 0.82) 37%,
+    rgba(3, 12, 17, 0.4) 67%,
+    rgba(3, 12, 17, 0.12)
+  );
+}
+
+.investor-hero-content {
+  position: relative;
+  z-index: 1;
+  width: min(
+    var(--investor-content-max),
+    calc(100% - 2 * var(--investor-content-gutter))
+  );
+  min-height: inherit;
+  margin: 0 auto;
+  padding: 34px 0 25px;
+  display: flex;
+  align-items: center;
+}
+
+.investor-hero-left {
+  max-width: 540px;
+}
+
+.investor-hero .investor-section-label {
+  color: #fff;
+}
+
+.investor-hero-left h1 {
+  margin: 13px 0 11px;
+  font-size: clamp(36px, 4.8vw, 47px);
+  line-height: 1.01;
+  letter-spacing: -1.8px;
+  font-weight: 650;
+  color: #fff;
+}
+
+.investor-hero-left h1 span,
+.investor-opportunity h2 span,
+.investor-section-header h2 span {
+  color: #efb600;
+}
+
+.investor-hero-description {
+  max-width: 510px;
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: #ffffffeb;
+}
+
+.investor-yellow-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 22px;
+  min-width: 163px;
+  height: 36px;
+  margin-top: 14px;
+  padding: 0 14px;
+  background: #ffc900;
+  color: #000000;
+  border-radius: 2px;
+  font-size: 10px;
+  font-weight: 700;
+  transition:
+    transform 0.2s ease,
+    background 0.2s ease;
+}
+
+.investor-yellow-button:hover {
+  transform: translateY(-2px);
+  background: #ffd52b;
+}
+
+.investor-yellow-button svg {
+  width: 14px;
+  height: 14px;
+}
+
+.investor-hero-right {
+  position: absolute;
+  right: 50px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 105px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 8px;
+  line-height: 1.45;
+  letter-spacing: 1.8px;
+}
+
+.investor-hero-right div {
+  width: 21px;
+  height: 2px;
+  background: #ffd000;
+  margin: 10px 0 5px;
+}
+
+.investor-hero-bottom {
+  position: absolute;
+  left: 328px;
+  bottom: 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  font-size: 8px;
+  line-height: 1.3;
+  letter-spacing: 2px;
+  font-weight: 500;
+}
+
+.investor-hero-bottom div {
+  width: 22px;
+  height: 2px;
+  margin-top: 5px;
+  background: #ffd000;
+}
+
+.investor-opportunity,
+.investor-longer,
+.investor-conversation {
+  background: #f8f7f4;
+  padding: 27px var(--investor-content-gutter) 25px;
+}
+
+.investor-two-column,
+.investor-section-header,
+.investor-approach-grid,
+.investor-longer-flow {
+  width: min(
+    var(--investor-content-max),
+    calc(100% - 2 * var(--investor-content-gutter))
+  );
+  margin: 0 auto;
+}
+
+.investor-two-column,
+.investor-section-header {
+  display: grid;
+  grid-template-columns: 43% 57%;
+  align-items: center;
+}
+
+.investor-opportunity-copy {
+  padding-right: 30px;
+}
+
+.investor-opportunity h2,
+.investor-section-header h2,
+.investor-conversation h2 {
+  margin: 14px 0 11px;
+  font-size: clamp(28px, 3.5vw, 35px);
+  line-height: 1.04;
+  letter-spacing: -1.4px;
+  font-weight: 650;
+  color: #111318;
+}
+
+.investor-opportunity-copy p,
+.investor-section-header > p {
+  max-width: 500px;
+  margin: 0;
+  color: #5c5e61;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.investor-ecosystem {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.investor-diagram-top-row {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 22px minmax(108px, 118px) 22px minmax(
+      0,
+      1fr
+    );
+  align-items: center;
+  gap: 6px;
+}
+
+.investor-diagram-card {
+  min-height: 91px;
+  border: 1px solid #dededb;
+  border-radius: 3px;
+  background: #ffffffe0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 12px 10px;
+  box-shadow: 0 5px 14px #0000000c;
+}
+
+.investor-diagram-demand {
+  transform: translateY(6px);
+}
+
+.investor-diagram-capacity {
+  transform: translateY(-4px);
+}
+
+.investor-diagram-execution {
+  width: min(220px, 82%);
+  min-height: 60px;
+  transform: translateY(0);
+}
+
+.investor-diagram-arrow,
+.investor-diagram-down-arrow {
+  color: #151515;
+  font-size: 22px;
+  line-height: 1;
+  text-align: center;
+}
+
+.investor-diagram-down-arrow {
+  height: 25px;
+  display: flex;
+  align-items: center;
+}
+
+.investor-diagram-logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 108px;
+  padding: 16px 12px 14px;
+  border: 1px solid #1a1a1a;
+  border-radius: 11px;
+  background: #0b0d0c;
+  overflow: hidden;
+  box-shadow: 0 8px 22px #0000001f;
+}
+
+.investor-diagram-brand {
+  display: block;
+  width: 100%;
+  max-width: 104px;
+  height: auto;
+  aspect-ratio: 1164 / 288;
+  color: #fff;
+}
+
+.investor-diagram-card strong {
+  display: block;
+  font-size: 12px;
+  margin-bottom: 3px;
+}
+
+.investor-diagram-card small {
+  display: block;
+  color: #777;
+  font-size: 8px;
+  line-height: 1.4;
+}
+
+.investor-approach {
+  padding: 26px var(--investor-content-gutter) 28px;
+  background: #f2f1ee;
+}
+
+.investor-approach > .investor-section-header,
+.investor-approach > .investor-approach-grid {
+  width: min(
+    var(--investor-content-max),
+    calc(100% - 2 * var(--investor-content-gutter))
+  );
+  margin-inline: auto;
+}
+.investor-section-header {
+  margin-bottom: 15px;
+  align-items: end;
+}
+.investor-section-header h2 {
+  margin-bottom: 0;
+}
+.investor-section-header > p {
+  margin: 0 0 3px;
+  line-height: 1.45;
+}
+.investor-approach-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+}
+.investor-approach-card {
+  position: relative;
+  min-height: 202px;
+  padding: 0 10px 12px;
+  border: 1px solid #deddd9;
+  border-radius: 3px;
+  background: #f9f8f5;
+  overflow: visible;
+}
+.investor-approach-image {
+  position: relative;
+  width: 100%;
+  height: 103px;
+  margin-top: 5px;
+  overflow: hidden;
+  border-radius: 3px;
+}
+.investor-empty-image {
+  width: 100%;
+  height: 100%;
+  background: #dedbd4;
+}
+
+.investor-approach-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+}
+.investor-approach-icon {
+  position: relative;
+  left: -10px;
+  top: 40px;
+  transform: translateY(-18px);
+  z-index: 3;
+  width: 39px;
+  height: 39px;
+  border: 2px solid #111;
+  border-radius: 50%;
+  background: #090909;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.investor-approach-icon svg {
+  width: 24px;
+  height: 24px;
+}
+.investor-approach-body {
+  display: grid;
+  grid-template-columns: 39px minmax(0, 1fr);
+  gap: 8px;
+  align-items: start;
+  margin-left: 17px;
+}
+.investor-approach-image > span {
+  position: absolute;
+  left: 37px;
+  bottom: -18px;
+  width: 39px;
+  height: 39px;
+  border: 2px solid #111;
+  border-radius: 50%;
+  background: #090909;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.investor-approach-image > span svg {
+  width: 24px;
+  height: 24px;
+}
+.investor-card-text {
+  min-width: 0;
+  padding: 0 7px 0 0;
+  position: relative;
+  top:17px;
+}
+.investor-card-text h3,
+.investor-longer-card h3 {
+  margin: 0 0 4px;
+  font-size: 14px;
+  line-height: 1.1;
+  font-weight: 700;
+}
+.investor-card-text p,
+.investor-longer-card p {
+  margin: 0;
+  color: #66686b;
+  font-size: 10.5px;
+  line-height: 1.35;
+}
+.investor-longer {
+  padding-top: 28px;
+  padding-bottom: 30px;
+  background: #f8f7f4;
+}
+
+.investor-longer > .investor-section-header,
+.investor-longer > .investor-longer-flow {
+  width: min(
+    var(--investor-content-max),
+    calc(100% - 2 * var(--investor-content-gutter))
+  );
+  margin-inline: auto;
+}
+
+.investor-longer > .investor-section-header {
+  margin-bottom: 18px;
+}
+
+.investor-longer-flow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 34px minmax(0, 1fr) 34px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+}
+
+.investor-longer-card {
+  position: relative;
+  border: 1px solid #e3e2de;
+  border-radius: 5px;
+  background: #fff;
+  overflow: visible;
+  box-shadow: 0 6px 18px #0000000a;
+}
+
+.investor-longer-image {
+  position: relative;
+  height: 118px;
+  overflow: hidden;
+}
+
+.investor-longer-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+}
+
+.investor-longer-icon {
+  position: absolute;
+  left: 10px;
+  bottom: 16px;
+  z-index: 2;
+  width: 42px;
+  height: 42px;
+  border: 2px solid #e5a400;
+  border-radius: 50%;
+  background: #090909;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 10px #0000001f;
+}
+
+.investor-longer-icon svg {
+  width: 24px;
+  height: 24px;
+}
+
+.investor-longer-icon-marketplace {
+  border-color: #e8b000;
+}
+
+.investor-longer-icon-intelligence {
+  border-color: #4f6cff;
+}
+
+.investor-longer-icon-connected {
+  border-color: #12c9a0;
+}
+
+.investor-longer-bottom {
+  min-height: 72px;
+  padding: 22px 14px 12px 62px;
+}
+
+.investor-longer-card h3 {
+  font-size: 13px;
+  line-height: 1.15;
+  color: #111318;
+}
+
+.investor-longer-card p {
+  margin-top: 3px;
+  font-size: 10px;
+  line-height: 1.35;
+  color: #6a6c6f;
+}
+
+.investor-longer-arrow {
+  color: #151515;
+  font-size: 21px;
+  line-height: 1;
+  text-align: center;
+  font-weight: 400;
+}
+
+.investor-conversation {
+  padding-top: 22px;
+  padding-bottom: 34px;
+  background: #f8f7f4;
+}
+
+.investor-conversation h2 {
+  margin-top: 13px;
+  font-size: clamp(28px, 3.5vw, 35px);
+  line-height: 1.02;
+  color: #111318;
+}
+
+.investor-conversation-content > p:first-child {
+  margin: 0;
+  color: #5c5e61;
+  font-size: 12px;
+  line-height: 1.5;
+  max-width: 430px;
+}
+
+.investor-conversation .investor-yellow-button {
+  margin-top: 14px;
+  color: #000000;
+}
+
+.investor-disclaimer {
+  margin: 12px 0 0;
+  max-width: 430px;
+  color: #737477;
+  font-size: 8.5px;
+  line-height: 1.45;
+}
+.investor-icon {
+  width: 30px;
+  height: 30px;
+  stroke: #d77a00;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  flex-shrink: 0;
+}
+.investor-icon-truck {
+  stroke: #18c9a0;
+}
+.investor-icon-cube {
+  stroke: #3d65ff;
+}
+.investor-icon-layers {
+  stroke: #ffd000;
+}
+.investor-icon-chip {
+  stroke: #355cff;
+}
+.investor-icon-growth {
+  stroke: #00cfa1;
+}
+.investor-icon-network {
+  stroke: #d7a900;
+}
+.investor-icon-intelligence {
+  stroke: #5b58ff;
+}
+.investor-icon-connected {
+  stroke: #00d1a1;
+}
+@media (max-width: 1000px) {
+  .investor-page {
+    --investor-content-gutter: clamp(16px, 4vw, 24px);
+  }
+  .investor-hero-right {
+    right: 30px;
+  }
+  .investor-hero-bottom {
+    left: 300px;
+  }
+}
+@media (max-width: 760px) {
+  .investor-hero {
+    min-height: 0;
+  }
+  .investor-hero-content {
+    min-height: 0;
+    padding: 60px 0 30px;
+  }
+  .investor-hero-left {
+    max-width: 600px;
+  }
+  .investor-hero-right {
+    display: none;
+  }
+  .investor-hero-bottom {
+    display: none;
+  }
+  .investor-two-column {
+    grid-template-columns: 1fr;
+    gap: 35px;
+  }
+  .investor-opportunity-copy {
+    padding-right: 0;
+  }
+  .investor-section-header {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .investor-approach-grid {
+    grid-template-columns: 1fr;
+    gap: 15px;
+  }
+  .investor-approach-card {
+    min-height: 230px;
+  }
+  .investor-approach-image {
+    height: 130px;
+  }
+  .investor-longer-flow {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .investor-longer-arrow {
+    transform: rotate(90deg);
+  }
+  .investor-conversation {
+    grid-template-columns: 1fr;
+    gap: 15px;
+  }
+  .investor-conversation > div:first-child {
+    margin: 0;
+  }
+  .investor-conversation > div:last-child {
+    max-width: 650px;
+  }
+}
+@media (max-width: 480px) {
+  .investor-hero {
+    min-height: 0;
+  }
+  .investor-hero-content {
+    min-height: 0;
+    padding: 45px 0 25px;
+  }
+  .investor-hero-left h1 {
+    font-size: 35px;
+    letter-spacing: -1.4px;
+  }
+  .investor-hero-description {
+    font-size: 13px;
+  }
+  .investor-yellow-button {
+    min-width: 155px;
+    height: 38px;
+  }
+  .investor-page {
+    --investor-content-gutter: 16px;
+  }
+
+  .investor-opportunity,
+  .investor-approach,
+  .investor-longer,
+  .investor-conversation {
+    padding-block: 25px;
+  }
+  .investor-opportunity h2,
+  .investor-section-header h2,
+  .investor-conversation h2 {
+    font-size: 29px;
+    letter-spacing: -1px;
+  }
+  .investor-ecosystem {
+    min-height: 0;
+    gap: 12px;
+  }
+  .investor-diagram-top-row {
+    grid-template-columns: minmax(0, 1fr) 18px minmax(70px, 1.1fr) 18px minmax(
+        0,
+        1fr
+      );
+    gap: 2px;
+  }
+  .investor-diagram-card {
+    min-height: 95px;
+    padding: 7px 4px;
+    gap: 4px;
+  }
+  .investor-diagram-card strong {
+    font-size: 9px;
+  }
+  .investor-diagram-card small {
+    font-size: 7px;
+  }
+  .investor-diagram-execution {
+    width: 190px;
+  }
+  .investor-diagram-arrow,
+  .investor-diagram-down-arrow {
+    font-size: 18px;
+  }
+  .investor-approach-card {
+    min-height: 220px;
+  }
+  .investor-approach-image {
+    height: 120px;
+  }
+  .investor-longer-image {
+    height: 150px;
+  }
+  .investor-longer-bottom {
+    min-height: 80px;
+  }
+  .investor-conversation {
+    padding-bottom: 30px;
+  }
+}
+
+/* Final section layout and spacing */
+.investor-conversation {
+  display: block;
+  padding-bottom: 34px;
+}
+.investor-conversation-inner {
+  width: min(
+    var(--investor-content-max),
+    calc(100% - 2 * var(--investor-content-gutter))
+  );
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 43% 57%;
+  align-items: start;
+}
+.investor-conversation-title,
+.investor-conversation-content {
+  min-width: auto;
+  max-width: 100%;
+}
+
+.investor-conversation-content {
+  max-width: 460px;
+  margin-top: 0;
+  padding-top: 28px;
+}
+
+@media (max-width: 760px) {
+  .investor-conversation-inner {
+    grid-template-columns: 1fr;
+    gap: 15px;
+  }
+  .investor-conversation-content {
+    max-width: 650px;
+  }
+}
+
+@media (max-width: 480px) {
+  .investor-conversation {
+    padding-bottom: 38px;
+  }
+}

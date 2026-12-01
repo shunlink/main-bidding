@@ -1,0 +1,203 @@
+.sl-about-hero {
+  --sl-about-accent: #f5d33c;
+  background: #0a0e10;
+  color: #fffaf0;
+  margin-bottom: 0;
+}
+
+.sl-about-hero-stage {
+  position: relative;
+  isolation: isolate;
+  min-height: clamp(520px, 52vw, 820px);
+  overflow: hidden;
+  background: #0a0e10;
+
+}
+
+.sl-hero-text {
+  color: #0000;
+}
+
+.sl-about-hero-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.sl-about-hero-scrim {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, #06090cb3 0%, #06090c66 28%, transparent 52%),
+    linear-gradient(180deg, #06090c44 0%, transparent 30%, transparent 70%, #06090c77 100%);
+}
+
+.sl-about-hero-shell {
+  position: relative;
+  z-index: 2;
+  display: block;
+  padding-block: clamp(40px, 8vh, 88px) clamp(36px, 7vh, 72px);
+  min-height: inherit;
+}
+
+.sl-about-hero-copy {
+  max-width: min(640px, 92vw);
+}
+
+.sl-about-hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: clamp(9px, 0.78vw, 11px);
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #f0ead6;
+}
+
+.sl-about-hero-eyebrow-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex: 0 0 7px;
+}
+
+.sl-about-hero-copy h1 {
+  margin: clamp(20px, 3vh, 32px) 0 0;
+  font-size: clamp(38px, 4.6vw, 64px);
+  line-height: 1.04;
+  letter-spacing: -0.055em;
+  font-weight: 600;
+  text-wrap: balance;
+}
+
+.sl-about-hero-copy h1 em {
+  color: var(--sl-about-accent);
+  font-style: normal;
+}
+
+.sl-about-hero-lead {
+  margin: clamp(20px, 2.5vh, 28px) 0 0;
+  max-width: 520px;
+  color: #e8e4d8;
+  font-size: clamp(13px, 1.15vw, 15px);
+  line-height: 1.75;
+}
+
+.sl-about-hero-pillars {
+  display: flex;
+  flex-wrap: wrap;
+  gap: clamp(16px, 2.5vw, 32px);
+  list-style: none;
+  margin: clamp(28px, 4vh, 44px) 0 0;
+  padding: 0;
+}
+
+.sl-about-hero-pillars > li {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: #fff;
+  font-size: clamp(11px, 1vw, 13px);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.sl-about-hero-pillar-icon {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  background: #f5d33c1f;
+  flex: 0 0 34px;
+}
+
+.sl-about-hero-pillar-icon svg {
+  width: 18px;
+  height: 18px;
+}
+
+.sl-about-hero-aside {
+  position: absolute;
+  z-index: 2;
+  right: max(24px, calc((100% - 1320px) / 2 + 24px));
+  top: clamp(88px, 14vh, 140px);
+  margin: 0;
+  text-align: right;
+  pointer-events: none;
+}
+
+.sl-about-hero-aside p {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  font-size: clamp(9px, 0.72vw, 10px);
+  font-weight: 400;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  color: #000000bf;
+  line-height: 1.5;
+}
+
+.sl-about-hero-aside-rule {
+  display: block;
+  width: 42px;
+  height: 2px;
+  margin: 14px 0 14px auto;
+}
+
+@media (max-width: 900px) {
+  .sl-about-hero-aside {
+    display: none;
+  }
+
+  .sl-about-hero-bg {
+    object-position: 70% center;
+  }
+
+  .sl-about-hero-scrim {
+    background:
+      linear-gradient(90deg, #06090ce8 0%, #06090ca8 55%, #06090c40 100%),
+      linear-gradient(180deg, #06090c70 0%, transparent 28%, transparent 72%, #06090cc0 100%);
+  }
+}
+
+@media (max-width: 800px) {
+  .sl-about-hero-stage {
+    min-height: 0;
+    height: auto;
+    overflow: visible;
+  }
+
+  .sl-about-hero-shell {
+    min-height: 0;
+    padding-block: clamp(28px, 6vw, 48px);
+  }
+}
+
+@media (max-width: 560px) {
+  .sl-about-hero-pillars {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+  }
+
+  .sl-about-hero-pillars > li {
+    white-space: normal;
+  }
+
+  .sl-about-hero-copy h1 {
+    font-size: clamp(32px, 9vw, 42px);
+  }
+
+  .sl-about-hero-lead {
+    font-size: 14px;
+  }
+}

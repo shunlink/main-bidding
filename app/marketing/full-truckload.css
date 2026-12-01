@@ -1,0 +1,953 @@
+.ftl-page {
+  --ftl-content-max: 1320px;
+  --ftl-content-gutter: clamp(18px, 2.4vw, 32px);
+  --ftl-accent: #f7b633;
+  --ftl-dark: #0a0b10;
+  width: 100%;
+  background: #fff;
+  color: var(--ftl-dark);
+  font-family: Inter, Arial, Helvetica, sans-serif;
+}
+
+.ftl-page a {
+  text-decoration: none;
+  color: inherit;
+}
+
+.ftl-page a.ftl-btn-primary {
+  color: #0a0b10;
+}
+
+.ftl-page a.ftl-btn-primary svg {
+  color: #0a0b10;
+  stroke: currentColor;
+}
+
+.ftl-section-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #303030;
+  font-size: 9px;
+  line-height: 1;
+  font-weight: 500;
+  letter-spacing: 1.7px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.ftl-accent-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 1px;
+  background: var(--ftl-accent);
+  flex-shrink: 0;
+}
+
+.ftl-script {
+  font-family: "Segoe Script", "Brush Script MT", cursive;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.ftl-container {
+  width: min(
+    var(--ftl-content-max),
+    calc(100% - 2 * var(--ftl-content-gutter))
+  );
+  margin: 0 auto;
+}
+
+/* Hero */
+.ftl-hero {
+  position: relative;
+  isolation: isolate;
+  min-height: 420px;
+  padding-inline: var(--ftl-content-gutter);
+  background: #07151d;
+  color: #fff;
+  overflow: hidden;
+}
+
+.ftl-hero-bg {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.ftl-hero-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    90deg,
+    rgba(3, 12, 17, 0.94) 0%,
+    rgba(3, 12, 17, 0.78) 38%,
+    rgba(3, 12, 17, 0.35) 62%,
+    rgba(3, 12, 17, 0.15) 100%
+  );
+}
+
+.ftl-hero-inner {
+  position: relative;
+  z-index: 1;
+  min-height: 420px;
+  padding: 38px 0 42px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: 28px;
+  align-items: center;
+}
+
+.ftl-hero .ftl-section-label {
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.ftl-hero h1 {
+  margin: 14px 0 12px;
+  max-width: 520px;
+  font-size: clamp(34px, 4.5vw, 46px);
+  line-height: 1.04;
+  letter-spacing: -1.6px;
+  font-weight: 650;
+}
+
+.ftl-hero h1 em {
+  font-style: normal;
+  color: var(--ftl-accent);
+}
+
+.ftl-hero-lead {
+  margin: 0 0 22px;
+  max-width: 480px;
+  font-size: 13px;
+  line-height: 1.62;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.ftl-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 22px;
+}
+
+.ftl-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 18px;
+  background: var(--ftl-accent);
+  color: #080808;
+  font-size: 12px;
+  font-weight: 600;
+  border: none;
+  transition: filter 0.15s ease;
+}
+
+.ftl-btn-primary:hover {
+  filter: brightness(1.05);
+}
+
+.ftl-btn-primary svg,
+.ftl-btn-outline svg,
+.ftl-text-link svg {
+  width: 14px;
+  height: 14px;
+}
+
+.ftl-btn-outline {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  background: transparent;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  transition: background 0.15s ease;
+}
+
+.ftl-btn-outline:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.ftl-hero-trust {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px 22px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.ftl-hero-trust li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.ftl-trust-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.ftl-trust-icon svg {
+  width: 14px;
+  height: 14px;
+  stroke: #6ee7b7;
+}
+
+.ftl-hero-aside {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 14px;
+}
+
+.ftl-hero-script {
+  margin: 0;
+  font-size: clamp(18px, 2.2vw, 24px);
+  line-height: 1.2;
+  color: rgba(255, 255, 255, 0.95);
+  text-align: right;
+  max-width: 280px;
+}
+
+.ftl-tracking-card {
+  width: min(100%, 300px);
+  padding: 16px 16px 14px;
+  border-radius: 12px;
+  background: #fff;
+  color: #111318;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.28);
+}
+
+.ftl-tracking-status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10px;
+  font-weight: 600;
+  color: #16a34a;
+  margin-bottom: 10px;
+}
+
+.ftl-tracking-status span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #22c55e;
+}
+
+.ftl-tracking-id {
+  font-size: 10px;
+  color: #6b7280;
+  letter-spacing: 0.4px;
+}
+
+.ftl-tracking-route {
+  margin: 4px 0 14px;
+  font-size: 15px;
+  font-weight: 650;
+  letter-spacing: -0.3px;
+}
+
+.ftl-tracking-progress {
+  position: relative;
+  height: 4px;
+  border-radius: 999px;
+  background: #e5e7eb;
+  margin-bottom: 16px;
+}
+
+.ftl-tracking-progress::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 58%;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #f7b633, #f59e0b);
+}
+
+.ftl-tracking-dots {
+  display: flex;
+  justify-content: space-between;
+  margin-top: -22px;
+  margin-bottom: 14px;
+  padding: 0 2px;
+}
+
+.ftl-tracking-dots span {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #fff;
+  border: 2px solid #d1d5db;
+}
+
+.ftl-tracking-dots span.is-active {
+  border-color: var(--ftl-accent);
+  background: var(--ftl-accent);
+}
+
+.ftl-tracking-times {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  font-size: 9px;
+  line-height: 1.45;
+  color: #4b5563;
+}
+
+.ftl-tracking-times strong {
+  display: block;
+  font-size: 10px;
+  color: #111318;
+  font-weight: 600;
+}
+
+.ftl-tracking-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 12px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #111318;
+}
+
+/* What is FTL */
+.ftl-what {
+  padding: 36px var(--ftl-content-gutter) 40px;
+  background: #fff;
+}
+
+.ftl-what-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  gap: 36px;
+  align-items: start;
+}
+
+.ftl-what h2 {
+  margin: 14px 0 0;
+  font-size: clamp(28px, 3.2vw, 38px);
+  line-height: 1.08;
+  letter-spacing: -1.2px;
+  font-weight: 650;
+}
+
+.ftl-what h2 em {
+  font-style: normal;
+  color: var(--ftl-accent);
+}
+
+.ftl-what-copy p {
+  margin: 16px 0 0;
+  max-width: 480px;
+  font-size: 13px;
+  line-height: 1.62;
+  color: #3a3d45;
+}
+
+.ftl-feature-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.ftl-feature-card {
+  padding: 18px 16px 20px;
+  border-radius: 10px;
+  border: 1px solid #eceef2;
+  background: #fafbfc;
+}
+
+.ftl-feature-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  background: #fff;
+  border: 1px solid #e8eaee;
+  display: grid;
+  place-items: center;
+  margin-bottom: 12px;
+}
+
+.ftl-feature-icon svg {
+  width: 20px;
+  height: 20px;
+  stroke: #374151;
+  stroke-width: 1.6;
+  fill: none;
+}
+
+.ftl-feature-card h3 {
+  margin: 0 0 6px;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.ftl-feature-card p {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.55;
+  color: #5a5f6a;
+}
+
+/* How it works */
+.ftl-how {
+  position: relative;
+  isolation: isolate;
+  padding: 40px var(--ftl-content-gutter) 44px;
+  background: #0c0d12;
+  color: #fff;
+  overflow: hidden;
+}
+
+.ftl-how-bg {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  opacity: 0.35;
+}
+
+.ftl-how-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    180deg,
+    rgba(10, 11, 16, 0.92),
+    rgba(10, 11, 16, 0.98)
+  );
+}
+
+.ftl-how-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 24px;
+  margin-bottom: 28px;
+}
+
+.ftl-how .ftl-section-label {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.ftl-how h2 {
+  margin: 12px 0 0;
+  font-size: clamp(28px, 3.2vw, 36px);
+  line-height: 1.08;
+  letter-spacing: -1.2px;
+  font-weight: 650;
+}
+
+.ftl-how h2 em {
+  font-style: normal;
+  color: var(--ftl-accent);
+}
+
+.ftl-how-note {
+  max-width: 260px;
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.55;
+  color: rgba(255, 255, 255, 0.72);
+  text-align: right;
+}
+
+.ftl-how-note::before {
+  content: "+";
+  display: inline-block;
+  margin-right: 6px;
+  color: var(--ftl-accent);
+  font-weight: 700;
+}
+
+.ftl-steps {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ftl-step-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 200px;
+}
+
+.ftl-step-arrow {
+  color: rgba(255, 255, 255, 0.35);
+  font-size: 16px;
+  flex-shrink: 0;
+}
+
+.ftl-step {
+  flex: 1;
+  min-height: 148px;
+  padding: 16px 14px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.ftl-step-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  display: grid;
+  place-items: center;
+  margin-bottom: 12px;
+}
+
+.ftl-step-icon svg {
+  width: 18px;
+  height: 18px;
+  stroke: rgba(255, 255, 255, 0.85);
+  fill: none;
+  stroke-width: 1.6;
+}
+
+.ftl-step-num {
+  display: block;
+  font-size: 9px;
+  letter-spacing: 1.4px;
+  color: rgba(255, 255, 255, 0.5);
+  margin-bottom: 4px;
+}
+
+.ftl-step h3 {
+  margin: 0 0 6px;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.ftl-step p {
+  margin: 0;
+  font-size: 10px;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.65);
+}
+
+/* Advantage */
+.ftl-advantage {
+  padding: 36px var(--ftl-content-gutter) 40px;
+  background: #f5f6f8;
+}
+
+.ftl-section-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) auto;
+  gap: 20px 28px;
+  align-items: end;
+  margin-bottom: 24px;
+}
+
+.ftl-section-header h2 {
+  margin: 12px 0 0;
+  font-size: clamp(26px, 3vw, 36px);
+  line-height: 1.08;
+  letter-spacing: -1.2px;
+  font-weight: 650;
+}
+
+.ftl-section-header h2 em {
+  font-style: normal;
+  color: var(--ftl-accent);
+}
+
+.ftl-section-header p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.6;
+  color: #4b5563;
+  max-width: 420px;
+}
+
+.ftl-text-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #111318;
+  white-space: nowrap;
+}
+
+.ftl-advantage-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.ftl-advantage-card {
+  padding: 18px 16px 20px;
+  border-radius: 10px;
+  background: #fff;
+  border: 1px solid #eceef2;
+}
+
+.ftl-advantage-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 12px;
+}
+
+.ftl-advantage-icon svg {
+  width: 18px;
+  height: 18px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.6;
+}
+
+.ftl-advantage-icon-tone-purple {
+  background: #f3e8ff;
+  color: #7c3aed;
+}
+
+.ftl-advantage-icon-tone-green {
+  background: #dcfce7;
+  color: #16a34a;
+}
+
+.ftl-advantage-icon-tone-orange {
+  background: #ffedd5;
+  color: #ea580c;
+}
+
+.ftl-advantage-icon-tone-blue {
+  background: #dbeafe;
+  color: #2563eb;
+}
+
+.ftl-advantage-icon-tone-teal {
+  background: #ccfbf1;
+  color: #0d9488;
+}
+
+.ftl-advantage-icon-tone-forest {
+  background: #d1fae5;
+  color: #047857;
+}
+
+.ftl-advantage-card h3 {
+  margin: 0 0 6px;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.ftl-advantage-card p {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.55;
+  color: #5a5f6a;
+}
+
+/* Use cases */
+.ftl-usecases {
+  padding: 36px var(--ftl-content-gutter) 42px;
+  background: #fff;
+}
+
+.ftl-usecase-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.ftl-usecase-card {
+  border-radius: 10px;
+  overflow: hidden;
+  background: #f8f9fb;
+  border: 1px solid #eceef2;
+}
+
+.ftl-usecase-image {
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+}
+
+.ftl-usecase-image svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.ftl-usecase-card h3 {
+  margin: 0;
+  padding: 14px 14px 6px;
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.ftl-usecase-card p {
+  margin: 0;
+  padding: 0 14px 16px;
+  font-size: 11px;
+  line-height: 1.55;
+  color: #5a5f6a;
+}
+
+/* Outcomes */
+.ftl-outcomes {
+  padding: 36px var(--ftl-content-gutter) 40px;
+  background: #0a0b10;
+  color: #fff;
+}
+
+.ftl-outcomes-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+  margin-bottom: 28px;
+}
+
+.ftl-outcomes .ftl-section-label {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.ftl-outcomes h2 {
+  margin: 12px 0 0;
+  font-size: clamp(28px, 3.2vw, 36px);
+  line-height: 1.08;
+  letter-spacing: -1.2px;
+  font-weight: 650;
+}
+
+.ftl-outcomes h2 em {
+  font-style: normal;
+  color: var(--ftl-accent);
+}
+
+.ftl-outcomes-header p {
+  margin: 28px 0 0;
+  font-size: 12px;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.ftl-outcomes-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.ftl-outcome {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding-top: 18px;
+}
+
+.ftl-outcome-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.ftl-outcome-icon svg {
+  width: 18px;
+  height: 18px;
+  stroke: rgba(255, 255, 255, 0.85);
+  fill: none;
+  stroke-width: 1.6;
+}
+
+.ftl-outcome span {
+  font-size: 11px;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.88);
+}
+
+/* CTA */
+.ftl-cta {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  min-height: 320px;
+}
+
+.ftl-cta-left {
+  position: relative;
+  padding: 40px var(--ftl-content-gutter);
+  background: #f3efe6;
+  overflow: hidden;
+}
+
+.ftl-cta-watermark {
+  position: absolute;
+  left: -4%;
+  bottom: 8%;
+  font-size: clamp(28px, 4vw, 52px);
+  line-height: 1.05;
+  font-weight: 700;
+  letter-spacing: -1px;
+  color: rgba(0, 0, 0, 0.04);
+  max-width: 90%;
+  pointer-events: none;
+  user-select: none;
+}
+
+.ftl-cta-left h2 {
+  margin: 14px 0 10px;
+  font-size: clamp(28px, 3vw, 36px);
+  line-height: 1.08;
+  letter-spacing: -1.2px;
+  font-weight: 650;
+  position: relative;
+  z-index: 1;
+}
+
+.ftl-cta-left p {
+  margin: 0 0 20px;
+  max-width: 380px;
+  font-size: 12px;
+  line-height: 1.6;
+  color: #4b5563;
+  position: relative;
+  z-index: 1;
+}
+
+.ftl-cta-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  position: relative;
+  z-index: 1;
+}
+
+.ftl-btn-dark-outline {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  background: transparent;
+  color: #111318;
+  font-size: 12px;
+  font-weight: 600;
+  border: 1px solid #111318;
+}
+
+.ftl-cta-right {
+  position: relative;
+  isolation: isolate;
+  min-height: 280px;
+}
+
+.ftl-cta-bg {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.ftl-cta-script {
+  position: absolute;
+  right: 8%;
+  top: 42%;
+  transform: translateY(-50%);
+  margin: 0;
+  font-size: clamp(20px, 2.5vw, 28px);
+  line-height: 1.2;
+  color: rgba(255, 255, 255, 0.95);
+  text-align: right;
+  max-width: 240px;
+  z-index: 1;
+  text-shadow: 0 2px 24px rgba(0, 0, 0, 0.45);
+}
+
+.ftl-cta-right::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(243, 239, 230, 0.15),
+    transparent 18%,
+    rgba(0, 0, 0, 0.25)
+  );
+  pointer-events: none;
+}
+
+@media (max-width: 1024px) {
+  .ftl-hero-inner {
+    grid-template-columns: 1fr;
+  }
+
+  .ftl-hero-aside {
+    align-items: flex-start;
+  }
+
+  .ftl-hero-script {
+    text-align: left;
+  }
+
+  .ftl-what-grid,
+  .ftl-section-header,
+  .ftl-outcomes-header {
+    grid-template-columns: 1fr;
+  }
+
+  .ftl-section-header .ftl-text-link {
+    justify-self: start;
+  }
+
+  .ftl-feature-cards,
+  .ftl-advantage-grid,
+  .ftl-usecase-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .ftl-outcomes-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ftl-cta {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .ftl-outcomes-row {
+    grid-template-columns: 1fr;
+  }
+
+  .ftl-step-arrow {
+    display: none;
+  }
+
+  .ftl-step-wrap {
+    flex: 1 1 100%;
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "name": "shun-link-broker-os",
+  "version": "0.1.0",
+  "private": true,
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "dev:bidding": "npm run dev --prefix bidding",
+    "dev:with-bidding": "node scripts/dev-with-bidding.mjs",
+    "start:with-bidding": "node scripts/dev-with-bidding.mjs --prod",
+    "build": "next build",
+    "start": "next start",
+    "start:legacy-vinext": "node scripts/start-vps.mjs",
+    "test": "node scripts/run-tests.mjs",
+    "lint": "eslint . --ignore-pattern dist --ignore-pattern .next --ignore-pattern .wrangler --ignore-pattern .vinext",
+    "db:generate": "drizzle-kit generate",
+    "images:webp": "node scripts/convert-brand-images.mjs"
+  },
+  "dependencies": {
+    "drizzle-orm": "0.45.2",
+    "lucide-react": "^1.47.0",
+    "next": "16.2.6",
+    "pusher-js": "^8.6.0",
+    "react": "19.2.6",
+    "react-dom": "19.2.6",
+    "resend": "^6.22.1",
+    "sharp": "^0.35.4",
+    "wrangler": "4.92.0"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20250320.0",
+    "@eslint/js": "9.39.4",
+    "@next/eslint-plugin-next": "16.2.6",
+    "@tailwindcss/postcss": "4.2.1",
+    "@types/node": "22.19.19",
+    "@types/react": "19.2.14",
+    "@types/react-dom": "19.2.3",
+    "drizzle-kit": "0.31.10",
+    "eslint": "9.39.4",
+    "eslint-plugin-jsx-a11y": "6.10.2",
+    "eslint-plugin-react": "7.37.5",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "globals": "16.4.0",
+    "tailwindcss": "4.2.1",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.59.3"
+  },
+  "type": "module"
+}

@@ -1,0 +1,103 @@
+{
+  email {$ACME_EMAIL}
+}
+
+www.shunlink.in {
+  redir https://shunlink.in{uri} permanent
+}
+
+shunlink.in {
+  encode zstd gzip
+
+  @webmail path /mail /mail/*
+  redir @webmail https://mail.shunlink.in permanent
+
+  @webmailApi path /api/webmail*
+  respond @webmailApi 404
+
+  @internal path /ops* /tms* /api/state* /api/tms*
+  basic_auth @internal {
+    {$OPS_USERNAME} {$OPS_PASSWORD_HASH}
+  }
+
+  header {
+    Strict-Transport-Security "max-age=31536000; includeSubDomains"
+    X-Content-Type-Options "nosniff"
+    Referrer-Policy "strict-origin-when-cross-origin"
+    X-Frame-Options "SAMEORIGIN"
+    -Server
+  }
+
+  reverse_proxy app:3000
+}
+
+mail.shunlink.in {
+  encode zstd gzip
+
+  @assets path /_next/* /favicon.svg /shun-link-logo.png /og.png
+  handle @assets {
+    reverse_proxy app:3000
+  }
+
+  @webmailApi path /api/webmail* /api/resend/webhook
+  handle @webmailApi {
+    reverse_proxy app:3000
+  }
+
+  handle {
+    rewrite * /mail
+    reverse_proxy app:3000
+  }
+
+  header {
+    Strict-Transport-Security "max-age=31536000; includeSubDomains"
+    Content-Security-Policy "default-src 'self'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'; object-src 'none'; img-src 'self' data:; font-src 'self' data:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self'"
+    Cross-Origin-Opener-Policy "same-origin"
+    Cross-Origin-Resource-Policy "same-origin"
+    X-Content-Type-Options "nosniff"
+    Referrer-Policy "strict-origin-when-cross-origin"
+    X-Frame-Options "DENY"
+    Permissions-Policy "camera=(), microphone=(), geolocation=()"
+    X-Robots-Tag "noindex, nofollow, noarchive"
+    -Server
+  }
+}
+
+ops.shunlink.in {
+  encode zstd gzip
+
+  basic_auth {
+    {$OPS_USERNAME} {$OPS_PASSWORD_HASH}
+  }
+
+  redir / /ops 302
+
+  header {
+    Strict-Transport-Security "max-age=31536000; includeSubDomains"
+    X-Content-Type-Options "nosniff"
+    Referrer-Policy "strict-origin-when-cross-origin"
+    X-Frame-Options "SAMEORIGIN"
+    -Server
+  }
+
+  reverse_proxy app:3000
+}
+
+www.movematrix.online {
+  redir https://movematrix.online{uri} permanent
+}
+
+movematrix.online {
+  encode zstd gzip
+
+  header {
+    Strict-Transport-Security "max-age=31536000; includeSubDomains"
+    X-Content-Type-Options "nosniff"
+    Referrer-Policy "strict-origin-when-cross-origin"
+    X-Frame-Options "SAMEORIGIN"
+    Permissions-Policy "camera=(), microphone=(), geolocation=()"
+    -Server
+  }
+
+  reverse_proxy movematrix:3000
+}

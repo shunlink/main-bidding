@@ -1,0 +1,199 @@
+/* Post-hero home sections: value added services + mission hub */
+.sl-vas, .sl-mission-platform {
+  position: relative;
+  overflow: hidden;
+  background: #f3eee4;
+}
+.sl-vas::before, .sl-mission-platform::before {
+  content: "";
+  position: absolute;
+  inset: -20% -10% auto;
+  height: 70%;
+  background:
+    radial-gradient(circle at 12% 30%, #ffffff80 0%, transparent 42%),
+    radial-gradient(circle at 88% 18%, #ffffff66 0%, transparent 38%),
+    radial-gradient(circle at 70% 72%, #e8dfd066 0%, transparent 45%);
+  pointer-events: none;
+}
+.sl-vas { padding-block: clamp(72px, 9vw, 108px) clamp(64px, 8vw, 96px); }
+.sl-vas > .sl-container { position: relative; z-index: 1; }
+.sl-mission-platform { padding-block: clamp(72px, 9vw, 108px); border-top: 1px solid #e2d9ca; }
+
+.sl-vas-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) 1px minmax(0, .85fr);
+  gap: clamp(24px, 4vw, 48px);
+  align-items: end;
+  margin-bottom: clamp(36px, 5vw, 56px);
+}
+.sl-vas-intro-copy h2 {
+  margin-top: 22px;
+  max-width: 16ch;
+  font-size: clamp(34px, 4.1vw, 52px);
+  line-height: 1.08;
+  letter-spacing: -.04em;
+  font-weight: 600;
+  color: #151515;
+  text-wrap: pretty;
+  text-rendering: geometricPrecision;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-transform: none;
+}
+.sl-vas-intro-copy h2 em { color: #F5D33C; font-style: normal; text-transform: none; }
+.sl-vas-intro-rule { background: #d5cbb8; align-self: stretch; min-height: 120px; }
+.sl-vas-intro-note {
+  max-width: 38ch;
+  font-size: 14px;
+  line-height: 1.75;
+  color: #5f5b52;
+  padding-bottom: 6px;
+}
+.sl-vas .sl-eyebrow, .sl-mission-platform .sl-eyebrow { color: #8a8478; }
+.sl-mission-platform .sl-eyebrow i { border-color: #F5D33C; }
+
+.vas-service-card {
+  border: 1px solid #e8eaee;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #fff;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+  display: flex;
+  flex-direction: column;
+}
+.sl-vas-card {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  padding: clamp(18px, 2vw, 24px);
+  background: #fff;
+  border-radius: 14px;
+  box-shadow: 0 18px 40px #1a151008, 0 0 0 1px #ebe4d8;
+}
+.sl-vas-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+.sl-vas-card-icon { width: 40px; height: 40px; color: #151515; flex: 0 0 40px; }
+.sl-vas-card-index { font-family: var(--font-geist-mono), monospace; font-size: 11px; color: #c4bdb0; letter-spacing: .06em; }
+.sl-vas-card h3 { font-size: 17px; letter-spacing: -.03em; margin-bottom: 10px; }
+.sl-vas-card p { flex: 1; font-size: 12px; line-height: 1.7; color: #646058; margin-bottom: 20px; }
+.sl-vas-card-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: auto;
+  font-size: 12px;
+  font-weight: 600;
+  color: #151515;
+}
+.sl-vas-card-link svg { width: 16px; height: 16px; }
+
+.sl-mission-platform-layout {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(320px, 560px) minmax(0, 1fr);
+  gap: clamp(20px, 3vw, 40px);
+  align-items: center;
+}
+.sl-mission-platform-layout > .sl-ecosystem-diagram,
+.sl-mission-platform-layout > svg.sl-ecosystem-diagram {
+  width: 100%;
+  max-width: 560px;
+  height: auto;
+  margin-inline: auto;
+  display: block;
+}
+.sl-mission-platform-lead h2 {
+  margin-top: 24px;
+  font-size: clamp(32px, 3.6vw, 50px);
+  line-height: 1.08;
+  letter-spacing: -.055em;
+  text-wrap: balance;
+}
+.sl-mission-platform-lead h2 em { color: #F5D33C; font-style: normal; }
+.sl-mission-platform-lead > p {
+  margin-top: 22px;
+  max-width: 42ch;
+  font-size: 13px;
+  line-height: 1.8;
+  color: #5a564e;
+}
+.sl-mission-platform-lead .sl-button {
+  margin-top: 28px;
+  margin-bottom: clamp(36px, 4.5vw, 52px);
+  border-radius: 999px;
+  padding-inline: 24px;
+  gap: 16px;
+  width: fit-content;
+  max-width: 100%;
+}
+.sl-mission-pillars {
+  display: flex;
+  flex-wrap: wrap;
+  gap: clamp(20px, 3.5vw, 36px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sl-mission-pillars li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  max-width: 150px;
+  font-size: 11px;
+  line-height: 1.45;
+  color: #4a4740;
+}
+.sl-mission-pillars strong { display: block; font-size: 12px; color: #151515; margin-bottom: 2px; }
+.sl-mission-pillar-icon { width: 22px; height: 22px; flex: 0 0 22px; color: #151515; margin-top: 2px; }
+
+.sl-mission-platform-aside {
+  padding-left: clamp(20px, 2.5vw, 32px);
+  border-left: 2px solid #F5D33C;
+}
+.sl-mission-platform-aside h3 {
+  font-size: clamp(22px, 2.4vw, 30px);
+  line-height: 1.2;
+  letter-spacing: -.04em;
+  text-wrap: balance;
+}
+.sl-mission-platform-aside h3 em { color: #F5D33C; font-style: normal; }
+.sl-mission-platform-aside p {
+  margin-top: 18px;
+  font-size: 13px;
+  line-height: 1.8;
+  color: #5a564e;
+}
+.sl-mission-platform-aside p + p { margin-top: 14px; }
+.sl-mission-platform-tagline {
+  margin-top: clamp(28px, 4vw, 40px);
+  padding-top: 20px;
+  border-top: 1px solid #d5cbb8;
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 8px;
+  letter-spacing: .12em;
+  color: #8a8478;
+  text-transform: uppercase;
+  line-height: 1.7;
+}
+
+@media (max-width: 1100px) {
+  .sl-vas-intro { grid-template-columns: 1fr; }
+  .sl-vas-intro-rule { display: none; }
+  .sl-vas .vas-services-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .sl-mission-platform-layout { grid-template-columns: 1fr; gap: 40px; align-items: start; }
+  .sl-mission-platform-aside { border-left: 0; border-top: 2px solid #d4b76a; padding-left: 0; padding-top: 32px; }
+  .sl-mission-platform-layout > .sl-ecosystem-diagram { max-width: min(100%, 480px); }
+}
+
+@media (max-width: 720px) {
+  .sl-vas .vas-services-grid { grid-template-columns: 1fr 1fr; }
+  .sl-mission-pillars { flex-direction: column; gap: 16px; }
+  .sl-mission-pillars li { max-width: none; }
+  .sl-vas-intro-note { max-width: none; font-size: 13px; }
+}
+
+@media (max-width: 520px) {
+  .sl-vas .vas-services-grid { grid-template-columns: 1fr; }
+  .sl-vas-intro-copy h2 { font-size: clamp(28px, 8vw, 36px); }
+  .sl-mission-platform-lead .sl-button { width: 100%; justify-content: center; }
+}
