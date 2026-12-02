@@ -5,7 +5,15 @@ import { edgeAuthConfig } from "@/lib/auth/edge-config";
 
 const { auth } = NextAuth(edgeAuthConfig);
 
-const GUEST_ONLY = new Set(["/login", "/client", "/vendor", "/register", "/forgot-password"]);
+const GUEST_ONLY = new Set([
+  "/login",
+  "/client",
+  "/vendor",
+  "/register",
+  "/client/register",
+  "/vendor/register",
+  "/forgot-password",
+]);
 
 function normalizeBase(raw: string | undefined): string {
   if (!raw || raw === "/") return "";
@@ -48,9 +56,9 @@ export default auth((request) => {
 
   if (isLoggedIn && GUEST_ONLY.has(path)) {
     const url = request.nextUrl.clone();
-    if (path === "/vendor") {
+    if (path === "/vendor" || path === "/vendor/register") {
       url.pathname = "/vendor/dashboard";
-    } else if (path === "/client") {
+    } else if (path === "/client" || path === "/client/register") {
       url.pathname = "/client/dashboard";
     } else {
       url.pathname = "/dashboard";

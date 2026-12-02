@@ -30,6 +30,7 @@ import type {
   ClientBidListItem,
   ClientBidNegotiationView,
 } from "@/features/bids/types";
+import { ValueHighlight } from "@/components/motion/value-highlight";
 import { formatDateTime, formatInr, formatRelative } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
@@ -334,9 +335,12 @@ export function BidLeaderboard({
                   )}
                 </span>
                 <span className="text-right">
-                  <span className="block font-mono text-base font-semibold tabular-nums">
+                  <ValueHighlight
+                    value={item.clientPriceInr ?? "—"}
+                    className="block font-mono text-base font-semibold tabular-nums"
+                  >
                     {formatInr(item.clientPriceInr)}
-                  </span>
+                  </ValueHighlight>
                   {isBest ? (
                     <span className="text-[10px] font-bold uppercase tracking-wider text-brand">Best price</span>
                   ) : underBudget ? (

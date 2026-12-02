@@ -1,8 +1,9 @@
 "use client";
 
 import type { LucideIcon } from "lucide-react";
-import { motion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 
+import { staggerDelay, transitionEntrance } from "@/components/motion/tokens";
 import { ClientAssetImage } from "@/components/ui/client-asset-image";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
@@ -39,16 +40,13 @@ export function ShipperKpiCard({
   tone = "blue",
   index = 0,
 }: ShipperKpiCardProps) {
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.45, delay: Math.min(index, 6) * 0.07, ease: [0.22, 1, 0.36, 1] }}
-      className={cn(
+  const reduceMotion = useReducedMotion();
+  const className = cn(
         "flex items-center justify-between gap-3 rounded-3xl border border-white p-4 shadow-[0_10px_30px_-18px_rgba(15,23,42,0.45)] transition duration-200 hover:-translate-y-1 hover:shadow-lg motion-reduce:transform-none sm:p-5",
         CARD_TONES[tone],
-      )}
-    >
+      );
+  const inner = (
+    <>
       <div className="min-w-0">
         <p className="text-xs font-medium text-slate-500">{label}</p>
         <p className="mt-1 text-3xl font-bold tabular-nums tracking-tight">
@@ -76,6 +74,21 @@ export function ShipperKpiCard({
           {Icon ? <Icon className="size-8" strokeWidth={1.75} /> : null}
         </span>
       )}
+    </>
+  );
+
+  if (reduceMotion) {
+    return <div className={className}>{inner}</div>;
+  }
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ ...transitionEntrance, delay: staggerDelay(index) }}
+      className={className}
+    >
+      {inner}
     </motion.div>
   );
 }

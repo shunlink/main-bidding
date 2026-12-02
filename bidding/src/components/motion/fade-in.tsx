@@ -1,12 +1,14 @@
 "use client";
 
-import { motion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import type { ReactNode } from "react";
+
+import { durEntrance, easeStandard } from "@/components/motion/tokens";
 
 export function FadeIn({
   children,
   delay = 0,
-  y = 16,
+  y = 8,
   className,
   inView = false,
 }: {
@@ -17,15 +19,21 @@ export function FadeIn({
   /** Animate when scrolled into view instead of on mount. */
   inView?: boolean;
 }) {
-  const target = { opacity: 1, y: 0, filter: "blur(0px)" };
+  const reduceMotion = useReducedMotion();
+
+  if (reduceMotion) {
+    return <div className={className}>{children}</div>;
+  }
+
+  const target = { opacity: 1, y: 0 };
   return (
     <motion.div
       className={className}
-      initial={{ opacity: 0, y, filter: "blur(4px)" }}
+      initial={{ opacity: 0, y }}
       {...(inView
         ? { whileInView: target, viewport: { once: true, margin: "-60px" } }
         : { animate: target })}
-      transition={{ duration: 0.55, delay, ease: [0.22, 1, 0.36, 1] }}
+      transition={{ duration: durEntrance, delay, ease: easeStandard }}
     >
       {children}
     </motion.div>

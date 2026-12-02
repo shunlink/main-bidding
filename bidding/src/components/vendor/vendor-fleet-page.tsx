@@ -17,6 +17,9 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { FleetRowSkeleton } from "@/components/loading/workspace-skeletons";
 import { AttentionAlert } from "@/components/motion/focus-attention";
+import { MotionEmptyState } from "@/components/motion/motion-empty-state";
+import { staggerDelay, transitionListItem } from "@/components/motion/tokens";
+import { ShellTitleIcon } from "@/components/layout/shell-title-icon";
 import { VendorPageShell } from "@/components/layout/vendor-page-shell";
 import { FleetTruckVisual } from "@/components/vendor/fleet-truck-visual";
 import { Button } from "@/components/ui/button";
@@ -184,7 +187,7 @@ export function VendorFleetPage({ companyId }: { companyId: string }) {
       eyebrow="Fleet"
       title="Manage your trucks and drivers for load allocation."
       contentClassName="space-y-5"
-      titleIcon={<Truck className="size-6 text-[#0F172A]" aria-hidden />}
+      titleIcon={<ShellTitleIcon icon={Truck} />}
     >
       {error ? <ErrorBanner message={error} /> : null}
       <AnimatePresence>
@@ -395,8 +398,11 @@ export function VendorFleetPage({ companyId }: { companyId: string }) {
             vehicles === null ? (
               <FleetRowSkeleton count={3} />
             ) : filteredVehicles.length === 0 ? (
-              <li className="rounded-2xl border border-dashed border-slate-200 py-12 text-center text-sm text-slate-500">
-                No trucks match your filters. Add a truck to get started.
+              <li>
+                <MotionEmptyState
+                  title="No trucks match your filters"
+                  description="Add a truck to get started."
+                />
               </li>
             ) : (
               filteredVehicles.map((vehicle, idx) => {
@@ -409,15 +415,12 @@ export function VendorFleetPage({ companyId }: { companyId: string }) {
                     key={vehicle.id}
                     initial={{ opacity: 0, y: 6 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: Math.min(idx, 8) * 0.03 }}
+                    transition={{ ...transitionListItem, delay: staggerDelay(idx) }}
                   >
                     <article className="flex flex-wrap items-center gap-4 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm transition hover:border-[#FACC15]/35">
-                      <motion.span
-                        layout
-                        className="relative flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-slate-200/80 bg-gradient-to-br from-slate-50 via-white to-slate-100 p-1"
-                      >
+                      <span className="relative flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-slate-200/80 bg-gradient-to-br from-slate-50 via-white to-slate-100 p-1">
                         <FleetTruckVisual variant="thumb" className="scale-110" />
-                      </motion.span>
+                      </span>
                       <div className="min-w-0 flex-1">
                         <NumberPlate registration={vehicle.registration} />
                         <p className="mt-2 text-sm font-semibold text-[#0F172A]">{bodyLabel}</p>
@@ -444,8 +447,11 @@ export function VendorFleetPage({ companyId }: { companyId: string }) {
           ) : drivers === null ? (
             <FleetRowSkeleton count={2} tall={false} />
           ) : filteredDrivers.length === 0 ? (
-            <li className="rounded-2xl border border-dashed border-slate-200 py-12 text-center text-sm text-slate-500">
-              No drivers match your filters. Add a driver to your fleet.
+            <li>
+              <MotionEmptyState
+                title="No drivers match your filters"
+                description="Add a driver to your fleet."
+              />
             </li>
           ) : (
             filteredDrivers.map((driver, idx) => (
@@ -453,7 +459,7 @@ export function VendorFleetPage({ companyId }: { companyId: string }) {
                 key={driver.id}
                 initial={{ opacity: 0, y: 6 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: Math.min(idx, 8) * 0.03 }}
+                transition={{ ...transitionListItem, delay: staggerDelay(idx) }}
               >
                 <article className="flex flex-wrap items-center gap-4 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm transition hover:border-[#FACC15]/35">
                   <span className="grid size-14 shrink-0 place-items-center rounded-xl bg-[#FACC15]/15 text-[#0F172A]">

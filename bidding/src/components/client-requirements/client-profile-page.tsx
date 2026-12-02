@@ -11,13 +11,14 @@ import {
   PencilLine,
   Phone,
   ShieldCheck,
+  UserRound,
   Zap,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { FormCardSkeleton } from "@/components/loading/workspace-skeletons";
 import { ClientPageShell } from "@/components/layout/client-page-shell";
-import { clientAssets } from "@/lib/client-assets";
+import { ShellTitleIcon } from "@/components/layout/shell-title-icon";
 import { messageFromApiBody, parseJsonBody } from "@/lib/api/client-fetch";
 import { CLIENT_HERO_EYEBROW } from "@/lib/client-hero";
 import { StatusPill, humanizeStatus, toneForStatus } from "@/components/ui/status-pill";
@@ -120,10 +121,7 @@ export function ClientProfilePage({ companyId }: { companyId: string }) {
       eyebrow={CLIENT_HERO_EYEBROW.account}
       title="Profile"
       description="Company details and verification status."
-      titleIcon={
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={clientAssets.badgeSettings} alt="" className="size-6 object-contain" />
-      }
+      titleIcon={<ShellTitleIcon icon={UserRound} />}
       heroFooter={
         <div className="flex flex-wrap gap-2">
           <TabButton active={tab === "company"} onClick={() => setTab("company")} icon={Building2} inHero>

@@ -7,6 +7,9 @@
   },
   "scripts": {
     "dev": "next dev --port 3002",
+    "dev:clean": "rm -rf .next && next dev --port 3002",
+    "clean": "rm -rf .next",
+    "images:login-bg": "NODE_PATH=\"$(cd .. && pwd)/node_modules\" node scripts/optimize-login-background.mjs public/client/10_banner_shunlink_truck.webp login-background && NODE_PATH=\"$(cd .. && pwd)/node_modules\" node scripts/optimize-login-background.mjs public/client/10_banner_shunlink_truck.webp login-background-client",
     "build": "next build",
     "start": "next start --port 3002",
     "lint": "eslint .",

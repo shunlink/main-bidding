@@ -2,6 +2,7 @@ import { Truck } from "lucide-react";
 
 import { BiddingAppShell } from "@/components/layout/bidding-app-shell";
 import { CompanySwitcher } from "@/components/layout/company-switcher";
+import { ShellTitleIcon } from "@/components/layout/shell-title-icon";
 import { VendorPageShell } from "@/components/layout/vendor-page-shell";
 import { VendorEmptyCompanyPrompt } from "@/components/vendor/vendor-empty-company-prompt";
 import { VendorPortal } from "@/components/vendor/vendor-portal";
@@ -28,7 +29,7 @@ export default async function VendorFleetPage({ searchParams }: PageProps) {
         <VendorPageShell
           eyebrow="Fleet"
           title="Manage your trucks and drivers for load allocation."
-          titleIcon={<Truck className="size-6 text-[#0F172A]" aria-hidden />}
+          titleIcon={<ShellTitleIcon icon={Truck} />}
         >
           <VendorEmptyCompanyPrompt context="manage fleet" />
         </VendorPageShell>

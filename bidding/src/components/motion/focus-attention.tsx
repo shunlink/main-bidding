@@ -3,6 +3,7 @@
 import { motion, useReducedMotion } from "motion/react";
 import type { ReactNode } from "react";
 
+import { durUI, easeStandard } from "@/components/motion/tokens";
 import { cn } from "@/lib/utils";
 
 const ALERT_TONES = {
@@ -29,7 +30,7 @@ export function AttentionAlert({
       role="alert"
       initial={reduceMotion ? false : { opacity: 0, y: -8, scale: 0.985 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
-      transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
+      transition={{ duration: durUI, ease: easeStandard }}
       className={cn("rounded-lg border px-3 py-2 text-sm", ALERT_TONES[tone], className)}
     >
       {children}
@@ -58,7 +59,7 @@ export function FocusCta({
       className={cn("inline-flex max-w-full", className)}
       initial={reduceMotion ? false : { opacity: 0, y: 4 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+      transition={{ duration: durUI, ease: easeStandard }}
       whileHover={reduceMotion ? undefined : { scale: 1.02 }}
       whileTap={reduceMotion ? undefined : { scale: 0.98 }}
     >

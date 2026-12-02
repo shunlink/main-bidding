@@ -11,42 +11,58 @@ import { cn } from "@/lib/utils";
 export function PersonaSwitch({
   persona,
   tone = "default",
+  flow = "login",
 }: {
   persona: AuthPersona;
   tone?: "default" | "onPhoto";
+  flow?: "login" | "register";
 }) {
   const onPhoto = tone === "onPhoto";
-  const loginPaths = { client: "/client", vendor: "/vendor" } as const;
+  const paths =
+    flow === "register"
+      ? ({ client: "/client/register", vendor: "/vendor/register" } as const)
+      : ({ client: "/client", vendor: "/vendor" } as const);
   const options = [
     {
       value: "client" as const,
       label: onPhoto
-        ? persona === "vendor"
-          ? "Carrier Desk"
-          : "Shipper Console"
+        ? persona === "client"
+          ? "Shipper Console"
+          : "Carrier Desk"
         : "I ship freight",
       icon: Building2,
     },
     {
       value: "vendor" as const,
-      label: onPhoto ? "Vendor Portal" : "I haul freight",
+      label: onPhoto
+        ? persona === "vendor"
+          ? "Vendor Portal"
+          : "Carrier Desk"
+        : "I haul freight",
       icon: Truck,
     },
   ];
   return (
-    <div className={cn("grid grid-cols-2 gap-1 p-1", onPhoto ? "w-fit rounded-full bg-black/30 backdrop-blur" : "rounded-xl border border-border bg-muted/60")}>
+    <div
+      className={cn(
+        "grid grid-cols-2",
+        onPhoto
+          ? "w-fit divide-x divide-white/15 overflow-hidden rounded-full border border-[#f5c518]/55 bg-black/35 p-0.5 shadow-[0_0_24px_-8px_rgba(245,197,24,0.45)] backdrop-blur-md"
+          : "gap-1 rounded-xl border border-border bg-muted/60 p-1",
+      )}
+    >
       {options.map((option) => {
         const active = option.value === persona;
         const Icon = option.icon;
         return (
           <Link
             key={option.value}
-            href={loginPaths[option.value]}
+            href={paths[option.value]}
             replace
             scroll={false}
             aria-current={active ? "true" : undefined}
             className={cn(
-              "relative flex items-center justify-center gap-2 px-3 py-2 text-sm font-medium transition-colors",
+              "relative flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium transition-colors",
               onPhoto ? "rounded-full" : "rounded-lg",
               active
                 ? onPhoto
@@ -59,7 +75,7 @@ export function PersonaSwitch({
           >
             {active ? (
               <motion.span
-                layoutId="persona-switch"
+                layoutId={`persona-switch-${flow}`}
                 className={cn(
                   "absolute inset-0 shadow-sm",
                   onPhoto ? "rounded-full bg-[#f5c518]" : "rounded-lg border border-border bg-card",
@@ -67,7 +83,13 @@ export function PersonaSwitch({
                 transition={{ type: "spring", bounce: 0.2, duration: 0.5 }}
               />
             ) : null}
-            <Icon className={cn("relative size-4", active && !onPhoto && "text-brand", active && onPhoto && "text-[#1a1400]")} />
+            <Icon
+              className={cn(
+                "relative size-4",
+                active && !onPhoto && "text-brand",
+                active && onPhoto && "text-[#1a1400]",
+              )}
+            />
             <span className="relative">{option.label}</span>
           </Link>
         );

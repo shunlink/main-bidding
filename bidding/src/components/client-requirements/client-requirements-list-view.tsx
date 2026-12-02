@@ -5,6 +5,7 @@ import {
   ChevronDown,
   Filter,
   Layers,
+  Package,
   Plus,
   Search,
   Truck,
@@ -14,6 +15,7 @@ import type { ReactNode } from "react";
 import { ClientRequirementsKpiGrid } from "@/components/client-requirements/client-requirements-kpi-grid";
 import { ShipperRequirementsTable } from "@/components/client-requirements/shipper-requirements-table";
 import { ClientPageShell } from "@/components/layout/client-page-shell";
+import { ShellTitleIcon } from "@/components/layout/shell-title-icon";
 import { VEHICLE_TYPE_LABELS } from "@/features/client-requirements/constants";
 import type {
   DashboardSummary,
@@ -23,7 +25,6 @@ import type {
   VehicleType,
 } from "@/features/client-requirements/types";
 import { VEHICLE_TYPES } from "@/features/client-requirements/types";
-import { clientAssets } from "@/lib/client-assets";
 import { CLIENT_HERO_EYEBROW } from "@/lib/client-hero";
 import { cn } from "@/lib/utils";
 
@@ -98,10 +99,7 @@ export function ClientRequirementsListView({
       eyebrow={CLIENT_HERO_EYEBROW.operations}
       title="Requirements"
       description="Create, manage, and track your freight requirements from publish to award."
-      titleIcon={
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={clientAssets.iconDocumentBlue} alt="" className="size-6 object-contain" />
-      }
+      titleIcon={<ShellTitleIcon icon={Package} />}
       heroChildren={
         showFormPanel && onOpenCreate ? (
           <button

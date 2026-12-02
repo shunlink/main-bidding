@@ -4,7 +4,18 @@ function clientAsset(file: string) {
   return withBasePath(`/client/${file}`);
 }
 
+function loginBackgroundSet(prefix: string) {
+  return {
+    webp: withBasePath(`/auth/${prefix}.webp`),
+    webp1920: withBasePath(`/auth/${prefix}-1920.webp`),
+    webp2560: withBasePath(`/auth/${prefix}-2560.webp`),
+    avif: withBasePath(`/auth/${prefix}.avif`),
+  } as const;
+}
+
 export const clientAssets = {
+  loginBackgroundVendor: loginBackgroundSet("login-background"),
+  loginBackgroundClient: loginBackgroundSet("login-background-client"),
   bannerTruck: clientAsset("10_banner_shunlink_truck.webp"),
   fleetTruckHero: clientAsset("22_fleet_truck_cutout.webp"),
   fleetTruckThumb: clientAsset("22_fleet_truck_thumb.webp"),

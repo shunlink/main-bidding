@@ -29,9 +29,9 @@ import { linkPath } from "@/lib/env";
 import { ClientRequirementsListView } from "@/components/client-requirements/client-requirements-list-view";
 import { ClientDashboardKpiGrid } from "@/components/client-requirements/client-dashboard-kpi-grid";
 import { ClientPageShell } from "@/components/layout/client-page-shell";
+import { ShellTitleIcon } from "@/components/layout/shell-title-icon";
 import { ShipperHero } from "@/components/layout/shipper-top-bar";
 import { formatRequirementRef } from "@/features/client-requirements/requirement-row-presenter";
-import { clientAssets } from "@/lib/client-assets";
 import { CLIENT_HERO_EYEBROW } from "@/lib/client-hero";
 import { AnimatedTabs } from "@/components/aceternity/animated-tabs";
 import { GlowCard } from "@/components/aceternity/glow-card";
@@ -307,10 +307,7 @@ export function ClientRequirementsWorkspace({
             eyebrow={CLIENT_HERO_EYEBROW.operations}
             title="Requirements"
             description="Create, manage, and track your freight requirements from publish to award."
-            titleIcon={
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={clientAssets.iconDocumentBlue} alt="" className="size-6 object-contain" />
-            }
+            titleIcon={<ShellTitleIcon icon={Package} />}
           />
           {showSummaryStrip ? <ClientDashboardSummary summary={summary} /> : null}
           {loadCreationBlocked ? loadCreationBlocked : null}
@@ -470,10 +467,7 @@ export function ClientRequirementsWorkspace({
         eyebrow={CLIENT_HERO_EYEBROW.operations}
         title="Requirements"
         description="Create, manage, and track your freight requirements from publish to award."
-        titleIcon={
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={clientAssets.iconDocumentBlue} alt="" className="size-6 object-contain" />
-        }
+        titleIcon={<ShellTitleIcon icon={Package} />}
       />
       <ClientDashboardKpiGrid summary={summary} loading={loading} />
       {showSummaryStrip ? (

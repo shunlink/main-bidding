@@ -5,14 +5,17 @@ import {
   Calendar,
   ChevronDown,
   Download,
+  FileText,
   MoreHorizontal,
   Search,
 } from "lucide-react";
 import { TableRowsSkeleton } from "@/components/loading/workspace-skeletons";
+import { MotionEmptyState } from "@/components/motion/motion-empty-state";
 import { motion } from "motion/react";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
 import { ClientPageShell } from "@/components/layout/client-page-shell";
+import { ShellTitleIcon } from "@/components/layout/shell-title-icon";
 import { ShipperKpiCard } from "@/components/layout/shipper-kpi-card";
 import { StatusPill, humanizeStatus, toneForStatus } from "@/components/ui/status-pill";
 import { Button } from "@/components/ui/button";
@@ -204,10 +207,7 @@ export function ClientInvoicesPage({ companyId }: { companyId: string }) {
       eyebrow={CLIENT_HERO_EYEBROW.finance}
       title="Invoices"
       description="Tax invoices and billing documents for your freight operations."
-      titleIcon={
-        // eslint-disable-next-line @next/next/no-img-element -- branded shipper asset
-        <img src={clientAssets.iconDocumentBlue} alt="" className="size-6 object-contain" />
-      }
+      titleIcon={<ShellTitleIcon icon={FileText} />}
     >
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <ShipperKpiCard
@@ -476,9 +476,12 @@ export function ClientInvoicesPage({ companyId }: { companyId: string }) {
           </table>
 
           {!loading && visible.length === 0 ? (
-            <p className="px-3 py-12 text-center text-sm text-slate-500">
-              No invoices match this view. Sent invoices from TMS appear here automatically.
-            </p>
+            <div className="p-4">
+              <MotionEmptyState
+                title="No invoices match this view"
+                description="Sent invoices from TMS appear here automatically."
+              />
+            </div>
           ) : null}
         </div>
 

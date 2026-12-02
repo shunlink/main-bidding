@@ -7,6 +7,7 @@ import { motion } from "motion/react";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { ClientPageShell } from "@/components/layout/client-page-shell";
+import { ShellTitleIcon } from "@/components/layout/shell-title-icon";
 import { ShipperKpiCard } from "@/components/layout/shipper-kpi-card";
 import { ClientEmptyPanel } from "@/components/ui/client-empty-panel";
 import { StatusPill, humanizeStatus } from "@/components/ui/status-pill";
@@ -222,10 +223,7 @@ export function ClientPaymentsPage({ companyId }: { companyId: string }) {
       eyebrow={CLIENT_HERO_EYEBROW.finance}
       title="Payments"
       description="Payments you have made against invoices and freight charges — as recorded by finance."
-      titleIcon={
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={clientAssets.badgeRupee} alt="" className="size-6 object-contain" />
-      }
+      titleIcon={<ShellTitleIcon icon={Wallet} />}
     >
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <ShipperKpiCard

@@ -1,4 +1,4 @@
-import { CheckCircle2, Mail } from "lucide-react";
+import { CheckCircle2 } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AuthError } from "next-auth";
@@ -10,6 +10,7 @@ import { SubmitButton } from "@/components/auth/submit-button";
 import { Input } from "@/components/ui/input";
 import { enforceRouteAccess } from "@/lib/authorization/enforce-route-access";
 import { signIn } from "@/lib/auth";
+import { authFieldClass, authSubmitClass } from "@/components/auth/auth-field-styles";
 import { withBasePath } from "@/lib/env";
 
 const COPY = {
@@ -60,15 +61,15 @@ export async function LoginScreen({
   return (
     <AuthShell
       persona={persona}
-      switchPath={copy.loginPath}
+      showPersonaSwitch
       eyebrow={copy.eyebrow}
       title={copy.title}
       description={copy.description}
       footer={
         <>
           New to ShunLink?{" "}
-          <Link href={`/register?as=${persona}`} className="text-link">
-            {persona === "vendor" ? "Register as a Vendor" : "Create a shipper account"}
+          <Link href={persona === "vendor" ? "/vendor/register" : "/client/register"} className="text-link">
+            {persona === "vendor" ? "Register as a Vendor" : "Create a Shipper Account"}
           </Link>
         </>
       }
@@ -84,21 +85,21 @@ export async function LoginScreen({
       <form action={loginAction} className="space-y-4">
         <input type="hidden" name="as" value={persona} />
         <Input
-          label={persona === "vendor" ? "Work email / mobile number" : "Work email"}
+          label="Work email / mobile number"
           name="email"
           type="email"
           autoComplete="email"
-          placeholder={persona === "vendor" ? "Enter your registered email or mobile" : "you@company.com"}
-          icon={<Mail />}
+          placeholder="Enter your registered email or mobile"
           appearance="onDark"
+          className={authFieldClass}
           required
         />
         <div className="space-y-1.5">
-          <LoginPasswordField appearance="onDark" />
+          <LoginPasswordField appearance="onDark" inputClassName={authFieldClass} />
           <div className="text-right">
             <Link
               href={`/forgot-password?as=${persona}`}
-              className="text-xs font-medium text-white/60 underline decoration-white/30 underline-offset-2 hover:text-[#f5c518]"
+              className="text-xs font-medium text-white/75 underline decoration-white/40 underline-offset-2 hover:text-[#f5c518]"
             >
               Forgot password?
             </Link>
@@ -114,9 +115,9 @@ export async function LoginScreen({
         ) : null}
         <SubmitButton
           pendingLabel="Signing in…"
-          className="rounded-full bg-[#f5c518] text-[#1a1400] hover:bg-[#ffd84a]"
+          className={authSubmitClass}
         >
-          {persona === "vendor" ? "Log in to Vendor Portal" : "Log in to Shipper Console"}
+          {persona === "vendor" ? "Log In to Vendor Portal" : "Log In to Shipper Console"}
         </SubmitButton>
       </form>
     </AuthShell>

@@ -20,6 +20,8 @@ export const edgeAuthConfig = {
         "/client",
         "/vendor",
         "/register",
+        "/client/register",
+        "/vendor/register",
         "/forgot-password",
         "/verify",
       ]);

@@ -1,15 +1,15 @@
 "use client";
 
-import { ArrowLeft, Download } from "lucide-react";
+import { ArrowLeft, Download, FileText } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
 import { TripDetailSkeleton } from "@/components/loading/workspace-skeletons";
 import { ClientPageShell } from "@/components/layout/client-page-shell";
+import { ShellTitleIcon } from "@/components/layout/shell-title-icon";
 import { StatusPill, humanizeStatus, toneForStatus } from "@/components/ui/status-pill";
 import { Button } from "@/components/ui/button";
 import { messageFromApiBody, parseJsonBody } from "@/lib/api/client-fetch";
-import { clientAssets } from "@/lib/client-assets";
 import { CLIENT_HERO_EYEBROW } from "@/lib/client-hero";
 import { formatDate, formatInr } from "@/lib/format";
 import { linkPath, withBasePath } from "@/lib/env";
@@ -87,10 +87,7 @@ export function ClientInvoiceDetailPage({ companyId, invoiceId }: Props) {
         eyebrow={CLIENT_HERO_EYEBROW.finance}
         title="Invoice"
         description="Loading tax invoice and payment history from TMS."
-        titleIcon={
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={clientAssets.iconDocumentBlue} alt="" className="size-6 object-contain" />
-        }
+        titleIcon={<ShellTitleIcon icon={FileText} />}
       >
         <TripDetailSkeleton />
       </ClientPageShell>
@@ -103,10 +100,7 @@ export function ClientInvoiceDetailPage({ companyId, invoiceId }: Props) {
         eyebrow={CLIENT_HERO_EYEBROW.finance}
         title="Invoice"
         description="Tax invoice and payment history from TMS."
-        titleIcon={
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={clientAssets.iconDocumentBlue} alt="" className="size-6 object-contain" />
-        }
+        titleIcon={<ShellTitleIcon icon={FileText} />}
       >
         <Link
           href={listHref}
@@ -129,10 +123,7 @@ export function ClientInvoiceDetailPage({ companyId, invoiceId }: Props) {
       title={`Invoice ${detail.invoiceNumber}`}
       description="Tax invoice and payment history from TMS."
       titleLineClamp
-      titleIcon={
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={clientAssets.iconDocumentBlue} alt="" className="size-6 object-contain" />
-      }
+      titleIcon={<ShellTitleIcon icon={FileText} />}
       heroChildren={
         <Link
           href={listHref}

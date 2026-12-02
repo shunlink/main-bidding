@@ -2,123 +2,101 @@ import type { ReactNode } from "react";
 
 import { ExternalLink } from "lucide-react";
 
-import { ClientAuthArt, VendorAuthArt } from "@/components/auth/auth-art";
+import { AuthFormPanel } from "@/components/auth/auth-form-panel";
+import { AuthHeroColumn } from "@/components/auth/auth-hero-column";
+import { AuthLoginBackground } from "@/components/auth/auth-login-background";
 import type { AuthPersona } from "@/components/auth/auth-persona";
 import { PersonaSwitch } from "@/components/auth/persona-switch";
 import { BrandMark } from "@/components/layout/brand-mark";
 import { FadeIn } from "@/components/motion/fade-in";
 import { MAIN_SITE_HREF } from "@/lib/main-site";
-import { clientAssets } from "@/lib/client-assets";
+import { cn } from "@/lib/utils";
 
-/** Split-screen auth layout; the whole page re-themes per persona. */
+/** Split-screen auth — hero left, gradient glass form right (login mocks). */
 export function AuthShell({
   persona,
-  switchPath: _switchPath,
+  showPersonaSwitch = false,
+  personaSwitchFlow = "login",
+  layout = "login",
   title,
   description,
   children,
   footer,
 }: {
   persona: AuthPersona;
-  /** When set, shows shipper/carrier switch (`/client` ↔ `/vendor`). */
-  switchPath?: string;
+  showPersonaSwitch?: boolean;
+  personaSwitchFlow?: "login" | "register";
+  layout?: "login" | "register";
   eyebrow?: string;
   title: string;
   description?: string;
   children: ReactNode;
   footer?: ReactNode;
 }) {
-  if (persona === "client") {
-    return (
-      <div className="persona-client relative min-h-dvh overflow-hidden text-white">
-        {/* eslint-disable-next-line @next/next/no-img-element -- basePath static login art */}
-        <img
-          src={clientAssets.bannerTruck}
-          alt=""
-          className="fixed inset-0 h-dvh w-full object-cover object-center"
-        />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#06101f]/62 via-[#06101f]/28 to-[#06101f]/72" />
-        <div className="relative flex min-h-dvh flex-col">
-          <div className="flex items-center justify-between px-6 py-5 sm:px-10">
-            <BrandMark persona="client" />
-            <a href={MAIN_SITE_HREF} className="inline-flex items-center gap-1.5 text-xs font-medium text-white/80 hover:text-white">
-              <ExternalLink className="size-3.5" /> ShunLink website
-            </a>
-          </div>
-          <div className="grid flex-1 items-center gap-8 px-6 pb-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(320px,420px)] lg:px-12">
-            <div className="flex flex-col justify-center gap-6">
-              {_switchPath ? <PersonaSwitch persona={persona} tone="onPhoto" /> : null}
-              <ClientAuthArt />
-            </div>
-            <FadeIn>
-              <div className="rounded-[28px] border border-[#f5c518]/45 bg-[#0c1b3d]/88 p-6 text-white shadow-[0_0_0_1px_rgba(139,92,246,0.28),0_0_70px_-18px_rgba(245,197,24,0.75)] backdrop-blur-xl sm:p-8">
-                <div className="mb-5 flex items-center gap-3">
-                  <BrandMark persona="client" subtitle="Shipper Console" />
-                </div>
-                <h1 className="text-2xl font-bold tracking-tight text-white">{title}</h1>
-                {description ? (
-                  <p className="mt-2 text-sm leading-relaxed text-white/65">{description}</p>
-                ) : null}
-                <div className="mt-6">{children}</div>
-                {footer ? (
-                  <div className="mt-6 text-sm text-white/65 [&_a]:font-semibold [&_a]:text-[#f5c518] [&_a]:no-underline">
-                    {footer}
-                  </div>
-                ) : null}
-              </div>
-            </FadeIn>
-          </div>
-        </div>
-      </div>
-    );
-  }
+  const isClient = persona === "client";
 
   return (
-    <div className="persona-vendor relative min-h-dvh overflow-hidden text-white">
-      {/* eslint-disable-next-line @next/next/no-img-element -- basePath static login art */}
-      <img
-        src={clientAssets.bannerTruck}
-        alt=""
-        className="fixed inset-0 h-dvh w-full object-cover object-[72%_center]"
+    <div
+      className={cn(
+        "relative h-dvh overflow-hidden text-white",
+        isClient ? "persona-client" : "persona-vendor",
+      )}
+    >
+      <AuthLoginBackground persona={persona} />
+      <div
+        className={cn(
+          "pointer-events-none absolute inset-0 z-0",
+          isClient
+            ? "bg-gradient-to-r from-[#0a0e1a]/88 via-[#0c1220]/45 to-[#0a0e1a]/72"
+            : "bg-gradient-to-r from-[#0a0e1a]/78 via-[#0a1128]/30 to-[#0a0e1a]/62",
+        )}
       />
-      <div className="absolute inset-0 bg-gradient-to-r from-[#06101f]/70 via-[#06101f]/35 to-[#06101f]/75" />
-      <div className="relative flex min-h-dvh flex-col">
-        <div className="flex items-center justify-between px-6 py-5 sm:px-10">
-          <BrandMark
-            persona="vendor"
-            subtitle="CONNECTS INSTANTLY"
-            className="text-white [&_span]:text-white [&_.text-muted-foreground]:text-[#94A3B8]"
-          />
+
+      <div className="relative z-[1] flex h-full min-h-0 flex-col">
+        <header className="flex shrink-0 items-start justify-between gap-6 px-6 py-5 sm:px-10">
+          <div className="flex flex-col gap-4">
+            <BrandMark
+              persona={persona}
+              subtitle="Connects instantly"
+              className="text-white [&_.text-muted-foreground]:text-[#94A3B8] [&_span]:text-white"
+            />
+            {showPersonaSwitch ? (
+              <PersonaSwitch persona={persona} tone="onPhoto" flow={personaSwitchFlow} />
+            ) : null}
+          </div>
           <a
             href={MAIN_SITE_HREF}
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-white/80 hover:text-white"
+            className="inline-flex shrink-0 items-center gap-1.5 pt-1 text-xs font-medium text-white/70 transition-colors hover:text-white"
           >
-            <ExternalLink className="size-3.5" /> ShunLink website
+            <ExternalLink className="size-3.5" aria-hidden />
+            ShunLink Website
           </a>
-        </div>
-        <div className="grid flex-1 items-center gap-8 px-6 pb-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(320px,420px)] lg:px-12">
-          <div className="flex flex-col justify-center gap-6">
-            {_switchPath ? <PersonaSwitch persona={persona} tone="onPhoto" /> : null}
-            <VendorAuthArt />
+        </header>
+
+        <main
+          className={cn(
+            "mx-auto grid min-h-0 w-full max-w-[1440px] flex-1 grid-cols-1 overflow-hidden px-6 pb-6 pt-2 lg:gap-14 lg:px-10 lg:pb-8",
+            layout === "register"
+              ? "gap-6 lg:grid-cols-[minmax(0,0.92fr)_minmax(360px,520px)] lg:items-stretch"
+              : "gap-6 lg:grid-cols-[minmax(0,1.05fr)_minmax(340px,460px)] lg:items-stretch",
+          )}
+        >
+          <AuthHeroColumn
+            persona={persona}
+            className={cn(
+              "order-2 hidden min-h-0 min-w-0 overflow-hidden lg:order-1 lg:flex lg:max-h-full",
+              layout === "login" && "lg:justify-center",
+            )}
+          />
+
+          <div className="order-1 flex min-h-0 w-full min-w-0 flex-col overflow-y-auto overscroll-contain lg:order-2 lg:justify-self-end lg:max-h-full">
+            <FadeIn>
+              <AuthFormPanel persona={persona} title={title} description={description} footer={footer}>
+                {children}
+              </AuthFormPanel>
+            </FadeIn>
           </div>
-          <FadeIn>
-            <div className="rounded-[28px] border border-[#f5c518]/45 bg-[#0c1b3d]/88 p-6 text-white shadow-[0_0_0_1px_rgba(139,92,246,0.28),0_0_70px_-18px_rgba(245,197,24,0.75)] backdrop-blur-xl sm:p-8">
-              <div className="mb-5 flex items-center gap-3">
-                <BrandMark persona="vendor" subtitle="Vendor Portal" className="text-white [&_span]:text-white" />
-              </div>
-              <h1 className="text-2xl font-bold tracking-tight text-white">{title}</h1>
-              {description ? (
-                <p className="mt-2 text-sm leading-relaxed text-white/65">{description}</p>
-              ) : null}
-              <div className="mt-6">{children}</div>
-              {footer ? (
-                <div className="mt-6 text-sm text-white/65 [&_a]:font-semibold [&_a]:text-[#f5c518] [&_a]:underline [&_a]:underline-offset-2">
-                  {footer}
-                </div>
-              ) : null}
-            </div>
-          </FadeIn>
-        </div>
+        </main>
       </div>
     </div>
   );

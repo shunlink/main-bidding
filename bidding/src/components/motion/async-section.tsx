@@ -1,7 +1,9 @@
 "use client";
 
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import type { ReactNode } from "react";
+
+import { transitionMicro, transitionUI } from "@/components/motion/tokens";
 
 type AsyncSectionProps = {
   loading: boolean;
@@ -12,6 +14,16 @@ type AsyncSectionProps = {
 
 /** Cross-fade between skeleton and loaded content (list sections, tables). */
 export function AsyncSection({ loading, skeleton, children, className }: AsyncSectionProps) {
+  const reduceMotion = useReducedMotion();
+
+  if (reduceMotion) {
+    return (
+      <div className={className} aria-busy={loading}>
+        {loading ? skeleton : children}
+      </div>
+    );
+  }
+
   return (
     <div className={className} aria-busy={loading}>
       <AnimatePresence mode="wait" initial={false}>
@@ -21,7 +33,7 @@ export function AsyncSection({ loading, skeleton, children, className }: AsyncSe
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
+            transition={transitionMicro}
           >
             {skeleton}
           </motion.div>
@@ -31,7 +43,7 @@ export function AsyncSection({ loading, skeleton, children, className }: AsyncSe
             initial={{ opacity: 0, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+            transition={transitionUI}
           >
             {children}
           </motion.div>

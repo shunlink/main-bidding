@@ -17,6 +17,7 @@ import { RouteSummaryInline } from "@/components/bidding/route-visual";
 import { RequirementRowSkeleton } from "@/components/loading/workspace-skeletons";
 import { AsyncSection } from "@/components/motion/async-section";
 import { FocusCta } from "@/components/motion/focus-attention";
+import { MotionEmptyState } from "@/components/motion/motion-empty-state";
 import { motion, useReducedMotion } from "motion/react";
 import { VEHICLE_TYPE_LABELS } from "@/features/client-requirements/constants";
 import type { ClientRequirementListItem, RequirementStatus } from "@/features/client-requirements/types";
@@ -273,8 +274,11 @@ export function ClientDashboardRecentRequirements({
             <RecentRequirementRow key={item.id} companyId={companyId} item={item} index={idx} />
           ))}
           {items.length === 0 ? (
-            <li className="px-5 py-12 text-center text-sm text-slate-500">
-              No requirements yet. Create your first load to get started.
+            <li className="p-4">
+              <MotionEmptyState
+                title="No requirements yet"
+                description="Create your first load to get started."
+              />
             </li>
           ) : null}
         </ul>

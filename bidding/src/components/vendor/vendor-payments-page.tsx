@@ -20,8 +20,12 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 
 import { TableRowsSkeleton } from "@/components/loading/workspace-skeletons";
+import { AsyncSection } from "@/components/motion/async-section";
 import { AttentionAlert } from "@/components/motion/focus-attention";
+import { MotionEmptyState } from "@/components/motion/motion-empty-state";
+import { StaggerRow } from "@/components/motion/stagger-list";
 import { Skeleton } from "@/components/ui/skeleton";
+import { ShellTitleIcon } from "@/components/layout/shell-title-icon";
 import { VendorPageShell } from "@/components/layout/vendor-page-shell";
 import { Button } from "@/components/ui/button";
 import { fetchVendorTmsPaymentsSummary, fetchVendorTmsTrips } from "@/features/vendor/tms-api";
@@ -253,6 +257,7 @@ export function VendorPaymentsPage({ companyId }: { companyId: string }) {
     <VendorPageShell
       eyebrow="Payments"
       title="Outstanding and settled amounts from TMS."
+      titleIcon={<ShellTitleIcon icon={Wallet} />}
       contentClassName="space-y-5"
       heroChildren={
         <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3.5 py-1.5 text-xs font-semibold text-[#FACC15]">
@@ -397,6 +402,26 @@ export function VendorPaymentsPage({ companyId }: { companyId: string }) {
         </header>
 
         <div className="overflow-x-auto">
+          <AsyncSection
+            loading={loading}
+            skeleton={
+              <table className="w-full min-w-[880px] text-sm">
+                <thead>
+                  <tr className="border-b border-slate-100 text-left text-xs font-medium text-slate-500">
+                    <th className="px-4 py-3">Trip ID</th>
+                    <th className="px-4 py-3">Route</th>
+                    <th className="px-4 py-3 text-right">Amount</th>
+                    <th className="px-4 py-3">Status</th>
+                    <th className="px-4 py-3">Settlement date</th>
+                    <th className="px-4 py-3 text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <TableRowsSkeleton rows={3} columns={6} />
+                </tbody>
+              </table>
+            }
+          >
           <table className="w-full min-w-[880px] text-sm">
             <thead>
               <tr className="border-b border-slate-100 text-left text-xs font-medium text-slate-500">
@@ -409,18 +434,24 @@ export function VendorPaymentsPage({ companyId }: { companyId: string }) {
               </tr>
             </thead>
             <tbody>
-              {loading ? (
-                <TableRowsSkeleton rows={3} columns={6} />
-              ) : filteredRows.length === 0
-                  ? (
+              {filteredRows.length === 0 ? (
                       <tr>
-                        <td colSpan={6} className="px-4 py-14 text-center text-sm text-slate-500">
-                          No payments in this view yet.
+                        <td colSpan={6} className="p-4">
+                          <MotionEmptyState
+                            icon={<Wallet className="size-7" aria-hidden />}
+                            title="No payments in this view"
+                            description="Adjust filters or complete trips to see settlements here."
+                          />
                         </td>
                       </tr>
                     )
-                  : filteredRows.map((row) => (
-                      <tr key={row.id} className="border-t border-slate-100 hover:bg-slate-50/80">
+                  : filteredRows.map((row, index) => (
+                      <StaggerRow
+                        key={row.id}
+                        as="tr"
+                        index={index}
+                        className="border-t border-slate-100 hover:bg-slate-50/80"
+                      >
                         <td className="px-4 py-3.5">
                           <span className="inline-flex items-center gap-2 font-semibold text-[#0F172A]">
                             <span className="grid size-8 place-items-center rounded-lg bg-[#FACC15]/20 text-[#CA8A04]">
@@ -487,10 +518,11 @@ export function VendorPaymentsPage({ companyId }: { companyId: string }) {
                             </button>
                           </div>
                         </td>
-                      </tr>
+                      </StaggerRow>
                     ))}
             </tbody>
           </table>
+          </AsyncSection>
         </div>
       </section>
 

@@ -17,6 +17,8 @@ import {
 } from "@/features/bids/api";
 import type { VendorBidNegotiationView } from "@/features/bids/types";
 import { linkPath } from "@/lib/env";
+import { transitionListItem } from "@/components/motion/tokens";
+import { ValueHighlight } from "@/components/motion/value-highlight";
 import { formatDateTime, formatInr } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
@@ -234,7 +236,12 @@ function VendorNegotiationBidPanel({
             <div className="flex items-end justify-between">
               <div>
                 <p className="text-xs text-muted-foreground">Current rate</p>
-                <p className="font-mono text-3xl font-semibold tabular-nums text-brand">{formatInr(bid.latestVendorPriceInr)}</p>
+                <ValueHighlight
+                  value={bid.latestVendorPriceInr ?? "—"}
+                  className="font-mono text-3xl font-semibold tabular-nums text-brand"
+                >
+                  {formatInr(bid.latestVendorPriceInr)}
+                </ValueHighlight>
               </div>
               <p className="text-right text-xs text-muted-foreground">
                 {bid.offers.length} round{bid.offers.length === 1 ? "" : "s"}
@@ -250,6 +257,7 @@ function VendorNegotiationBidPanel({
                       key={offer.offerId}
                       initial={{ opacity: 0, x: -6 }}
                       animate={{ opacity: 1, x: 0 }}
+                      transition={transitionListItem}
                       className="relative"
                     >
                       <span
@@ -267,7 +275,12 @@ function VendorNegotiationBidPanel({
                             {humanizeStatus(offer.status)} · {formatDateTime(offer.createdAt)}
                           </span>
                         </span>
-                        <span className="font-mono font-semibold tabular-nums">{formatInr(offer.vendorPriceInr)}</span>
+                        <ValueHighlight
+                          value={offer.vendorPriceInr ?? "—"}
+                          className="font-mono font-semibold tabular-nums"
+                        >
+                          {formatInr(offer.vendorPriceInr)}
+                        </ValueHighlight>
                       </div>
                     </motion.li>
                   );

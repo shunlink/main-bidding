@@ -3,6 +3,7 @@
 import { Timer } from "lucide-react";
 import { useEffect, useState } from "react";
 
+import { LiveIndicator } from "@/components/motion/live-indicator";
 import { cn } from "@/lib/utils";
 
 export function formatAuctionCountdown(remainingMs: number, withSeconds = false): string {
@@ -86,7 +87,7 @@ export function VendorAuctionCountdown({
         closed
           ? "border-border bg-muted/50"
           : urgent
-            ? "border-destructive/40 bg-destructive/10"
+            ? "auction-urgent-pulse border-destructive/40 bg-destructive/10"
             : "border-brand/35 bg-brand/5",
         className,
       )}
@@ -108,14 +109,17 @@ export function VendorAuctionCountdown({
 
 function MotionLabel({ closed, urgent }: { closed: boolean; urgent: boolean }) {
   return (
-    <p className="flex items-center gap-2 text-sm font-medium text-foreground">
-      <Timer
-        className={cn(
-          "size-4 shrink-0",
-          closed ? "text-muted-foreground" : urgent ? "text-destructive" : "text-brand",
-        )}
-      />
-      {closed ? "Bidding closed" : urgent ? "Bidding ends soon" : "Time left to bid"}
-    </p>
+    <div className="flex flex-wrap items-center gap-2">
+      {!closed && !urgent ? <LiveIndicator label="Live" size="sm" /> : null}
+      <p className="flex items-center gap-2 text-sm font-medium text-foreground">
+        <Timer
+          className={cn(
+            "size-4 shrink-0",
+            closed ? "text-muted-foreground" : urgent ? "text-destructive" : "text-brand",
+          )}
+        />
+        {closed ? "Bidding closed" : urgent ? "Bidding ends soon" : "Time left to bid"}
+      </p>
+    </div>
   );
 }

@@ -253,7 +253,7 @@ export function ShipperHero({
                 {titleIcon ? (
                   <span
                     className={cn(
-                      "grid size-14 shrink-0 place-items-center rounded-2xl border border-[#FACC15]/25 bg-[#FACC15] shadow-[0_10px_28px_-10px_rgba(250,204,21,0.7)]",
+                      "grid size-14 shrink-0 place-items-center rounded-2xl border border-white/15 bg-white/10 text-white shadow-none backdrop-blur-sm [&_img]:brightness-0 [&_img]:invert [&_img]:opacity-90",
                       !shell && "mt-0.5 size-12 rounded-xl",
                     )}
                   >

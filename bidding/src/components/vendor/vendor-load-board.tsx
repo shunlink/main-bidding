@@ -17,7 +17,9 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { LoadBoardRowSkeleton } from "@/components/loading/workspace-skeletons";
 import { AsyncSection } from "@/components/motion/async-section";
-import { AttentionAlert, FocusCta } from "@/components/motion/focus-attention";
+import { AttentionAlert, FocusCta, FocusSurface } from "@/components/motion/focus-attention";
+import { MotionEmptyState } from "@/components/motion/motion-empty-state";
+import { staggerDelay, transitionListItem } from "@/components/motion/tokens";
 import { VendorPageShell } from "@/components/layout/vendor-page-shell";
 import { VendorAuctionCountdown } from "@/components/bids/vendor-auction-countdown";
 import { Button } from "@/components/ui/button";
@@ -257,12 +259,12 @@ export function VendorLoadBoard({ companyId }: { companyId: string }) {
                     key={item.id}
                     initial={{ opacity: 0, y: 6 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: Math.min(idx, 8) * 0.03 }}
+                    transition={{ ...transitionListItem, delay: staggerDelay(idx) }}
                   >
+                    <FocusSurface active={fresh} className={cn(fresh && "bg-[#FFFBEB]/40")}>
                     <div
                       className={cn(
                         "grid gap-3 px-4 py-4 sm:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)_auto_minmax(0,auto)] sm:items-center sm:gap-x-4 sm:gap-y-2 sm:px-5",
-                        fresh && "bg-[#FFFBEB]/40",
                       )}
                     >
                       <div className="min-w-0">
@@ -312,14 +314,17 @@ export function VendorLoadBoard({ companyId }: { companyId: string }) {
                         </FocusCta>
                       </div>
                     </div>
+                    </FocusSurface>
                   </motion.li>
                 );
               })}
             {result && items.length === 0 ? (
-              <li className="px-4 py-16 text-center">
-                <Filter className="mx-auto size-7 text-slate-300" />
-                <p className="mt-3 text-sm font-semibold text-[#0F172A]">No loads match these filters</p>
-                <p className="mt-1 text-xs text-slate-500">Try another vehicle type or search term.</p>
+              <li className="px-4 py-8">
+                <MotionEmptyState
+                  icon={<Filter className="size-7" aria-hidden />}
+                  title="No loads match these filters"
+                  description="Try another vehicle type or search term."
+                />
               </li>
             ) : null}
           </ul>

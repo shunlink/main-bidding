@@ -10,12 +10,14 @@ import {
   Truck,
   Zap,
 } from "lucide-react";
+import { motion } from "motion/react";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 
 import { TableRowsSkeleton } from "@/components/loading/workspace-skeletons";
 import { Skeleton } from "@/components/ui/skeleton";
 import { AttentionAlert, FocusCta } from "@/components/motion/focus-attention";
+import { StaggerList, StaggerRow } from "@/components/motion/stagger-list";
 import { ShipperKpiCard } from "@/components/layout/shipper-kpi-card";
 import { VendorPageShell } from "@/components/layout/vendor-page-shell";
 import { Button } from "@/components/ui/button";
@@ -323,13 +325,20 @@ export function VendorDashboardHome({ companyId }: { companyId: string }) {
                       aria-selected={active}
                       onClick={() => setTab(key)}
                       className={cn(
-                        "rounded-full border px-3 py-1.5 text-[11px] font-semibold transition sm:px-3.5 sm:py-2 sm:text-xs",
+                        "relative rounded-full border px-3 py-1.5 text-[11px] font-semibold transition sm:px-3.5 sm:py-2 sm:text-xs",
                         active
-                          ? "border-transparent bg-[#FACC15] text-[#0F172A] shadow-sm"
+                          ? "border-transparent text-[#0F172A]"
                           : "border-slate-200/80 bg-white text-[#0F172A] hover:bg-slate-50",
                       )}
                     >
-                      {label}
+                      {active ? (
+                        <motion.span
+                          layoutId="vendor-opportunity-tab"
+                          className="absolute inset-0 rounded-full bg-[#FACC15] shadow-sm"
+                          transition={{ type: "spring", bounce: 0.18, duration: 0.45 }}
+                        />
+                      ) : null}
+                      <span className="relative">{label}</span>
                     </button>
                   );
                 })}
@@ -341,6 +350,7 @@ export function VendorDashboardHome({ companyId }: { companyId: string }) {
           <LoadOpportunitiesTable
             companyId={companyId}
             rows={opportunityRows}
+            listKey={tab}
             loading={loading || (tab === "MY_BIDS" && bidsLoading)}
             emptyMessage={
               tab === "MY_BIDS"
@@ -406,11 +416,13 @@ function vehicleRequirementBadgeClass(vehicleType: VehicleType) {
 function LoadOpportunitiesTable({
   companyId,
   rows,
+  listKey,
   loading,
   emptyMessage,
 }: {
   companyId: string;
   rows: OpportunityTableRow[];
+  listKey: string;
   loading: boolean;
   emptyMessage: string;
 }) {
@@ -437,22 +449,31 @@ function LoadOpportunitiesTable({
             </th>
           </tr>
         </thead>
-        <tbody>
-          {loading ? (
+        {loading ? (
+          <tbody>
             <TableRowsSkeleton rows={4} columns={6} />
-          ) : rows.length === 0 ? (
+          </tbody>
+        ) : rows.length === 0 ? (
+          <tbody>
             <tr>
               <td colSpan={6} className="px-4 py-12 text-center text-sm text-slate-500 sm:px-5">
                 {emptyMessage}
               </td>
             </tr>
-          ) : (
-            rows.map((row) => {
+          </tbody>
+        ) : (
+          <StaggerList as="tbody" listKey={listKey}>
+            {rows.map((row, index) => {
               const href = linkPath(
                 `/vendor/requirements/${encodeURIComponent(row.requirementId)}?companyId=${encodeURIComponent(companyId)}`,
               );
               return (
-                <tr key={row.key} className="border-t border-slate-100 hover:bg-slate-50/60">
+                <StaggerRow
+                  key={row.key}
+                  as="tr"
+                  index={index}
+                  className="border-t border-slate-100 hover:bg-slate-50/60"
+                >
                   <td className="px-3 py-3 pl-4 align-middle sm:pl-5">
                     <span className="flex min-w-0 items-center gap-1.5 font-semibold text-[#0F172A]">
                       <Route className="size-3.5 shrink-0 text-[#EAB308]" strokeWidth={2.25} aria-hidden />
@@ -495,11 +516,11 @@ function LoadOpportunitiesTable({
                       </Link>
                     </FocusCta>
                   </td>
-                </tr>
+                </StaggerRow>
               );
-            })
-          )}
-        </tbody>
+            })}
+          </StaggerList>
+        )}
       </table>
     </div>
   );

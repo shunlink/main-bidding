@@ -1,9 +1,12 @@
 "use client";
 
 import { ArrowRight, Gavel } from "lucide-react";
+
+import { ShellTitleIcon } from "@/components/layout/shell-title-icon";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
+import { AsyncSection } from "@/components/motion/async-section";
 import { AttentionAlert } from "@/components/motion/focus-attention";
 import { VendorPageShell } from "@/components/layout/vendor-page-shell";
 import { VendorMyBidsTable } from "@/components/vendor/vendor-my-bids-table";
@@ -35,11 +38,16 @@ export function VendorMyBidsPage({ companyId }: { companyId: string }) {
       eyebrow="Carrier desk"
       title="My bids"
       description="Every quote you have placed on open loads — status, rate, and deal room access."
-      titleIcon={<Gavel className="size-6 text-[#0F172A]" aria-hidden />}
+      titleIcon={<ShellTitleIcon icon={Gavel} />}
     >
       {error ? <AttentionAlert>{error}</AttentionAlert> : null}
       <section className="overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-[0_18px_50px_-32px_rgba(15,23,42,0.35)]">
-        <VendorMyBidsTable companyId={companyId} items={items} loading={loading} />
+        <AsyncSection
+          loading={loading}
+          skeleton={<VendorMyBidsTable companyId={companyId} items={[]} loading />}
+        >
+          <VendorMyBidsTable companyId={companyId} items={items} loading={false} />
+        </AsyncSection>
         <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 px-4 py-3 text-xs text-slate-500">
           <span>
             {loading ? "Loading…" : `${items.length} quote${items.length === 1 ? "" : "s"} shown`}
