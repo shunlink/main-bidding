@@ -20,7 +20,7 @@ export default async function ClientProfileRoute({ searchParams }: PageProps) {
       title="Profile"
       description="Company details and verification status."
       actions={
-        <CompanySwitcher companies={companies} companyId={companyId} basePath="/client/profile" />
+        <CompanySwitcher appearance="hero" companies={companies} companyId={companyId} basePath="/client/profile" />
       }
     >
       {companyId ? (

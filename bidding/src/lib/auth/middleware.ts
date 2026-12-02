@@ -5,7 +5,7 @@ import { edgeAuthConfig } from "@/lib/auth/edge-config";
 
 const { auth } = NextAuth(edgeAuthConfig);
 
-const GUEST_ONLY = new Set(["/login", "/register", "/forgot-password"]);
+const GUEST_ONLY = new Set(["/login", "/client", "/vendor", "/register", "/forgot-password"]);
 
 function normalizeBase(raw: string | undefined): string {
   if (!raw || raw === "/") return "";
@@ -42,13 +42,19 @@ export default auth((request) => {
   // Root is not a marketing landing — guests → login, members → dashboard.
   if (path === "/") {
     const url = request.nextUrl.clone();
-    url.pathname = isLoggedIn ? "/dashboard" : "/login";
+    url.pathname = isLoggedIn ? "/dashboard" : "/client";
     return NextResponse.redirect(url);
   }
 
   if (isLoggedIn && GUEST_ONLY.has(path)) {
     const url = request.nextUrl.clone();
-    url.pathname = "/dashboard";
+    if (path === "/vendor") {
+      url.pathname = "/vendor/dashboard";
+    } else if (path === "/client") {
+      url.pathname = "/client/dashboard";
+    } else {
+      url.pathname = "/dashboard";
+    }
     return NextResponse.redirect(url);
   }
 

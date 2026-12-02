@@ -1,14 +1,9 @@
 "use client";
 
+import { messageFromApiBody, parseJsonBody } from "@/lib/api/client-fetch";
 import { withBasePath } from "@/lib/env";
 
 import type { VendorTmsPaymentsSummary, VendorTmsTripsResponse } from "./tms-types";
-
-type ApiErrorBody = { error?: { message?: string; code?: string } };
-
-async function readJson<T>(response: Response): Promise<T & ApiErrorBody> {
-  return (await response.json()) as T & ApiErrorBody;
-}
 
 function tmsPath(companyId: string, suffix: string) {
   return `/api/vendor/companies/${companyId}/tms${suffix}`;
@@ -28,12 +23,15 @@ export async function fetchVendorTmsTrips(
     withBasePath(tmsPath(companyId, `/trips${qs ? `?${qs}` : ""}`)),
     { credentials: "same-origin" },
   );
-  const payload = await readJson<VendorTmsTripsResponse>(response);
+  const payload = await parseJsonBody<VendorTmsTripsResponse>(response);
   if (!response.ok) {
     return {
       ok: false,
-      message: payload.error?.message ?? "Failed to load assigned trips",
+      message: messageFromApiBody(payload, "Failed to load assigned trips", response.status),
     };
+  }
+  if (!payload) {
+    return { ok: false, message: "Invalid response from trips service." };
   }
   return { ok: true, data: payload };
 }
@@ -46,12 +44,15 @@ export async function fetchVendorTmsTripDetail(
     withBasePath(tmsPath(companyId, `/trips/${tripId}`)),
     { credentials: "same-origin" },
   );
-  const payload = await readJson<Record<string, unknown>>(response);
+  const payload = await parseJsonBody<Record<string, unknown>>(response);
   if (!response.ok) {
     return {
       ok: false,
-      message: payload.error?.message ?? "Failed to load trip",
+      message: messageFromApiBody(payload, "Failed to load trip", response.status),
     };
+  }
+  if (!payload) {
+    return { ok: false, message: "Invalid response from trip detail." };
   }
   return { ok: true, data: payload };
 }
@@ -69,15 +70,14 @@ export async function uploadVendorTmsPod(
       body: formData,
     },
   );
-  const payload = await readJson<unknown>(response);
+  const payload = await parseJsonBody<unknown>(response);
   if (!response.ok) {
-    const err = payload as ApiErrorBody;
     return {
       ok: false,
-      message: err.error?.message ?? "POD upload failed",
+      message: messageFromApiBody(payload, "POD upload failed", response.status),
     };
   }
-  return { ok: true, data: payload };
+  return { ok: true, data: payload ?? {} };
 }
 
 export async function fetchVendorTmsPaymentsSummary(
@@ -89,12 +89,15 @@ export async function fetchVendorTmsPaymentsSummary(
     withBasePath(tmsPath(companyId, "/payments-summary")),
     { credentials: "same-origin" },
   );
-  const payload = await readJson<VendorTmsPaymentsSummary>(response);
+  const payload = await parseJsonBody<VendorTmsPaymentsSummary>(response);
   if (!response.ok) {
     return {
       ok: false,
-      message: payload.error?.message ?? "Failed to load payments",
+      message: messageFromApiBody(payload, "Failed to load payments", response.status),
     };
+  }
+  if (!payload) {
+    return { ok: false, message: "Invalid response from payments summary." };
   }
   return { ok: true, data: payload };
 }

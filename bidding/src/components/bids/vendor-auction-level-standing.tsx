@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 
+import { messageFromApiBody, parseJsonBody } from "@/lib/api/client-fetch";
 import { useAuctionRealtime } from "@/hooks/useAuctionRealtime";
 import { withBasePath } from "@/lib/env";
 import { formatInr } from "@/lib/format";
@@ -39,11 +40,17 @@ export function VendorAuctionLevelStanding({
       ),
       { credentials: "same-origin" },
     );
-    const body = (await response.json()) as StandingPayload & {
-      error?: { message?: string };
-    };
+    const body = await parseJsonBody<
+      StandingPayload & {
+        error?: { message?: string };
+      }
+    >(response);
     if (!response.ok) {
-      setError(body.error?.message ?? "Failed to load auction standing");
+      setError(messageFromApiBody(body, "Failed to load auction standing", response.status));
+      return;
+    }
+    if (!body) {
+      setError("Invalid response from auction service.");
       return;
     }
     setError(null);

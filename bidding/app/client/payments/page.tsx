@@ -18,9 +18,9 @@ export default async function ClientPaymentsRoute({ searchParams }: PageProps) {
       route="client"
       pathname="/client/payments"
       title="Payments"
-      description="Outstanding and settled payments against your invoices."
+      description="History of payments you have made against your invoices."
       actions={
-        <CompanySwitcher companies={companies} companyId={companyId} basePath="/client/payments" />
+        <CompanySwitcher appearance="hero" companies={companies} companyId={companyId} basePath="/client/payments" />
       }
     >
       {companyId ? (

@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckCircle2, Loader2, ShieldCheck, Truck } from "lucide-react";
+import { ArrowLeft, CheckCircle2, Loader2, ShieldCheck, Truck } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -9,7 +9,9 @@ import {
   CARRIER_AWARD_TERMS,
   CARRIER_PENALTY_CHECKBOX_LABEL,
 } from "@/components/client-requirements/carrier-award-terms";
+import { ClientPageShell } from "@/components/layout/client-page-shell";
 import { Button } from "@/components/ui/button";
+import { CLIENT_HERO_EYEBROW } from "@/lib/client-hero";
 import { VEHICLE_TYPE_LABELS } from "@/features/client-requirements/constants";
 import type { VehicleType } from "@/features/client-requirements/types";
 import type { ClientCuratedAwardView } from "@/lib/auction/client-service";
@@ -84,35 +86,46 @@ export function CuratedAwardWorkspace({
     }
   }
 
+  const requirementsHref = linkPath(
+    `/client/requirements?companyId=${encodeURIComponent(companyId)}`,
+  );
+
+  const heroBack = (
+    <Link
+      href={requirementsHref}
+      className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-4 py-2 text-sm font-medium text-white transition hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FACC15]/40"
+    >
+      <ArrowLeft className="size-4" />
+      All requirements
+    </Link>
+  );
+
   if (success) {
     return (
-      <div className="mx-auto flex max-w-lg flex-col items-center gap-4 rounded-2xl border border-border bg-card p-10 text-center shadow-sm">
-        <CheckCircle2 className="size-12 text-success" aria-hidden />
-        <h2 className="text-xl font-semibold">Requirement awarded</h2>
-        <p className="text-sm text-muted-foreground">
-          Your carrier selection is confirmed. Redirecting you to your
-          requirements…
-        </p>
-      </div>
+      <ClientPageShell
+        eyebrow={CLIENT_HERO_EYEBROW.award}
+        title="Requirement awarded"
+        description="Your carrier selection is confirmed."
+        contentClassName="max-w-lg"
+      >
+        <div className="flex flex-col items-center gap-4 rounded-2xl border border-slate-200/80 bg-white p-10 text-center shadow-[0_2px_12px_rgba(15,23,42,0.04)]">
+          <CheckCircle2 className="size-12 text-emerald-600" aria-hidden />
+          <p className="text-sm text-slate-600">Redirecting you to your requirements…</p>
+        </div>
+      </ClientPageShell>
     );
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-8">
-      <header className="space-y-2">
-        <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-          Broker-curated quotes
-        </p>
-        <h1 className="text-2xl font-semibold tracking-tight">
-          Choose your freight rate
-        </h1>
-        <p className="text-sm text-muted-foreground">
-          Compare finalized all-in rates prepared by our operations team. Vendor
-          identities are not shown on this screen.
-        </p>
-      </header>
-
-      <section className="rounded-2xl border border-border bg-muted/30 p-5">
+    <ClientPageShell
+      eyebrow={CLIENT_HERO_EYEBROW.award}
+      title="Choose your freight rate"
+      description="Compare finalized all-in rates from operations. Carrier identities are not shown on this screen."
+      titleLineClamp
+      heroChildren={heroBack}
+      contentClassName="max-w-3xl space-y-8"
+    >
+      <section className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-[0_2px_12px_rgba(15,23,42,0.04)]">
         <h2 className="text-base font-semibold">{view.requirement.title}</h2>
         <p className="mt-1 text-sm text-muted-foreground">
           {view.requirement.routeSummary}
@@ -185,8 +198,8 @@ export function CuratedAwardWorkspace({
         </ul>
       </section>
 
-      <section className="rounded-2xl border border-border bg-muted/30 p-5">
-        <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
+      <section className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-[0_2px_12px_rgba(15,23,42,0.04)]">
+        <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-500">
           Terms &amp; conditions
         </h2>
         <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm leading-relaxed text-foreground">
@@ -218,13 +231,7 @@ export function CuratedAwardWorkspace({
         <p className="text-sm text-destructive" role="alert">{error}</p>
       ) : null}
 
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <Link
-          href={linkPath(`/client/requirements?companyId=${encodeURIComponent(companyId)}`)}
-          className="text-sm font-medium text-muted-foreground hover:text-foreground"
-        >
-          Back to requirements
-        </Link>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-end">
         <Button
           type="button"
           variant="brand"
@@ -245,6 +252,6 @@ export function CuratedAwardWorkspace({
           )}
         </Button>
       </div>
-    </div>
+    </ClientPageShell>
   );
 }

@@ -195,6 +195,7 @@ describeWithDb("auction scheduled close integration", () => {
       },
     );
 
+    await closeDueAuctions();
     const auction = await prisma.auction.findUniqueOrThrow({ where: { id: auctionId } });
     assert.equal(auction.status, "CLOSED");
   });

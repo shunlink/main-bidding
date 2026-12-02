@@ -6,7 +6,10 @@ import type {
   VendorRequirementDetail,
   VendorRequirementListItem,
 } from "@/features/vendor/types";
-import { toVendorDiscoveryFields } from "@/lib/client-requirements/mappers";
+import {
+  formatVendorRouteLabel,
+  toVendorDiscoveryFields,
+} from "@/lib/client-requirements/mappers";
 import { assertCanSubmitBid } from "@/lib/authorization/onboarding";
 import { requireCompanyAccess } from "@/lib/authorization/membership";
 import { prisma } from "@/lib/db";
@@ -34,6 +37,8 @@ function toListItem(
     id: vendor.id,
     title: vendor.title,
     routeSummary: vendor.routeSummary,
+    routeLabel: formatVendorRouteLabel(vendor.routeSummary, vendor.pickup, vendor.destination),
+    materialDescription: vendor.materialDescription,
     vehicleType: vendor.vehicleType as VendorRequirementListItem["vehicleType"],
     quantity: vendor.quantity,
     quantityUnit: vendor.quantityUnit,

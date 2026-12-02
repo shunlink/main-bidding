@@ -20,7 +20,7 @@ export default async function ClientDashboardPage({ searchParams }: PageProps) {
       title="Dashboard"
       description="Overview of loads, pickups, and quick links to requirements and carrier pricing."
       actions={
-        <CompanySwitcher companies={companies} companyId={companyId} basePath="/client/dashboard" />
+        <CompanySwitcher appearance="hero" companies={companies} companyId={companyId} basePath="/client/dashboard" />
       }
     >
       {companyId ? (

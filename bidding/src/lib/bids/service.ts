@@ -12,7 +12,12 @@ import {
   assertRequirementOpenForNegotiation,
   assertVendorMayWithdraw,
 } from "./lifecycle";
-import { toClientBidListItem, toClientNegotiationView, toVendorNegotiationView } from "./mappers";
+import {
+  toClientBidListItem,
+  toClientNegotiationView,
+  toVendorBidListItem,
+  toVendorNegotiationView,
+} from "./mappers";
 import {
   buildVendorOfferAmounts,
   loadFrozenPricingForRequirement,
@@ -26,7 +31,7 @@ import {
   latestOffer,
   requireLoadRequirement,
 } from "./repository";
-import type { clientBidsListQuerySchema } from "./validation";
+import type { clientBidsListQuerySchema, vendorBidsListQuerySchema } from "./validation";
 import type { z } from "zod";
 
 async function loadPublishedRequirement(requirementId: string) {
@@ -446,6 +451,73 @@ export async function getClientBidNegotiation(input: {
     acceptance: bid.acceptance,
     requirement: requireLoadRequirement(bid),
   });
+}
+
+export async function listVendorBidsForCompany(input: {
+  userId: string;
+  vendorCompanyId: string;
+  query: z.infer<typeof vendorBidsListQuerySchema>;
+}): Promise<{
+  items: Awaited<ReturnType<typeof toVendorBidListItem>>[];
+  total: number;
+  page: number;
+  pageSize: number;
+}> {
+  await requireCompanyAccess({
+    userId: input.userId,
+    companyId: input.vendorCompanyId,
+    kind: "VENDOR",
+  });
+
+  const where: Prisma.BidWhereInput = {
+    vendorCompanyId: input.vendorCompanyId,
+    loadRequirement: { isNot: null },
+  };
+
+  if (input.query.status === "ACTIVE") {
+    where.status = "ACTIVE";
+    where.acceptance = null;
+  } else if (input.query.status === "AGREED") {
+    where.acceptance = { isNot: null };
+  } else if (input.query.status === "CLOSED") {
+    where.status = {
+      in: ["WITHDRAWN", "REJECTED", "SUPERSEDED", "ACCEPTED"] satisfies BidStatus[],
+    };
+  }
+
+  const [total, bids] = await prisma.$transaction([
+    prisma.bid.count({ where }),
+    prisma.bid.findMany({
+      where,
+      include: {
+        loadRequirement: true,
+        offers: { orderBy: { sequenceNumber: "desc" }, take: 1 },
+        acceptance: true,
+      },
+      orderBy: { updatedAt: "desc" },
+      skip: (input.query.page - 1) * input.query.pageSize,
+      take: input.query.pageSize,
+    }),
+  ]);
+
+  const items = bids.flatMap((bid) => {
+    if (!bid.loadRequirement) return [];
+    return [
+      toVendorBidListItem({
+        bid,
+        latestOffer: bid.offers[0] ?? null,
+        acceptance: bid.acceptance,
+        requirement: bid.loadRequirement,
+      }),
+    ];
+  });
+
+  return {
+    items,
+    total,
+    page: input.query.page,
+    pageSize: input.query.pageSize,
+  };
 }
 
 export async function getVendorBidForRequirement(input: {

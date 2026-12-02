@@ -21,11 +21,11 @@ export default async function ClientInvoiceDetailRoute({
   return (
     <BiddingAppShell
       route="client"
-      pathname="/client/invoices"
+      pathname={`/client/invoices/${invoiceId}`}
       title="Invoice"
       description="Tax invoice from operations."
       actions={
-        <CompanySwitcher companies={companies} companyId={companyId} basePath="/client/invoices" />
+        <CompanySwitcher appearance="hero" companies={companies} companyId={companyId} basePath="/client/invoices" />
       }
     >
       {companyId ? (

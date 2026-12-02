@@ -3,7 +3,9 @@
 import { Loader2, MapPin, RefreshCw } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 
+import { AttentionAlert } from "@/components/motion/focus-attention";
 import { Button } from "@/components/ui/button";
+import { messageFromApiBody, parseJsonBody } from "@/lib/api/client-fetch";
 import { withBasePath } from "@/lib/env";
 
 type Ping = {
@@ -51,6 +53,7 @@ export function VendorTripLiveTracking({
 }: Props) {
   const [latest, setLatest] = useState<Ping | null>(initialPing ?? null);
   const [refreshing, setRefreshing] = useState(false);
+  const [trackingError, setTrackingError] = useState<string | null>(null);
 
   const trackingUrl = withBasePath(
     `/api/vendor/trips/${encodeURIComponent(tripId)}/tracking?companyId=${encodeURIComponent(companyId)}`,
@@ -60,9 +63,13 @@ export function VendorTripLiveTracking({
     setRefreshing(true);
     try {
       const res = await fetch(trackingUrl, { credentials: "same-origin" });
-      if (!res.ok) return;
-      const body = (await res.json()) as { pings?: Ping[] };
-      const pings = body.pings ?? [];
+      const body = await parseJsonBody<{ pings?: Ping[] }>(res);
+      if (!res.ok) {
+        setTrackingError(messageFromApiBody(body, "Live tracking is unavailable.", res.status));
+        return;
+      }
+      setTrackingError(null);
+      const pings = body?.pings ?? [];
       if (pings.length > 0) {
         setLatest(pings[0]);
       }
@@ -84,11 +91,11 @@ export function VendorTripLiveTracking({
   const pingTime = latest?.recordedAt ?? latest?.createdAt;
 
   return (
-    <section className="space-y-4 rounded-2xl border border-border bg-card p-5">
+    <section className="space-y-4 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <h3 className="font-semibold">Live tracking</h3>
-          <p className="text-xs text-muted-foreground mt-0.5">
+          <h3 className="text-base font-bold text-[#0F172A]">Live tracking</h3>
+          <p className="mt-0.5 text-xs text-slate-600">
             Driver location from TMS (refreshes while in transit).
           </p>
         </div>
@@ -98,9 +105,11 @@ export function VendorTripLiveTracking({
         </Button>
       </div>
 
+      {trackingError ? <AttentionAlert tone="warning">{trackingError}</AttentionAlert> : null}
+
       {latest ? (
         <>
-          <div className="overflow-hidden rounded-xl border border-border">
+          <div className="overflow-hidden rounded-xl border border-slate-200">
             <iframe
               title="Driver location"
               src={mapEmbedUrl(latest.lat, latest.lng)}
@@ -108,8 +117,8 @@ export function VendorTripLiveTracking({
               loading="lazy"
             />
           </div>
-          <p className="flex items-center gap-2 text-sm text-muted-foreground">
-            <MapPin className="size-4 shrink-0 text-brand" />
+          <p className="flex items-center gap-2 text-sm text-slate-600">
+            <MapPin className="size-4 shrink-0 text-[#CA8A04]" />
             <span>
               {latest.lat.toFixed(5)}, {latest.lng.toFixed(5)}
               {pingTime ? ` · ${timeAgo(pingTime)}` : null}
@@ -118,7 +127,7 @@ export function VendorTripLiveTracking({
           </p>
         </>
       ) : (
-        <p className="rounded-xl border border-dashed border-border bg-muted/30 px-4 py-8 text-center text-sm text-muted-foreground">
+        <p className="rounded-xl border border-dashed border-slate-200 bg-slate-50 px-4 py-8 text-center text-sm text-slate-600">
           No location ping yet. Tracking appears once the trip is dispatched and the driver shares GPS.
         </p>
       )}

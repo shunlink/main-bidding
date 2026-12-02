@@ -17,6 +17,8 @@ import {
   Trophy,
   Truck,
 } from "lucide-react";
+import { RequirementListPaneSkeleton } from "@/components/loading/workspace-skeletons";
+import { AttentionAlert, FocusCta } from "@/components/motion/focus-attention";
 import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -24,6 +26,13 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useQueryParams } from "@/lib/use-query-params";
 import { linkPath } from "@/lib/env";
 
+import { ClientRequirementsListView } from "@/components/client-requirements/client-requirements-list-view";
+import { ClientDashboardKpiGrid } from "@/components/client-requirements/client-dashboard-kpi-grid";
+import { ClientPageShell } from "@/components/layout/client-page-shell";
+import { ShipperHero } from "@/components/layout/shipper-top-bar";
+import { formatRequirementRef } from "@/features/client-requirements/requirement-row-presenter";
+import { clientAssets } from "@/lib/client-assets";
+import { CLIENT_HERO_EYEBROW } from "@/lib/client-hero";
 import { AnimatedTabs } from "@/components/aceternity/animated-tabs";
 import { GlowCard } from "@/components/aceternity/glow-card";
 import { RouteSummaryInline, RouteVisual } from "@/components/bidding/route-visual";
@@ -117,21 +126,7 @@ export function ClientRequirementsWorkspace({
   const { searchParams, setQueryParams } = useQueryParams();
   const requirementIdFromUrl = searchParams.get("requirementId");
 
-  const listItems = useMemo<ClientRequirementListItem[]>(
-    () =>
-      items.map(({ id, status, title, routeSummary, vehicleType, quantity, quantityUnit, pickupAt, updatedAt }) => ({
-        id,
-        status,
-        title,
-        routeSummary,
-        vehicleType,
-        quantity,
-        quantityUnit,
-        pickupAt,
-        updatedAt,
-      })),
-    [items],
-  );
+  const listItems = useMemo<ClientRequirementListItem[]>(() => [...items], [items]);
 
   const clientList = useRequirementsListState(listItems);
   const query = serverList?.query ?? clientList.query;
@@ -204,6 +199,10 @@ export function ClientRequirementsWorkspace({
     }
   }, [items, selectedId, requirementIdFromUrl, setQueryParams]);
 
+  useEffect(() => {
+    setSearch(query.search);
+  }, [query.search]);
+
   // Debounce search so typing doesn't refetch on every keystroke.
   useEffect(() => {
     if (search === query.search) return;
@@ -256,10 +255,21 @@ export function ClientRequirementsWorkspace({
     const detailItem =
       items.find((item) => item.id === (fixedRequirementId ?? selectedId)) ?? null;
     return (
-      <div className="mx-auto max-w-4xl">
+      <ClientPageShell
+        eyebrow={CLIENT_HERO_EYEBROW.operations}
+        title={detailItem?.title ?? "Requirement"}
+        description={
+          detailItem
+            ? `${formatRequirementRef(detailItem.id)} · ${detailItem.pickup?.label ?? detailItem.pickup?.city ?? "Origin"} → ${detailItem.destination?.label ?? detailItem.destination?.city ?? "Destination"}`
+            : "Lane, cargo, auction status, and carrier award."
+        }
+        titleLineClamp
+        contentClassName="max-w-6xl space-y-5"
+      >
         {detailItem ? (
           <RequirementDealDesk
             key={detailItem.id}
+            layout="page"
             companyId={companyId}
             requirement={detailItem}
             connected={connected}
@@ -277,45 +287,87 @@ export function ClientRequirementsWorkspace({
             onRequirementSelect={onRequirementSelect}
           />
         ) : (
-          <div className="space-y-4 py-8">
-            <Link href={listBackHref} className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground">
-              <ArrowLeft className="size-3.5" /> All requirements
-            </Link>
-            <div className="h-40 animate-pulse rounded-2xl bg-muted" />
+          <div className="space-y-4">
+            <div className="h-28 animate-pulse rounded-2xl border border-slate-200/80 bg-white shadow-[0_2px_12px_rgba(15,23,42,0.04)]" />
+            <div className="h-64 animate-pulse rounded-2xl border border-slate-200/80 bg-white shadow-[0_2px_12px_rgba(15,23,42,0.04)]" />
           </div>
         )}
         {renderSheet()}
-      </div>
+      </ClientPageShell>
     );
   }
 
   if (noLoadsAtAll) {
+    if (viewMode === "split") {
+      return (
+        <div className="flex h-full flex-col">
+          <ShipperHero
+            compact
+            variant="shell"
+            eyebrow={CLIENT_HERO_EYEBROW.operations}
+            title="Requirements"
+            description="Create, manage, and track your freight requirements from publish to award."
+            titleIcon={
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={clientAssets.iconDocumentBlue} alt="" className="size-6 object-contain" />
+            }
+          />
+          {showSummaryStrip ? <ClientDashboardSummary summary={summary} /> : null}
+          {loadCreationBlocked ? loadCreationBlocked : null}
+          {renderSheet()}
+        </div>
+      );
+    }
+
     return (
-      <div className={cn(viewMode === "split" ? "flex h-full flex-col" : "space-y-6")}>
-        {showSummaryStrip ? <ClientDashboardSummary summary={summary} /> : null}
+      <ClientPageShell
+        eyebrow={CLIENT_HERO_EYEBROW.operations}
+        title="Requirements"
+        description="Create, manage, and track your freight requirements from publish to award."
+        heroChildren={
+          showFormPanel ? (
+            <FocusCta>
+              <Button
+                variant="brand"
+                size="lg"
+                className="rounded-full bg-[#FACC15] text-[#0F172A] hover:bg-[#eab308]"
+                onClick={openCreate}
+              >
+                <Plus className="size-4" />
+                Create a load
+              </Button>
+            </FocusCta>
+          ) : undefined
+        }
+      >
         {loadCreationBlocked ? (
           loadCreationBlocked
         ) : (
-          <div className="relative flex flex-1 items-center justify-center overflow-hidden p-6">
-            <div aria-hidden className="bg-grid mask-radial absolute inset-0 opacity-60" />
-            <GlowCard className="relative max-w-lg p-10 text-center shadow-xl">
+          <div className="relative flex min-h-[320px] items-center justify-center overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-8 shadow-[0_2px_12px_rgba(15,23,42,0.04)]">
+            <div aria-hidden className="bg-grid mask-radial absolute inset-0 opacity-40" />
+            <GlowCard className="relative max-w-lg border-0 bg-transparent p-6 text-center shadow-none">
               <span className="mx-auto grid size-14 place-items-center rounded-2xl bg-[linear-gradient(135deg,var(--brand),var(--brand-2))] text-white shadow-lg">
                 <Package className="size-6" />
               </span>
-              <h2 className="mt-6 text-2xl font-semibold tracking-tight">Publish your first load</h2>
-              <p className="mt-2 text-sm text-muted-foreground">
-                Describe the lane once. Verified carriers will start sending offers you can compare, counter and award — all from this desk.
+              <h2 className="mt-6 text-2xl font-semibold tracking-tight text-[#0F172A]">
+                Publish your first load
+              </h2>
+              <p className="mt-2 text-sm text-slate-600">
+                Describe the lane once. Verified carriers will start sending offers you can compare,
+                counter and award — all from this desk.
               </p>
               {showFormPanel ? (
-                <Button variant="brand" size="lg" className="mt-8" onClick={openCreate}>
-                  <Plus /> Create a load
-                </Button>
+                <FocusCta className="mt-8">
+                  <Button variant="brand" size="lg" className="rounded-full" onClick={openCreate}>
+                    <Plus /> Create a load
+                  </Button>
+                </FocusCta>
               ) : null}
             </GlowCard>
           </div>
         )}
         {renderSheet()}
-      </div>
+      </ClientPageShell>
     );
   }
 
@@ -392,91 +444,38 @@ export function ClientRequirementsWorkspace({
 
   if (viewMode === "list") {
     return (
-      <div className="mx-auto max-w-4xl space-y-4">
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <h2 className="text-lg font-semibold tracking-tight">Your requirements</h2>
-            <p className="text-sm text-muted-foreground">
-              Open a load to publish, track auction status, or award a carrier.
-            </p>
-          </div>
-          {showFormPanel ? (
-            <Button variant="brand" onClick={openCreate}>
-              <Plus /> New requirement
-            </Button>
-          ) : null}
-        </div>
-
-        <div className="space-y-3 rounded-2xl border border-border bg-card p-4">
-          <div className="relative">
-            <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-            <input
-              type="search"
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-              placeholder="Search loads, lanes, IDs"
-              aria-label="Search loads"
-              className="h-10 w-full rounded-lg border border-input bg-background pl-9 pr-3 text-sm"
-            />
-          </div>
-          <AnimatedTabs
-            size="sm"
-            value={query.status}
-            onChange={(status) => patchQuery({ status, page: 1 })}
-            tabs={STATUS_TABS.map((tab) => ({
-              ...tab,
-              count: tab.value === "ALL" ? summary.total : summary.byStatus[tab.value],
-            }))}
-          />
-        </div>
-
-        {serverList?.listError ? (
-          <p className="rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
-            {serverList.listError}
-          </p>
-        ) : null}
-
-        <ul className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card" aria-busy={loading}>
-          {loading && result.items.length === 0
-            ? Array.from({ length: 5 }, (_, idx) => (
-                <li key={idx} className="h-16 animate-pulse bg-muted/40" />
-              ))
-            : result.items.map((item) => (
-                <li key={item.id}>
-                  <RequirementRow
-                    item={item}
-                    selected={false}
-                    companyId={companyId}
-                    linkMode
-                    onSelect={() => {}}
-                  />
-                </li>
-              ))}
-          {!loading && result.items.length === 0 ? (
-            <li className="px-4 py-12 text-center text-sm text-muted-foreground">No loads match these filters.</li>
-          ) : null}
-        </ul>
-
-        <div className="flex items-center justify-between text-xs text-muted-foreground">
-          <span>
-            {result.total} load{result.total === 1 ? "" : "s"} · page {result.page}/{totalPages}
-          </span>
-          <span className="flex gap-1">
-            <Button size="icon" variant="ghost" className="size-7" disabled={result.page <= 1} onClick={() => patchQuery({ page: result.page - 1 })}>
-              <ChevronLeft />
-            </Button>
-            <Button size="icon" variant="ghost" className="size-7" disabled={result.page >= totalPages} onClick={() => patchQuery({ page: result.page + 1 })}>
-              <ChevronRight />
-            </Button>
-          </span>
-        </div>
-        {renderSheet()}
-      </div>
+      <ClientRequirementsListView
+        companyId={companyId}
+        summary={summary}
+        loading={loading}
+        listError={serverList?.listError}
+        search={search}
+        onSearchChange={setSearch}
+        query={query}
+        onQueryChange={patchQuery}
+        result={result}
+        totalPages={totalPages}
+        onOpenCreate={openCreate}
+        showFormPanel={showFormPanel}
+        sheet={renderSheet()}
+      />
     );
   }
 
   return (
-    <div className="flex h-full flex-col">
+    <div className="flex h-full flex-col gap-4">
+      <ShipperHero
+        compact
+        variant="shell"
+        eyebrow={CLIENT_HERO_EYEBROW.operations}
+        title="Requirements"
+        description="Create, manage, and track your freight requirements from publish to award."
+        titleIcon={
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={clientAssets.iconDocumentBlue} alt="" className="size-6 object-contain" />
+        }
+      />
+      <ClientDashboardKpiGrid summary={summary} loading={loading} />
       {showSummaryStrip ? (
         <ClientDashboardSummary summary={summary} loading={loading && !serverList?.summary} />
       ) : null}
@@ -566,15 +565,15 @@ export function ClientRequirementsWorkspace({
           ) : null}
 
           <ul className="scroll-pane min-h-0 flex-1 divide-y divide-border p-0" aria-busy={loading}>
-            {loading && result.items.length === 0
-              ? Array.from({ length: 6 }, (_, idx) => (
-                  <li key={idx} className="h-16 animate-pulse bg-muted/40 px-4" />
-                ))
-              : result.items.map((item) => (
+            {loading && result.items.length === 0 ? (
+              <RequirementListPaneSkeleton count={6} />
+            ) : (
+              result.items.map((item) => (
                   <li key={item.id}>
                     <RequirementRow item={item} selected={item.id === selectedId} onSelect={() => selectRow(item.id)} />
                   </li>
-                ))}
+                ))
+            )}
             {!loading && result.items.length === 0 ? (
               <li className="px-4 py-10 text-center text-sm text-muted-foreground">No loads match these filters.</li>
             ) : null}
@@ -680,8 +679,8 @@ function RequirementRow({
   const className = cn(
     "group relative block w-full px-4 py-3 text-left transition-all duration-200",
     selected
-      ? "bg-brand/8 shadow-[inset_3px_0_0_0_var(--brand)] before:absolute before:inset-y-0 before:left-0 before:w-1 before:bg-brand"
-      : "hover:-translate-y-px hover:bg-muted/50 hover:shadow-[inset_3px_0_0_0_color-mix(in_oklab,var(--brand)_55%,transparent)]",
+      ? "bg-amber-50 shadow-[inset_3px_0_0_0_#f5c518]"
+      : "hover:-translate-y-0.5 hover:bg-white hover:shadow-md motion-reduce:transform-none",
   );
   const inner = (
       <span className="relative block space-y-1">
@@ -727,6 +726,7 @@ function RequirementRow({
 }
 
 function RequirementDealDesk({
+  layout = "embedded",
   companyId,
   requirement,
   connected,
@@ -740,6 +740,7 @@ function RequirementDealDesk({
   onCancel,
   onRequirementSelect,
 }: {
+  layout?: "embedded" | "page";
   companyId: string;
   requirement: ClientRequirementDetail;
   connected: boolean;
@@ -753,6 +754,10 @@ function RequirementDealDesk({
   onCancel: () => void;
   onRequirementSelect?: (id: string) => Promise<void>;
 }) {
+  const isPage = layout === "page";
+  const cardSurface = isPage
+    ? "overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-[0_2px_12px_rgba(15,23,42,0.04)]"
+    : "overflow-hidden rounded-xl border border-border bg-card shadow-sm";
   const { searchParams, setQueryParams } = useQueryParams();
   const urlBidId = searchParams.get("bidId");
 
@@ -763,7 +768,7 @@ function RequirementDealDesk({
     urlBidId,
     onBidIdChange: (bidId) => setQueryParams({ bidId }),
   });
-  const isWide = useMediaQuery("(min-width: 1280px)");
+  const isWide = useMediaQuery("(min-width: 1280px)", false);
   const [copied, setCopied] = useState(false);
 
   const isDraft = requirement.status === "DRAFT";
@@ -784,124 +789,211 @@ function RequirementDealDesk({
 
   const showOverviewBody = !isCurated || detailTab === "overview";
 
-  return (
-    <div className="flex min-w-0 flex-1">
-      <div className="min-w-0 flex-1 bg-background">
-        <motion.div
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.3 }}
-          className="mx-auto max-w-3xl px-5 py-5 lg:px-7"
-        >
-          {backHref ? (
-            <Link href={backHref} className="mb-4 inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground">
-              <ArrowLeft className="size-3.5" /> All requirements
-            </Link>
-          ) : (
-            <button type="button" onClick={onBack} className="mb-4 flex items-center gap-1 text-xs font-medium text-muted-foreground lg:hidden">
-              <ArrowLeft className="size-3.5" /> Back to load list
-            </button>
-          )}
+  const mainColumn = (
+    <div className={cn("min-w-0 flex-1", isPage ? "space-y-5" : "bg-background")}>
+      <motion.div
+        {...(isPage ? {} : { initial: { opacity: 0, y: 8 } })}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.3 }}
+        className={cn(isPage ? "w-full space-y-5" : "mx-auto max-w-3xl px-5 py-5 lg:px-7")}
+      >
+        {!isPage && backHref ? (
+          <Link
+            href={backHref}
+            className="mb-4 inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground"
+          >
+            <ArrowLeft className="size-3.5" /> All requirements
+          </Link>
+        ) : !isPage ? (
+          <button
+            type="button"
+            onClick={onBack}
+            className="mb-4 flex items-center gap-1 text-xs font-medium text-muted-foreground lg:hidden"
+          >
+            <ArrowLeft className="size-3.5" /> Back to load list
+          </button>
+        ) : null}
 
-          {serverError ? (
-            <p className="mb-4 rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive" role="alert">
-              {serverError}
-            </p>
-          ) : null}
+        {serverError ? (
+          <AttentionAlert className={cn(isPage ? undefined : "mb-4 rounded-2xl px-4 py-3")}>
+            {serverError}
+          </AttentionAlert>
+        ) : null}
 
-          {isDraft ? (
-            <div className="mb-6 rounded-xl border border-amber-500/35 bg-amber-500/10 px-4 py-4 sm:flex sm:items-center sm:justify-between sm:gap-4">
-              <div>
-                <p className="text-sm font-semibold text-foreground">Next step: publish this load</p>
-                <p className="mt-1 text-xs text-muted-foreground">
-                  Review the lane and cargo below, then publish so carriers can send offers.
+        {isDraft ? (
+          <div
+            className={cn(
+              "flex flex-col gap-4 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:gap-4",
+              isPage
+                ? "rounded-2xl border border-amber-200/70 bg-amber-50"
+                : "mb-6 rounded-xl border border-amber-500/35 bg-amber-500/10",
+            )}
+          >
+            <div>
+              <p className={cn("text-sm font-semibold", isPage ? "text-amber-950" : "text-foreground")}>
+                Next step: publish this load
+              </p>
+              <p className={cn("mt-1 text-xs", isPage ? "text-amber-800/90" : "text-muted-foreground")}>
+                Review the lane and cargo below, then publish so carriers can send offers.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {connected && showFormPanel ? (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={onEdit}
+                  className={isPage ? "rounded-full border-slate-200 bg-white" : undefined}
+                >
+                  <PencilLine /> Edit draft
+                </Button>
+              ) : null}
+              {canCancel ? (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  disabled={lifecycleBusy}
+                  onClick={onCancel}
+                  className={cn("hover:text-destructive", isPage && "rounded-full")}
+                >
+                  <Ban /> Discard
+                </Button>
+              ) : null}
+              {connected ? (
+                <Button
+                  variant="brand"
+                  size="sm"
+                  disabled={lifecycleBusy}
+                  onClick={onPublish}
+                  className={isPage ? "rounded-full bg-[#FACC15] text-[#0F172A] hover:bg-[#eab308]" : undefined}
+                >
+                  <Rocket /> Publish load
+                </Button>
+              ) : null}
+            </div>
+          </div>
+        ) : null}
+
+        {requirement.status === "AWARDED" ? (
+          <div
+            className={cn(
+              "flex flex-col gap-1 px-4 py-3 text-sm sm:flex-row sm:items-center sm:gap-3",
+              isPage
+                ? "rounded-2xl border border-emerald-200/70 bg-emerald-50 text-emerald-800"
+                : "mb-6 rounded-xl border border-success/30 bg-success/10 text-success",
+            )}
+          >
+            <Trophy className="size-5 shrink-0" />
+            <div>
+              {requirement.tmsHandoff?.status === "SUCCEEDED" ? (
+                <p>
+                  Handed off to operations
+                  {requirement.tmsHandoff.indentNumber || requirement.tmsHandoff.indentRef
+                    ? ` · TMS indent ${requirement.tmsHandoff.indentNumber ?? requirement.tmsHandoff.indentRef}`
+                    : ""}
+                  .
+                </p>
+              ) : requirement.tmsHandoff?.status === "FAILED" ? (
+                <p>Award recorded; TMS handoff failed. Operations will retry sync.</p>
+              ) : (
+                <p>Awarded — syncing indent to operations…</p>
+              )}
+            </div>
+          </div>
+        ) : null}
+        {requirement.status === "CANCELLED" || requirement.status === "CLOSED" ? (
+          <div
+            className={cn(
+              "px-4 py-3 text-sm",
+              isPage
+                ? "rounded-2xl border border-slate-200/80 bg-slate-50 text-slate-600"
+                : "mb-6 rounded-xl border border-border bg-muted/60 text-muted-foreground",
+            )}
+          >
+            This load is {REQUIREMENT_STATUS_LABELS[requirement.status].toLowerCase()}. No further bidding is
+            possible.
+          </div>
+        ) : null}
+
+        <article className={cardSurface}>
+          <header className={cn("border-b px-5 py-4", isPage ? "border-slate-100" : "border-border")}>
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <RequirementStatusBadge status={requirement.status} />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      void navigator.clipboard?.writeText(requirement.id);
+                      setCopied(true);
+                      window.setTimeout(() => setCopied(false), 1500);
+                    }}
+                    className={cn(
+                      "inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 font-mono text-[11px] tabular-nums transition",
+                      isPage
+                        ? "text-slate-500 hover:bg-slate-100"
+                        : "text-muted-foreground hover:bg-muted",
+                    )}
+                    title="Copy load ID"
+                  >
+                    <Copy className="size-3" />{" "}
+                    {copied ? "Copied" : formatRequirementRef(requirement.id)}
+                  </button>
+                </div>
+                {!isPage ? (
+                  <h2 className="mt-2 text-xl font-semibold tracking-tight sm:text-2xl">{requirement.title}</h2>
+                ) : null}
+                <p className={cn("mt-2 text-xs tabular-nums", isPage ? "text-slate-500" : "text-muted-foreground")}>
+                  Updated {formatDateTime(requirement.updatedAt)}
+                  {requirement.publishedAt ? ` · Live since ${formatDateTime(requirement.publishedAt)}` : ""}
                 </p>
               </div>
-              <div className="mt-3 flex flex-wrap gap-2 sm:mt-0">
-                {connected && showFormPanel ? (
-                  <Button variant="outline" size="sm" onClick={onEdit}>
-                    <PencilLine /> Edit draft
-                  </Button>
-                ) : null}
-                {canCancel ? (
-                  <Button variant="ghost" size="sm" disabled={lifecycleBusy} onClick={onCancel} className="hover:text-destructive">
-                    <Ban /> Discard
-                  </Button>
-                ) : null}
-                {connected ? (
-                  <Button variant="brand" size="sm" disabled={lifecycleBusy} onClick={onPublish}>
-                    <Rocket /> Publish load
-                  </Button>
-                ) : null}
-              </div>
-            </div>
-          ) : null}
-
-          {requirement.status === "AWARDED" ? (
-            <div className="mb-6 flex flex-col gap-1 rounded-xl border border-success/30 bg-success/10 px-4 py-3 text-sm text-success sm:flex-row sm:items-center sm:gap-3">
-              <Trophy className="size-5 shrink-0" />
-              <div>
-                {requirement.tmsHandoff?.status === "SUCCEEDED" ? (
-                  <p>
-                    Handed off to operations
-                    {requirement.tmsHandoff.indentNumber || requirement.tmsHandoff.indentRef
-                      ? ` · TMS indent ${requirement.tmsHandoff.indentNumber ?? requirement.tmsHandoff.indentRef}`
-                      : ""}
-                    .
-                  </p>
-                ) : requirement.tmsHandoff?.status === "FAILED" ? (
-                  <p>Award recorded; TMS handoff failed. Operations will retry sync.</p>
-                ) : (
-                  <p>Awarded — syncing indent to operations…</p>
-                )}
-              </div>
-            </div>
-          ) : null}
-          {requirement.status === "CANCELLED" || requirement.status === "CLOSED" ? (
-            <div className="mb-6 rounded-xl border border-border bg-muted/60 px-4 py-3 text-sm text-muted-foreground">
-              This load is {REQUIREMENT_STATUS_LABELS[requirement.status].toLowerCase()}. No further bidding is possible.
-            </div>
-          ) : null}
-
-          <article className="overflow-hidden rounded-xl border border-border bg-card shadow-sm">
-            <header className="border-b border-border px-5 py-4">
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <RequirementStatusBadge status={requirement.status} />
-                    <button
-                      type="button"
-                      onClick={() => {
-                        void navigator.clipboard?.writeText(requirement.id);
-                        setCopied(true);
-                        window.setTimeout(() => setCopied(false), 1500);
-                      }}
-                      className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 font-mono text-[11px] text-muted-foreground transition hover:bg-muted"
-                      title="Copy load ID"
+              {!isDraft && (
+                <div className="flex flex-wrap gap-2">
+                  {canCancel ? (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      disabled={lifecycleBusy}
+                      onClick={onCancel}
+                      className={cn("hover:text-destructive", isPage && "rounded-full")}
                     >
-                      <Copy className="size-3" /> {copied ? "Copied" : `#${requirement.id.slice(-8)}`}
-                    </button>
-                  </div>
-                  <h2 className="mt-2 text-xl font-semibold tracking-tight sm:text-2xl">{requirement.title}</h2>
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    Updated {formatDateTime(requirement.updatedAt)}
-                    {requirement.publishedAt ? ` · Live since ${formatDateTime(requirement.publishedAt)}` : ""}
-                  </p>
+                      <Ban /> Cancel load
+                    </Button>
+                  ) : null}
                 </div>
-                {!isDraft && (
-                  <div className="flex flex-wrap gap-2">
-                    {canCancel ? (
-                      <Button variant="ghost" size="sm" disabled={lifecycleBusy} onClick={onCancel} className="hover:text-destructive">
-                        <Ban /> Cancel load
-                      </Button>
-                    ) : null}
-                  </div>
-                )}
-              </div>
-            </header>
+              )}
+            </div>
+          </header>
 
-            {isCurated ? (
-              <div className="border-b border-border px-5 py-3">
+          {isCurated ? (
+            <div className={cn("border-b px-5 py-3", isPage ? "border-slate-100" : "border-border")}>
+              {isPage ? (
+                <div className="flex flex-wrap gap-2" role="tablist" aria-label="Requirement sections">
+                  {(
+                    [
+                      { value: "overview" as const, label: "Load details" },
+                      { value: "rates" as const, label: "Carrier rates" },
+                    ] as const
+                  ).map((tab) => (
+                    <button
+                      key={tab.value}
+                      type="button"
+                      role="tab"
+                      aria-selected={detailTab === tab.value}
+                      onClick={() => setDetailTab(tab.value)}
+                      className={cn(
+                        "rounded-full px-4 py-2 text-xs font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FACC15]/50",
+                        detailTab === tab.value
+                          ? "bg-[#FACC15] font-semibold text-[#0F172A] shadow-sm"
+                          : "border border-slate-200/80 bg-white text-slate-700 hover:bg-slate-100",
+                      )}
+                    >
+                      {tab.label}
+                    </button>
+                  ))}
+                </div>
+              ) : (
                 <AnimatedTabs<RequirementDetailTab>
                   size="sm"
                   value={detailTab}
@@ -911,117 +1003,205 @@ function RequirementDealDesk({
                     { value: "rates", label: "Carrier rates" },
                   ]}
                 />
+              )}
+            </div>
+          ) : null}
+
+          {showOverviewBody ? (
+            <>
+              <div className={cn("border-b px-5 py-4", isPage ? "border-slate-100" : "border-border")}>
+                <p
+                  className={cn(
+                    "mb-3 text-[11px] font-semibold uppercase tracking-wide",
+                    isPage ? "text-slate-500" : "text-muted-foreground",
+                  )}
+                >
+                  Lane
+                </p>
+                <RouteVisual pickup={requirement.pickup} destination={requirement.destination} />
               </div>
-            ) : null}
 
-            {showOverviewBody ? (
-              <>
-                <div className="border-b border-border px-5 py-4">
-                  <p className="mb-3 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Lane</p>
-                  <RouteVisual pickup={requirement.pickup} destination={requirement.destination} />
-                </div>
+              <dl
+                className={cn(
+                  "grid grid-cols-2 gap-4 border-b px-5 py-4 text-sm sm:grid-cols-4",
+                  isPage ? "border-slate-100" : "border-border",
+                )}
+              >
+                <Fact label="Pickup" value={formatDateTime(requirement.timing.pickupAt)} page={isPage} />
+                <Fact label="Deliver by" value={formatDateTime(requirement.timing.deliveryBy)} page={isPage} />
+                <Fact
+                  label="Load"
+                  value={`${requirement.quantity} ${requirement.quantityUnit}`}
+                  page={isPage}
+                />
+                <Fact label="Vehicle" value={VEHICLE_TYPE_LABELS[requirement.vehicleType]} page={isPage} />
+              </dl>
 
-                <dl className="grid grid-cols-2 gap-4 border-b border-border px-5 py-4 text-sm sm:grid-cols-4">
-                  <Fact label="Pickup" value={formatDateTime(requirement.timing.pickupAt)} />
-                  <Fact label="Deliver by" value={formatDateTime(requirement.timing.deliveryBy)} />
-                  <Fact label="Load" value={`${requirement.quantity} ${requirement.quantityUnit}`} />
-                  <Fact label="Vehicle" value={VEHICLE_TYPE_LABELS[requirement.vehicleType]} />
-                </dl>
-
-                <div className="space-y-3 px-5 py-4 text-sm">
-                  <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Cargo &amp; notes</p>
-                  <p className="leading-relaxed">{requirement.materialDescription}</p>
-                  {requirement.vehicleRequirements ? (
-                    <p className="text-muted-foreground">
-                      <span className="font-medium text-foreground">Vehicle needs:</span> {requirement.vehicleRequirements}
-                    </p>
-                  ) : null}
-                  {requirement.additionalInstructions ? (
-                    <p className="text-muted-foreground">
-                      <span className="font-medium text-foreground">Instructions:</span> {requirement.additionalInstructions}
-                    </p>
-                  ) : null}
-                  {requirement.clientBudgetInr ? (
-                    <p className="flex flex-wrap items-center gap-2 rounded-lg border border-dashed border-brand/25 bg-brand/5 px-3 py-2 text-sm">
-                      <Lock className="size-3.5 shrink-0 text-brand" />
-                      <span>
-                        <span className="font-medium text-foreground">Your budget (private):</span>{" "}
-                        <span className="font-mono font-semibold">{formatInr(requirement.clientBudgetInr)}</span>
-                      </span>
-                    </p>
-                  ) : null}
-                </div>
-              </>
-            ) : (
-              <p className="px-5 py-4 text-xs text-muted-foreground">
-                Select a carrier rate to award this load and start indent creation.
-              </p>
-            )}
-          </article>
-
-          {isCurated && detailTab === "rates" ? (
-            <div className="mt-4 overflow-hidden rounded-xl border border-border bg-card px-5 py-5 shadow-sm">
-              <ClientCuratedCarrierOffers
-                layout="desk"
-                requirementId={requirement.id}
-                onAwarded={() => {
-                  void onRequirementSelect?.(requirement.id);
-                }}
-              />
-            </div>
-          ) : null}
-
-          {isDraft ? (
-            <p className="mt-4 text-center text-xs text-muted-foreground">
-              Carrier offers appear here after you publish this load.
-            </p>
-          ) : null}
-
-          {showOverviewBody &&
-          (requirement.status === "PUBLISHED" ||
-            requirement.status === "AUCTION_LIVE" ||
-            requirement.status === "AUCTION_CLOSED") ? (
-            <div className="mt-8 rounded-xl border border-border bg-muted/40 px-4 py-4 text-sm text-muted-foreground">
-              Our operations team is running a carrier auction for this load. You will see
-              broker-quoted carrier rates here when curation is complete — open the{" "}
-              <strong className="font-medium text-foreground">Carrier rates</strong> tab when ready.
-            </div>
-          ) : null}
-
-          {bids.showBids ? (
-            <section className="mt-8 border-t border-border pt-6">
-              <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
-                <div>
-                  <h3 className="flex items-center gap-2 text-base font-semibold">
-                    <Gauge className="size-4 text-brand" /> Carrier offers
-                    <span className="rounded-md bg-muted px-1.5 text-xs font-semibold tabular-nums text-muted-foreground">
-                      {bids.items.length}
-                    </span>
-                  </h3>
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    Compare landed prices. Select a row to open the deal room on the right.
+              <div className="space-y-3 px-5 py-4 text-sm">
+                <p
+                  className={cn(
+                    "text-[11px] font-semibold uppercase tracking-wide",
+                    isPage ? "text-slate-500" : "text-muted-foreground",
+                  )}
+                >
+                  Cargo &amp; notes
+                </p>
+                <p className={cn("leading-relaxed", isPage ? "text-slate-700" : undefined)}>
+                  {requirement.materialDescription}
+                </p>
+                {requirement.vehicleRequirements ? (
+                  <p className={isPage ? "text-slate-600" : "text-muted-foreground"}>
+                    <span className={cn("font-medium", isPage ? "text-[#0F172A]" : "text-foreground")}>
+                      Vehicle needs:
+                    </span>{" "}
+                    {requirement.vehicleRequirements}
                   </p>
-                </div>
-                {requirement.status === "PUBLISHED" ? (
-                  <span className="flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground">
-                    <span className="relative flex size-2">
-                      <span className="absolute inline-flex size-full animate-ping rounded-full bg-success opacity-60" />
-                      <span className="relative inline-flex size-2 rounded-full bg-success" />
+                ) : null}
+                {requirement.additionalInstructions ? (
+                  <p className={isPage ? "text-slate-600" : "text-muted-foreground"}>
+                    <span className={cn("font-medium", isPage ? "text-[#0F172A]" : "text-foreground")}>
+                      Instructions:
+                    </span>{" "}
+                    {requirement.additionalInstructions}
+                  </p>
+                ) : null}
+                {requirement.clientBudgetInr ? (
+                  <p
+                    className={cn(
+                      "flex flex-wrap items-center gap-2 rounded-xl border border-dashed px-3 py-2 text-sm",
+                      isPage
+                        ? "border-amber-200/80 bg-amber-50/80"
+                        : "border-brand/25 bg-brand/5",
+                    )}
+                  >
+                    <Lock className={cn("size-3.5 shrink-0", isPage ? "text-amber-700" : "text-brand")} />
+                    <span>
+                      <span className={cn("font-medium", isPage ? "text-[#0F172A]" : "text-foreground")}>
+                        Your budget (private):
+                      </span>{" "}
+                      <span className="font-mono font-semibold tabular-nums">
+                        {formatInr(requirement.clientBudgetInr)}
+                      </span>
                     </span>
-                    Live · refreshes automatically
-                  </span>
+                  </p>
                 ) : null}
               </div>
-              <BidLeaderboard state={bids} budgetInr={requirement.clientBudgetInr} />
-            </section>
-          ) : null}
+            </>
+          ) : (
+            <p className={cn("px-5 py-4 text-xs", isPage ? "text-slate-500" : "text-muted-foreground")}>
+              Select a carrier rate to award this load and start indent creation.
+            </p>
+          )}
+        </article>
 
-          <div className="h-6" />
-        </motion.div>
-      </div>
+        {isCurated && detailTab === "rates" ? (
+          <div className={cn(cardSurface, "px-5 py-5")}>
+            <ClientCuratedCarrierOffers
+              layout="desk"
+              requirementId={requirement.id}
+              onAwarded={() => {
+                void onRequirementSelect?.(requirement.id);
+              }}
+            />
+          </div>
+        ) : null}
+
+        {isDraft ? (
+          <p className={cn("text-center text-xs", isPage ? "text-slate-500" : "mt-4 text-muted-foreground")}>
+            Carrier offers appear here after you publish this load.
+          </p>
+        ) : null}
+
+        {showOverviewBody &&
+        (requirement.status === "PUBLISHED" ||
+          requirement.status === "AUCTION_LIVE" ||
+          requirement.status === "AUCTION_CLOSED") ? (
+          <div
+            className={cn(
+              "px-4 py-4 text-sm",
+              isPage
+                ? "rounded-2xl border border-blue-200/70 bg-blue-50 text-blue-900"
+                : "mt-8 rounded-xl border border-border bg-muted/40 text-muted-foreground",
+            )}
+          >
+            Our operations team is running a carrier auction for this load. You will see broker-quoted
+            carrier rates here when curation is complete — open the{" "}
+            <strong className={cn("font-medium", isPage ? "text-blue-950" : "text-foreground")}>
+              Carrier rates
+            </strong>{" "}
+            tab when ready.
+          </div>
+        ) : null}
+
+        {bids.showBids ? (
+          <section
+            className={cn(isPage ? cardSurface : "mt-8 border-t border-border pt-6", isPage && "p-5")}
+          >
+            <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
+              <div>
+                <h3
+                  className={cn(
+                    "flex items-center gap-2 text-base font-semibold",
+                    isPage ? "text-[#0F172A]" : undefined,
+                  )}
+                >
+                  <Gauge className={cn("size-4", isPage ? "text-[#FACC15]" : "text-brand")} /> Carrier
+                  offers
+                  <span
+                    className={cn(
+                      "rounded-full px-2 py-0.5 text-xs font-semibold tabular-nums",
+                      isPage ? "bg-slate-100 text-slate-600" : "rounded-md bg-muted text-muted-foreground",
+                    )}
+                  >
+                    {bids.items.length}
+                  </span>
+                </h3>
+                <p className={cn("mt-1 text-xs", isPage ? "text-slate-500" : "text-muted-foreground")}>
+                  Compare landed prices. Select a row to open the deal room{isWide ? " on the right" : ""}.
+                </p>
+              </div>
+              {requirement.status === "PUBLISHED" || requirement.status === "AUCTION_LIVE" ? (
+                <span
+                  className={cn(
+                    "flex items-center gap-1.5 text-[11px] font-medium",
+                    isPage ? "text-emerald-700" : "text-muted-foreground",
+                  )}
+                >
+                  <span className="relative flex size-2">
+                    <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-500 opacity-60" />
+                    <span className="relative inline-flex size-2 rounded-full bg-emerald-500" />
+                  </span>
+                  Live · refreshes automatically
+                </span>
+              ) : null}
+            </div>
+            <BidLeaderboard state={bids} budgetInr={requirement.clientBudgetInr} />
+          </section>
+        ) : null}
+
+        {!isPage ? <div className="h-6" /> : null}
+      </motion.div>
+    </div>
+  );
+
+  return (
+    <div
+      className={cn(
+        "flex min-w-0",
+        isPage ? "w-full flex-col gap-5 xl:flex-row xl:items-start" : "flex-1",
+      )}
+    >
+      {mainColumn}
 
       {bids.showBids && isWide ? (
-        <aside className="flex w-[380px] shrink-0 flex-col border-l border-border bg-card 2xl:w-[420px]">
+        <aside
+          className={cn(
+            "flex shrink-0 flex-col",
+            isPage
+              ? "xl:sticky xl:top-4 xl:max-h-[calc(100dvh-11rem)] xl:w-[400px] xl:overflow-hidden xl:rounded-2xl xl:border xl:border-slate-200/80 xl:bg-white xl:shadow-[0_2px_12px_rgba(15,23,42,0.04)] 2xl:w-[420px]"
+              : "w-[380px] border-l border-border bg-card 2xl:w-[420px]",
+          )}
+        >
           <AnimatePresence mode="wait">
             <motion.div
               key={bids.selectedBidId ?? "empty"}
@@ -1054,11 +1234,20 @@ function RequirementDealDesk({
   );
 }
 
-function Fact({ label, value }: { label: string; value: string }) {
+function Fact({ label, value, page }: { label: string; value: string; page?: boolean }) {
   return (
     <div>
-      <dt className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">{label}</dt>
-      <dd className="mt-0.5 truncate text-sm font-semibold">{value}</dd>
+      <dt
+        className={cn(
+          "text-[10px] font-semibold uppercase tracking-[0.14em]",
+          page ? "text-slate-500" : "text-muted-foreground",
+        )}
+      >
+        {label}
+      </dt>
+      <dd className={cn("mt-0.5 truncate text-sm font-semibold tabular-nums", page ? "text-[#0F172A]" : undefined)}>
+        {value}
+      </dd>
     </div>
   );
 }

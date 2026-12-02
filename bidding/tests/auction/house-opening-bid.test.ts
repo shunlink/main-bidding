@@ -243,6 +243,19 @@ describeWithDb("house opening bid", () => {
     await prisma.user.deleteMany({
       where: { id: { in: [clientAdminId, houseVendorId, otherVendorId] } },
     });
+    const policyRows = await prisma.pricingPolicyVersion.findMany({
+      where: { versionLabel: `house-open-${suffix}` },
+      select: { id: true },
+    });
+    const policyIds = policyRows.map((row) => row.id);
+    if (policyIds.length > 0) {
+      await prisma.bidOffer.deleteMany({
+        where: { pricingPolicyVersionId: { in: policyIds } },
+      });
+      await prisma.requirementPricingSnapshot.deleteMany({
+        where: { pricingPolicyVersionId: { in: policyIds } },
+      });
+    }
     await prisma.pricingPolicyVersion.deleteMany({
       where: { versionLabel: `house-open-${suffix}` },
     });

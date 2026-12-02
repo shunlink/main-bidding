@@ -16,6 +16,8 @@ import type {
   VendorOfferHistoryItem,
   VendorPublicProfile,
 } from "@/features/bids/types";
+import type { VendorMyBidListItem } from "@/features/vendor/types";
+import { formatVendorRouteLabel, toVendorDiscoveryFields } from "@/lib/client-requirements/mappers";
 
 import { deriveOfferPresentationStatus } from "./lifecycle";
 
@@ -126,6 +128,46 @@ export function toClientBidListItem(input: {
     updatedAt: input.bid.updatedAt.toISOString(),
     vehicleCount: input.vehicleCount,
     hasAgreedOffer: Boolean(input.acceptance),
+  };
+}
+
+export function toVendorBidListItem(input: {
+  bid: Bid;
+  latestOffer: BidOffer | null;
+  acceptance: BidAcceptance | null;
+  requirement: LoadRequirement;
+}): VendorMyBidListItem {
+  const vendor = toVendorDiscoveryFields(input.requirement);
+  const latestOffer = input.latestOffer;
+  const offerStatus = latestOffer
+    ? deriveOfferPresentationStatus({
+        bidStatus: input.bid.status,
+        latestOfferSide: latestOffer.side,
+        hasAcceptance: Boolean(input.acceptance),
+        isLatestOffer: true,
+        requirementStatus: input.requirement.status,
+        isAwardedBid: input.requirement.awardedBidId === input.bid.id,
+      })
+    : "ACTIVE";
+
+  return {
+    bidId: input.bid.id,
+    requirementId: input.requirement.id,
+    routeLabel: formatVendorRouteLabel(
+      vendor.routeSummary,
+      vendor.pickup,
+      vendor.destination,
+    ),
+    requirementTitle: vendor.title,
+    materialDescription: vendor.materialDescription,
+    vehicleType: vendor.vehicleType as VendorMyBidListItem["vehicleType"],
+    quantity: vendor.quantity,
+    quantityUnit: vendor.quantityUnit,
+    pickupAt: vendor.timing.pickupAt,
+    vendorPriceInr: latestOffer ? moneyString(latestOffer.vendorPriceAmount) : null,
+    offerStatus,
+    bidStatus: input.bid.status,
+    updatedAt: input.bid.updatedAt.toISOString(),
   };
 }
 

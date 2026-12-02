@@ -66,17 +66,23 @@ export async function enforceRouteAccess(
         redirect(access.homePath);
       }
     }
-    redirect("/login");
+    redirect("/client");
   }
 
   if (!userId) {
-    redirect("/login");
+    if (kind === "vendor") {
+      redirect("/vendor");
+    }
+    if (kind === "client") {
+      redirect("/client");
+    }
+    redirect("/client");
   }
 
   const access = await resolveBiddingAccess(userId);
   await clearStaleSessionIfNeeded(userId, access);
   if (!access) {
-    redirect("/login");
+    redirect("/client");
   }
 
   switch (kind) {
@@ -95,7 +101,7 @@ export async function enforceRouteAccess(
         redirect(access.homePath);
       }
       if (access.portal === "vendor") {
-        redirect("/vendor");
+        redirect("/vendor/dashboard");
       }
       break;
     case "vendor":

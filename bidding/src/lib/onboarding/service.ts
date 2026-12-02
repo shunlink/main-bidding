@@ -71,7 +71,14 @@ export async function getOnboardingStatusForUser(userId: string) {
       company: {
         include: {
           onboardingApplications: true,
-          kycDocuments: { select: { id: true, documentType: true } },
+          kycDocuments: {
+            select: {
+              id: true,
+              documentType: true,
+              originalFileName: true,
+              createdAt: true,
+            },
+          },
           vehicles: { select: { id: true, registration: true } },
           drivers: { select: { id: true, fullName: true } },
         },

@@ -1,3 +1,4 @@
+import { Skeleton } from "@/components/ui/skeleton";
 import type { DashboardSummary } from "@/features/client-requirements/types";
 import { cn } from "@/lib/utils";
 
@@ -57,7 +58,11 @@ export function ClientDashboardSummary({
         </div>
         <div className="flex flex-wrap items-center gap-2" aria-busy={loading}>
           {loading ? (
-            <span className="h-7 w-32 animate-pulse rounded-full bg-muted" />
+            <>
+              <Skeleton className="h-7 w-20 rounded-full" />
+              <Skeleton className="h-7 w-20 rounded-full" />
+              <Skeleton className="h-7 w-24 rounded-full" />
+            </>
           ) : (
             <>
               <StatChip label="live" value={live} emphasis={live > 0} />

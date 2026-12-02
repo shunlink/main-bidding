@@ -49,12 +49,11 @@ export function buildWorkspaceNav(
 
   if (access.hasVendor && access.portal !== "client") {
     items.push(
-      { href: "/vendor", label: "Carrier home", icon: "vendorHome", exact: true },
+      { href: "/vendor/dashboard", label: "Home", icon: "vendorHome", exact: true },
       { href: "/vendor/requirements", label: "Load board", icon: "board" },
       { href: "/vendor/trips", label: "Assigned trips", icon: "trips" },
       { href: "/vendor/payments", label: "Payments", icon: "payments" },
       { href: "/vendor/fleet", label: "Fleet", icon: "fleet" },
-      { href: "/vendor/empty-vehicles/new", label: "Add empty vehicle", icon: "emptyVehicle" },
     );
   }
 

@@ -1,4 +1,4 @@
-import type { Auction, AuctionStatus } from "@prisma/client";
+import type { Auction } from "@prisma/client";
 
 import { AppError } from "@/lib/security/errors";
 

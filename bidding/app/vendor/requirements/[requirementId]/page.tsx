@@ -1,5 +1,3 @@
-import Link from "next/link";
-
 import { BiddingAppShell } from "@/components/layout/bidding-app-shell";
 import { CompanySwitcher } from "@/components/layout/company-switcher";
 import { VendorRequirementDetailView } from "@/components/vendor/vendor-requirement-detail";
@@ -22,13 +20,14 @@ export default async function VendorRequirementDetailPage({
   const backHref = companyId
     ? linkPath(`/vendor/requirements?companyId=${encodeURIComponent(companyId)}`)
     : linkPath("/vendor/requirements");
+  const shellPath = `/vendor/requirements/${requirementId}`;
 
   return (
     <BiddingAppShell
       route="vendor"
-      pathname="/vendor/requirements"
+      pathname={shellPath}
       title="Auction room"
-      description="Review the lane and place your reverse-auction bid."
+      description="Review the load, track live bids and place your quote."
       actions={
         <CompanySwitcher
           companies={companies}
@@ -38,20 +37,11 @@ export default async function VendorRequirementDetailPage({
       }
     >
       {companyId ? (
-        <div className="pb-8">
-          <div className="border-b border-border px-5 py-3">
-            <Link
-              href={backHref}
-              className="text-xs font-medium text-muted-foreground transition hover:text-foreground"
-            >
-              ← Back to load board
-            </Link>
-          </div>
-          <VendorRequirementDetailView
-            companyId={companyId}
-            requirementId={requirementId}
-          />
-        </div>
+        <VendorRequirementDetailView
+          companyId={companyId}
+          requirementId={requirementId}
+          backHref={backHref}
+        />
       ) : null}
     </BiddingAppShell>
   );

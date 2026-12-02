@@ -18,7 +18,7 @@ export default async function ClientRequirementsPage({
       pathname="/client/requirements"
       title="Requirements"
       description="Create loads, publish to the board, and open any requirement for auction and award."
-      actions={<CompanySwitcher companies={companies} companyId={companyId} basePath="/client/requirements" />}
+      actions={<CompanySwitcher appearance="hero" companies={companies} companyId={companyId} basePath="/client/requirements" />}
     >
       {companyId ? (
         <ClientRequirementsPortal key={companyId} companyId={companyId} viewMode="list" />

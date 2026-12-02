@@ -1,5 +1,9 @@
+import { Truck } from "lucide-react";
+
 import { BiddingAppShell } from "@/components/layout/bidding-app-shell";
 import { CompanySwitcher } from "@/components/layout/company-switcher";
+import { VendorPageShell } from "@/components/layout/vendor-page-shell";
+import { VendorEmptyCompanyPrompt } from "@/components/vendor/vendor-empty-company-prompt";
 import { VendorPortal } from "@/components/vendor/vendor-portal";
 import { resolveCompanyForKind } from "@/lib/authorization/resolve-company";
 
@@ -15,10 +19,20 @@ export default async function VendorFleetPage({ searchParams }: PageProps) {
       route="vendor"
       pathname="/vendor/fleet"
       title="Fleet"
-      description="Keep trucks and drivers ready so you can accept awarded loads instantly."
+      description="Manage your trucks and drivers for load allocation."
       actions={<CompanySwitcher companies={companies} companyId={companyId} basePath="/vendor/fleet" />}
     >
-      {companyId ? <VendorPortal key={companyId} companyId={companyId} initialView="fleet" /> : null}
+      {companyId ? (
+        <VendorPortal key={companyId} companyId={companyId} initialView="fleet" />
+      ) : (
+        <VendorPageShell
+          eyebrow="Fleet"
+          title="Manage your trucks and drivers for load allocation."
+          titleIcon={<Truck className="size-6 text-[#0F172A]" aria-hidden />}
+        >
+          <VendorEmptyCompanyPrompt context="manage fleet" />
+        </VendorPageShell>
+      )}
     </BiddingAppShell>
   );
 }

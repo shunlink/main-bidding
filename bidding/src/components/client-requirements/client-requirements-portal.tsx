@@ -56,13 +56,17 @@ function ClientRequirementsPortalInner({
   const router = useRouter();
   const { searchParams } = useQueryParams();
   const requirementIdFromUrl = searchParams.get("requirementId");
+  const urlSearch = searchParams.get("search") ?? "";
   const {
     loading: onboardingLoading,
     verified: onboardingVerified,
     error: onboardingError,
   } = useOnboardingVerifiedForLoads(companyId, "CLIENT");
 
-  const [query, setQuery] = useState<RequirementsListQuery>(DEFAULT_QUERY);
+  const [query, setQuery] = useState<RequirementsListQuery>(() => ({
+    ...DEFAULT_QUERY,
+    search: urlSearch,
+  }));
   const [listResult, setListResult] = useState<RequirementsListResult>({
     items: [],
     total: 0,
@@ -114,6 +118,11 @@ function ClientRequirementsPortalInner({
   useEffect(() => {
     void loadData();
   }, [loadData]);
+
+  useEffect(() => {
+    if (urlSearch === query.search) return;
+    setQuery((current) => ({ ...current, search: urlSearch, page: 1 }));
+  }, [urlSearch, query.search]);
 
   const patchQuery = useCallback((patch: Partial<RequirementsListQuery>) => {
     setQuery((current) => ({ ...current, ...patch }));
@@ -254,7 +263,7 @@ function ClientRequirementsPortalInner({
     <>
       {onboardingError ? (
         <p
-          className="mx-4 mt-4 rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive"
+          className="rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive"
           role="alert"
         >
           {onboardingError}

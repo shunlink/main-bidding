@@ -12,17 +12,19 @@ type PasswordInputProps = Omit<React.ComponentProps<"input">, "type"> & {
   error?: string;
   hint?: string;
   showIcon?: boolean;
+  appearance?: "default" | "onDark";
 };
 
 export const PasswordInput = React.forwardRef<HTMLInputElement, PasswordInputProps>(
-  ({ className, label, error, hint, showIcon = true, id, ...props }, ref) => {
+  ({ className, label, error, hint, showIcon = true, id, appearance = "default", ...props }, ref) => {
     const [visible, setVisible] = React.useState(false);
     const inputId = id ?? props.name;
+    const onDark = appearance === "onDark";
 
     const control = (
       <div className="relative">
         {showIcon ? (
-          <span className="pointer-events-none absolute left-3.5 top-1/2 z-10 -translate-y-1/2 text-muted-foreground [&_svg]:size-4">
+          <span className={cn("pointer-events-none absolute left-3.5 top-1/2 z-10 -translate-y-1/2 [&_svg]:size-4", onDark ? "text-white/55" : "text-muted-foreground")}>
             <Lock />
           </span>
         ) : null}
@@ -33,6 +35,7 @@ export const PasswordInput = React.forwardRef<HTMLInputElement, PasswordInputPro
             inputBaseClass,
             showIcon ? "pl-10" : "",
             "pr-10",
+            onDark && "border-white/15 bg-white/10 text-white shadow-none placeholder:text-white/40 hover:border-white/30 focus-visible:border-[#f5c518]",
             className,
           )}
           ref={ref}
@@ -41,7 +44,10 @@ export const PasswordInput = React.forwardRef<HTMLInputElement, PasswordInputPro
         />
         <button
           type="button"
-          className="absolute right-2 top-1/2 z-10 -translate-y-1/2 rounded-md p-1.5 text-muted-foreground transition hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className={cn(
+            "absolute right-2 top-1/2 z-10 -translate-y-1/2 rounded-md p-1.5 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+            onDark ? "text-white/60 hover:text-white" : "text-muted-foreground hover:text-foreground",
+          )}
           onClick={() => setVisible((v) => !v)}
           aria-label={visible ? "Hide password" : "Show password"}
           tabIndex={-1}
@@ -57,7 +63,7 @@ export const PasswordInput = React.forwardRef<HTMLInputElement, PasswordInputPro
 
     return (
       <div className="space-y-1.5">
-        <Label htmlFor={inputId} className="text-[13px] text-foreground/85">
+        <Label htmlFor={inputId} className={cn("text-[13px]", onDark ? "text-white/80" : "text-foreground/85")}>
           {label}
         </Label>
         {control}

@@ -10,6 +10,7 @@ import {
   LogOut,
   ClipboardList,
   FileText,
+  Package,
   Radio,
   Route,
   Truck,
@@ -22,7 +23,9 @@ import Link from "next/link";
 import type { ComponentType } from "react";
 
 import { BrandMark } from "@/components/layout/brand-mark";
+import { ClientAssetImage } from "@/components/ui/client-asset-image";
 import type { BiddingNavItem, NavIconKey, Persona } from "@/components/layout/workspace-nav";
+import { clientAssets } from "@/lib/client-assets";
 import { cn } from "@/lib/utils";
 
 const ICONS: Record<NavIconKey, ComponentType<{ className?: string }>> = {
@@ -60,23 +63,55 @@ function initials(name?: string | null, email?: string | null) {
 }
 
 export function AppSidebar({ nav, persona, brandHref, user, signOutAction }: SidebarProps) {
+  const consoleNav = persona === "client" || persona === "vendor";
+
   return (
-    <aside className="relative hidden h-dvh w-[260px] shrink-0 flex-col overflow-hidden border-r border-border bg-surface lg:flex">
-      {persona === "vendor" ? (
-        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-32 bg-[radial-gradient(ellipse_at_top_left,color-mix(in_oklab,var(--brand)_12%,transparent),transparent_70%)]" />
-      ) : null}
-      {persona === "client" ? (
-        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-[radial-gradient(ellipse_at_top_left,color-mix(in_oklab,var(--brand)_14%,transparent),transparent_70%)]" />
+    <aside
+      className={cn(
+        "relative hidden h-dvh shrink-0 flex-col overflow-hidden lg:flex",
+        consoleNav
+          ? "w-[230px] bg-[#0B132B] text-white"
+          : "w-[248px] border-r border-border bg-surface",
+      )}
+    >
+      {consoleNav ? (
+        <>
+          <ClientAssetImage
+            src={clientAssets.sidebarGlowWave}
+            alt="Sidebar background"
+            decorative
+            width={460}
+            height={900}
+            className="pointer-events-none absolute inset-0 h-full w-full object-cover object-bottom"
+          />
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#0B132B]/96 via-[#0B132B]/78 to-[#0B132B]/28"
+          />
+        </>
       ) : null}
 
-      <div className="relative px-5 pb-8 pt-6">
+      <div className="relative space-y-4 px-5 pb-6 pt-6">
         <BrandMark href={brandHref} persona={persona} />
+        {persona === "client" ? (
+          <span className="inline-flex w-full items-center gap-2 rounded-xl bg-white/[0.08] px-3.5 py-2.5 text-[13px] font-medium text-[#FACC15]">
+            <Package className="size-4 text-[#FACC15]" />
+            Shipper Console
+          </span>
+        ) : persona === "vendor" ? (
+          <span className="inline-flex w-full items-center gap-2 rounded-xl bg-white/[0.08] px-3.5 py-2.5 text-[13px] font-medium text-[#FACC15]">
+            <Warehouse className="size-4 text-[#FACC15]" />
+            Carrier desk
+          </span>
+        ) : null}
       </div>
 
-      <nav className="relative flex-1 space-y-2 overflow-hidden px-3 pb-4" aria-label="Workspace">
-        <p className="px-3 pb-3 text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground/70">
-          Workspace
-        </p>
+      <nav className="relative flex-1 space-y-1 overflow-hidden px-3 pb-4" aria-label="Workspace">
+        {consoleNav ? null : (
+          <p className="px-3 pb-3 text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground/70">
+            Workspace
+          </p>
+        )}
         {nav.map((item, index) => {
           const Icon = item.icon ? ICONS[item.icon] : LayoutGrid;
           return (
@@ -91,19 +126,26 @@ export function AppSidebar({ nav, persona, brandHref, user, signOutAction }: Sid
               aria-current={item.active ? "page" : undefined}
               className={cn(
                 "group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-medium transition-colors duration-200",
-                item.active
-                  ? "text-foreground"
-                  : "text-muted-foreground hover:bg-muted/60 hover:text-foreground",
+                consoleNav
+                  ? item.active
+                    ? "font-semibold text-[#0F172A]"
+                    : "text-slate-300 hover:bg-white/5 hover:text-white"
+                  : item.active
+                    ? "text-foreground"
+                    : "text-muted-foreground hover:bg-muted/60 hover:text-foreground",
               )}
             >
               {item.active ? (
                 <motion.span
                   layoutId="sidebar-active"
-                  className="absolute inset-0 rounded-xl border border-border bg-card shadow-sm"
+                  className={cn(
+                    "absolute inset-0 rounded-xl shadow-sm",
+                    consoleNav ? "bg-[#FACC15] shadow-sm" : "border border-border bg-card",
+                  )}
                   transition={{ type: "spring", bounce: 0.18, duration: 0.5 }}
                 />
               ) : null}
-              {item.active ? (
+              {item.active && !consoleNav ? (
                 <motion.span
                   layoutId="sidebar-active-bar"
                   className="absolute -left-3 top-1/2 h-6 w-1 -translate-y-1/2 rounded-r-full bg-brand shadow-[0_0_12px_color-mix(in_oklab,var(--brand)_50%,transparent)]"
@@ -112,9 +154,13 @@ export function AppSidebar({ nav, persona, brandHref, user, signOutAction }: Sid
               <Icon
                 className={cn(
                   "relative size-[18px] transition-all duration-200",
-                  item.active
-                    ? "text-brand"
-                    : "text-muted-foreground group-hover:text-brand group-hover:scale-110",
+                  consoleNav
+                    ? item.active
+                      ? "text-[#0F172A]"
+                      : "text-slate-300 group-hover:text-white"
+                    : item.active
+                      ? "text-brand"
+                      : "text-muted-foreground group-hover:text-brand group-hover:scale-110",
                 )}
               />
               <span className="relative">{item.label}</span>
@@ -124,19 +170,34 @@ export function AppSidebar({ nav, persona, brandHref, user, signOutAction }: Sid
         })}
       </nav>
 
-      <div className="relative space-y-3 border-t border-border p-3">
-        <div className="flex items-center gap-3 rounded-xl border border-border bg-card p-2.5">
-          <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-brand/15 text-xs font-bold text-brand">
+      <div className={cn("relative space-y-3 p-3", !consoleNav && "border-t border-border")}>
+        <div
+          className={cn(
+            "relative flex items-center gap-3 rounded-xl p-2.5",
+            consoleNav ? "bg-white/[0.06]" : "border border-border bg-card",
+          )}
+        >
+          <span
+            className={cn(
+              "grid size-9 shrink-0 place-items-center rounded-lg text-xs font-bold",
+              consoleNav ? "bg-[#f5c518] text-[#1a1400]" : "bg-brand/15 text-brand",
+            )}
+          >
             {initials(user.name, user.email)}
           </span>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-semibold">{user.name ?? "Account"}</p>
-            <p className="truncate text-xs text-muted-foreground">{user.email}</p>
+            <p className={cn("truncate text-sm font-semibold", consoleNav && "text-white")}>{user.name ?? "Account"}</p>
+            <p className={cn("truncate text-xs", consoleNav ? "text-white/50" : "text-muted-foreground")}>{user.email}</p>
           </div>
           <form action={signOutAction}>
             <button
               type="submit"
-              className="rounded-md p-1.5 text-muted-foreground transition hover:bg-muted hover:text-destructive"
+              className={cn(
+                "rounded-md p-1.5 transition",
+                consoleNav
+                  ? "text-white/55 hover:bg-white/10 hover:text-white"
+                  : "text-muted-foreground hover:bg-muted hover:text-destructive",
+              )}
               title="Sign out"
             >
               <LogOut className="size-4" />
@@ -157,8 +218,27 @@ export function MobileNav({
   signOutAction,
 }: Omit<SidebarProps, "user">) {
   return (
-    <div className="border-b border-border bg-surface lg:hidden">
-      <div className="flex items-center justify-between px-4 py-3">
+    <div
+      className={cn(
+        "relative overflow-hidden border-b lg:hidden",
+        persona === "client" || persona === "vendor"
+          ? "border-[#0B132B] bg-[#0B132B] text-white"
+          : "border-border bg-surface",
+      )}
+    >
+      {persona === "client" || persona === "vendor" ? (
+        <>
+          {/* eslint-disable-next-line @next/next/no-img-element -- static sidebar art */}
+          <img
+            src={clientAssets.sidebarGlowWave}
+            alt=""
+            aria-hidden
+            className="pointer-events-none absolute inset-0 h-full w-full object-cover object-right-bottom opacity-70"
+          />
+          <div aria-hidden className="pointer-events-none absolute inset-0 bg-[#0B132B]/80" />
+        </>
+      ) : null}
+      <div className="relative flex items-center justify-between px-4 py-3">
         <BrandMark href={brandHref} persona={persona} />
         <form action={signOutAction}>
           <button
@@ -169,7 +249,7 @@ export function MobileNav({
           </button>
         </form>
       </div>
-      <nav className="flex gap-2 overflow-x-auto px-3 pb-3 pt-1" aria-label="Workspace">
+      <nav className="relative flex gap-2 overflow-x-auto px-3 pb-3 pt-1" aria-label="Workspace">
         {nav.map((item) => {
           const Icon = item.icon ? ICONS[item.icon] : LayoutGrid;
           return (
@@ -178,12 +258,21 @@ export function MobileNav({
               href={item.href}
               className={cn(
                 "flex shrink-0 items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-medium transition-colors",
-                item.active
-                  ? "bg-card text-foreground shadow-sm ring-1 ring-brand/30"
-                  : "text-muted-foreground hover:text-foreground",
+                persona === "client" || persona === "vendor"
+                  ? item.active
+                    ? "bg-[#f5c518] text-[#1a1400]"
+                    : "text-white/75 hover:bg-white/10 hover:text-white"
+                  : item.active
+                    ? "bg-card text-foreground shadow-sm ring-1 ring-brand/30"
+                    : "text-muted-foreground hover:text-foreground",
               )}
             >
-              <Icon className={cn("size-3.5", item.active && "text-brand")} />
+              <Icon
+                className={cn(
+                  "size-3.5",
+                  item.active && persona !== "client" && persona !== "vendor" && "text-brand",
+                )}
+              />
               {item.label}
             </Link>
           );

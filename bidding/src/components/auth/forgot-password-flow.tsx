@@ -20,7 +20,7 @@ export function ForgotPasswordFlow({ persona = "client" }: { persona?: AuthPerso
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
-  const loginHref = `/login?as=${persona}`;
+  const loginHref = persona === "vendor" ? "/vendor" : "/client";
 
   async function submitIdentifier(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();

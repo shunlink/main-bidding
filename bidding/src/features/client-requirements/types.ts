@@ -64,6 +64,10 @@ export type ClientRequirementListItem = {
   status: RequirementStatus;
   title: string;
   routeSummary: string;
+  /** City-only lane label, e.g. `Pune → Chennai`. */
+  routeCitySummary: string;
+  bidCount: number;
+  materialDescription: string;
   vehicleType: VehicleType;
   quantity: number;
   quantityUnit: RequirementFormValues["quantityUnit"];

@@ -13,15 +13,16 @@ export const REQUIREMENT_STATUS_LABELS: Record<RequirementStatus, string> = {
 };
 
 export const VEHICLE_TYPE_LABELS: Record<VehicleType, string> = {
-  OPEN_BODY: "Open body",
-  CONTAINER: "Container",
+  OPEN_BODY: "Open Body",
+  CONTAINER: "Closed Body",
   TRAILER: "Trailer",
   TANKER: "Tanker",
   REFRIGERATED: "Refrigerated",
   OTHER: "Other",
 };
 
-export const DEFAULT_PAGE_SIZE = 10;
+/** Default rows per page on the shipper requirements table (matches console mock). */
+export const DEFAULT_PAGE_SIZE = 5;
 
 export const EMPTY_FORM_VALUES = {
   pickup: { label: "", city: "", state: "", pincode: "" },

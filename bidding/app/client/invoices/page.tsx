@@ -20,7 +20,7 @@ export default async function ClientInvoicesRoute({ searchParams }: PageProps) {
       title="Invoices"
       description="Tax invoices and billing documents for your freight."
       actions={
-        <CompanySwitcher companies={companies} companyId={companyId} basePath="/client/invoices" />
+        <CompanySwitcher appearance="hero" companies={companies} companyId={companyId} basePath="/client/invoices" />
       }
     >
       {companyId ? (

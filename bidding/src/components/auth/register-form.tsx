@@ -110,7 +110,7 @@ export function RegisterForm({ persona: personaFromUrl = "client" }: { persona?:
       setError(result.message);
       return;
     }
-    router.push(`/login?registered=1&as=${persona}`);
+    router.push(persona === "vendor" ? "/vendor?registered=1" : "/client?registered=1");
   }
 
   return (

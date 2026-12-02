@@ -21,9 +21,9 @@ export async function loadVendorTripDetailForPage(input: {
     });
     const record = detail as Record<string, unknown>;
     const resolvedTripId =
-      typeof record.tripId === "string"
+      typeof record.tripId === "string" && record.tripId.length > 0
         ? record.tripId
-        : typeof record.id === "string"
+        : typeof record.id === "string" && record.id.length > 0
           ? record.id
           : input.tripId;
 

@@ -52,3 +52,18 @@ export const clientBidsListQuerySchema = z.object({
     z.enum(["ALL", "ACTIVE", "AGREED", "CLOSED"]).default("ALL"),
   ),
 });
+
+export const vendorBidsListQuerySchema = z.object({
+  page: z.preprocess(
+    queryParamOrUndefined,
+    z.coerce.number().int().min(1).default(1),
+  ),
+  pageSize: z.preprocess(
+    queryParamOrUndefined,
+    z.coerce.number().int().min(1).max(50).default(20),
+  ),
+  status: z.preprocess(
+    queryParamOrUndefined,
+    z.enum(["ALL", "ACTIVE", "AGREED", "CLOSED"]).default("ALL"),
+  ),
+});

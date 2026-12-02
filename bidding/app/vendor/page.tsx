@@ -1,28 +1,11 @@
-import { BiddingAppShell } from "@/components/layout/bidding-app-shell";
-import { CompanySwitcher } from "@/components/layout/company-switcher";
-import { VendorPortal } from "@/components/vendor/vendor-portal";
-import { resolveCompanyForKind } from "@/lib/authorization/resolve-company";
+import { LoginScreen } from "@/components/auth/login-screen";
 
 type PageProps = {
-  searchParams: Promise<{ companyId?: string }>;
+  searchParams: Promise<{ error?: string; registered?: string }>;
 };
 
-export default async function VendorDashboardPage({ searchParams }: PageProps) {
-  const { companies, companyId } = await resolveCompanyForKind("VENDOR", (await searchParams).companyId);
-
-  return (
-    <BiddingAppShell
-      route="vendor"
-      pathname="/vendor"
-      title="Carrier home"
-      description="Your fleet, verification and the live market at a glance."
-      actions={<CompanySwitcher companies={companies} companyId={companyId} basePath="/vendor" />}
-    >
-      {companyId ? (
-        <VendorPortal key={companyId} companyId={companyId} initialView="dashboard" />
-      ) : (
-        <p className="text-sm text-muted-foreground">No carrier company is linked to this account yet.</p>
-      )}
-    </BiddingAppShell>
-  );
+/** Carrier (vendor) sign-in — `/bidding/vendor` */
+export default async function VendorLoginPage({ searchParams }: PageProps) {
+  const params = (await searchParams) ?? {};
+  return <LoginScreen persona="vendor" searchParams={params} />;
 }

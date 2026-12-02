@@ -1,29 +1,30 @@
 import type { NextAuthConfig } from "next-auth";
 
 import { getAuthSecret } from "@/lib/auth/secret";
+import { stripBasePath } from "@/lib/env";
 
 /** Edge-safe auth config for middleware (no Prisma/bcrypt imports). */
 export const edgeAuthConfig = {
   providers: [],
   session: { strategy: "jwt", maxAge: 60 * 60 * 12 },
   pages: {
-    signIn: "/login",
+    signIn: "/client",
   },
   callbacks: {
     authorized: async ({ auth, request }) => {
       const pathname = request.nextUrl.pathname;
-      const publicPaths = [
+      const path = stripBasePath(pathname);
+      const publicPaths = new Set([
         "/",
         "/login",
+        "/client",
+        "/vendor",
         "/register",
         "/forgot-password",
         "/verify",
-      ];
+      ]);
       if (
-        publicPaths.some(
-          (segment) =>
-            pathname === segment || pathname.endsWith(segment),
-        ) ||
+        publicPaths.has(path) ||
         pathname.includes("/api/health") ||
         pathname.includes("/api/register") ||
         pathname.includes("/api/auth/forgot-password") ||

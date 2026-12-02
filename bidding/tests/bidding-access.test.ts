@@ -17,20 +17,20 @@ function access(partial: Partial<BiddingAccess>): BiddingAccess {
     vendorApproved: true,
     needsVerify: false,
     needsOnboarding: false,
-    homePath: "/vendor",
+    homePath: "/vendor/dashboard",
     ...partial,
   };
 }
 
 describe("buildWorkspaceNav", () => {
   it("hides client nav for vendor-only accounts", () => {
-    const nav = buildWorkspaceNav(access({}), "/vendor");
-    assert.ok(nav.some((item) => item.href === "/vendor"));
+    const nav = buildWorkspaceNav(access({}), "/vendor/dashboard");
+    assert.ok(nav.some((item) => item.href === "/vendor/dashboard"));
     assert.ok(!nav.some((item) => item.href === "/client/requirements"));
   });
 
   it("omits verify and onboarding when complete", () => {
-    const nav = buildWorkspaceNav(access({}), "/vendor");
+    const nav = buildWorkspaceNav(access({}), "/vendor/dashboard");
     assert.ok(!nav.some((item) => item.href === "/verify"));
     assert.ok(!nav.some((item) => item.href === "/onboarding"));
   });

@@ -29,7 +29,7 @@ export default async function RegisterPage({
       footer={
         <>
           Already registered?{" "}
-          <Link href={`/login?as=${persona}`} className="text-link">
+          <Link href={persona === "vendor" ? "/vendor" : "/client"} className="text-link">
             Sign in
           </Link>
         </>

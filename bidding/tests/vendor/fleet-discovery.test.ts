@@ -5,7 +5,6 @@ import Decimal from "decimal.js";
 
 import { hashPassword } from "../../src/lib/auth/password";
 import { startAuction } from "../../src/lib/auction/admin-service";
-import { submitVendorBid as submitAuctionBid } from "../../src/lib/auction/vendor-service";
 import { createDraftRequirement, publishRequirement } from "../../src/lib/client-requirements/service";
 import {
   createVendorVehicle,
@@ -67,7 +66,6 @@ describeWithDb("vendor fleet and discovery", () => {
   let vehicleId: string;
   let houseVendorId: string;
   let houseVendorCompanyId: string;
-  let auctionId: string;
   const previousHouseEnv = process.env.BIDDING_HOUSE_VENDOR_COMPANY_ID;
 
   before(async () => {
@@ -212,8 +210,7 @@ describeWithDb("vendor fleet and discovery", () => {
       requirementId: toPublish.id,
       expectedVersion: toPublish.version,
     });
-    const started = await startAuction(published.id);
-    auctionId = started.auctionId;
+    await startAuction(published.id);
     publishedRequirementId = published.id;
 
     const vehicle = await createVendorVehicle({

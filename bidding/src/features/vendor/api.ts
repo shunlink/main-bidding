@@ -7,6 +7,7 @@ import type {
   VendorDiscoveryListQuery,
   VendorDiscoveryListResult,
   VendorDriver,
+  VendorMyBidsListResult,
   VendorRequirementDetail,
   VendorVehicle,
 } from "./types";
@@ -158,6 +159,31 @@ export async function fetchVendorRequirements(
     return {
       ok: false,
       message: payload.error?.message ?? "Failed to load requirements",
+    };
+  }
+  return { ok: true, data: payload };
+}
+
+export async function fetchVendorMyBids(
+  companyId: string,
+  query: { page?: number; pageSize?: number; status?: "ALL" | "ACTIVE" | "AGREED" | "CLOSED" } = {},
+): Promise<
+  { ok: true; data: VendorMyBidsListResult } | { ok: false; message: string }
+> {
+  const params = new URLSearchParams();
+  params.set("page", String(query.page ?? 1));
+  params.set("pageSize", String(query.pageSize ?? 20));
+  if (query.status && query.status !== "ALL") params.set("status", query.status);
+
+  const response = await fetch(
+    withBasePath(`${vendorPath(companyId, "/bids")}?${params}`),
+    { credentials: "same-origin" },
+  );
+  const payload = await readJson<VendorMyBidsListResult>(response);
+  if (!response.ok) {
+    return {
+      ok: false,
+      message: payload.error?.message ?? "Failed to load your bids",
     };
   }
   return { ok: true, data: payload };

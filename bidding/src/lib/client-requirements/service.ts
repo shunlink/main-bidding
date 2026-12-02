@@ -19,6 +19,7 @@ import {
   assertEditableDraft,
   nextStatusForAction,
 } from "./lifecycle";
+import { requirementStatusesForFilter } from "@/features/client-requirements/status-list-filter";
 import {
   formatLocationSummary,
   parseTiming,
@@ -269,11 +270,10 @@ export async function listClientRequirements(input: {
   });
 
   const search = input.query.search.trim();
+  const statusFilter = requirementStatusesForFilter(input.query.status);
   const where: Prisma.LoadRequirementWhereInput = {
     clientCompanyId: input.companyId,
-    ...(input.query.status !== "ALL"
-      ? { status: input.query.status }
-      : {}),
+    ...(statusFilter ? { status: { in: statusFilter } } : {}),
     ...(input.query.vehicleType !== "ALL"
       ? { vehicleType: input.query.vehicleType }
       : {}),
@@ -296,6 +296,9 @@ export async function listClientRequirements(input: {
       orderBy: listOrderBy(input.query),
       skip: (input.query.page - 1) * input.query.pageSize,
       take: input.query.pageSize,
+      include: {
+        _count: { select: { bids: true } },
+      },
     }),
   ]);
 

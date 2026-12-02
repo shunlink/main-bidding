@@ -1,3 +1,6 @@
+import type { BidStatus } from "@prisma/client";
+
+import type { OfferPresentationStatus } from "@/features/bids/types";
 import type { VehicleType } from "@/features/client-requirements/types";
 import type {
   RequirementLocation,
@@ -17,6 +20,9 @@ export type VendorRequirementListItem = {
   id: string;
   title: string;
   routeSummary: string;
+  /** Display `City → City` (structured route preferred over codes in summary). */
+  routeLabel?: string;
+  materialDescription?: string;
   vehicleType: VehicleType;
   quantity: number;
   quantityUnit: "MT" | "UNITS" | "TRIPS";
@@ -71,6 +77,29 @@ export type VendorDiscoveryListQuery = {
 
 export type VendorDiscoveryListResult = {
   items: VendorRequirementListItem[];
+  total: number;
+  page: number;
+  pageSize: number;
+};
+
+export type VendorMyBidListItem = {
+  bidId: string;
+  requirementId: string;
+  routeLabel: string;
+  requirementTitle: string;
+  materialDescription?: string;
+  vehicleType: VehicleType;
+  quantity: number;
+  quantityUnit: "MT" | "UNITS" | "TRIPS";
+  pickupAt: string;
+  vendorPriceInr: string | null;
+  offerStatus: OfferPresentationStatus;
+  bidStatus: BidStatus;
+  updatedAt: string;
+};
+
+export type VendorMyBidsListResult = {
+  items: VendorMyBidListItem[];
   total: number;
   page: number;
   pageSize: number;

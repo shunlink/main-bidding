@@ -1,6 +1,6 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
 
+import { ClientAwardUnavailable } from "@/components/client-requirements/client-award-unavailable";
 import { CuratedAwardWorkspace } from "@/components/client-requirements/curated-award-workspace";
 import { BiddingAppShell } from "@/components/layout/bidding-app-shell";
 import { CompanySwitcher } from "@/components/layout/company-switcher";
@@ -9,7 +9,6 @@ import { getClientCuratedAwardView } from "@/lib/auction/client-service";
 import { requireUserId } from "@/lib/authorization/membership";
 import { resolveCompanyForKind } from "@/lib/authorization/resolve-company";
 import { prisma } from "@/lib/db";
-import { linkPath } from "@/lib/env";
 import { AppError } from "@/lib/security/errors";
 
 type PageProps = {
@@ -70,11 +69,12 @@ export default async function ClientCuratedAwardPage({
     return (
       <BiddingAppShell
         route="client"
-        pathname="/client/requirements"
+        pathname={`/client/requirements/${requirementId}/award`}
         title="Award load"
         description="Select a curated carrier rate."
         actions={
           <CompanySwitcher
+            appearance="hero"
             companies={companies}
             companyId={companyId}
             basePath="/client/requirements"
@@ -82,15 +82,7 @@ export default async function ClientCuratedAwardPage({
         }
         layout="workspace"
       >
-        <div className="mx-auto max-w-lg space-y-4 rounded-2xl border border-border p-8 text-center">
-          <p className="text-sm text-muted-foreground">{message}</p>
-          <Link
-            href={linkPath(`/client/requirements?companyId=${companyId}`)}
-            className="text-sm font-semibold text-primary hover:underline"
-          >
-            Back to requirements
-          </Link>
-        </div>
+        <ClientAwardUnavailable message={message} companyId={companyId} />
       </BiddingAppShell>
     );
   }
@@ -98,11 +90,12 @@ export default async function ClientCuratedAwardPage({
   return (
     <BiddingAppShell
       route="client"
-      pathname="/client/requirements"
+      pathname={`/client/requirements/${requirementId}/award`}
       title="Award load"
       description={requirement.title}
       actions={
         <CompanySwitcher
+          appearance="hero"
           companies={companies}
           companyId={companyId}
           basePath="/client/requirements"

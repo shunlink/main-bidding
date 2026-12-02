@@ -27,6 +27,8 @@ type VendorBidPanelProps = {
   auctionCurrentLowestPrice?: number | null;
   auctionOpeningPhase?: boolean;
   auctionScheduledCloseAt?: string | null;
+  appearance?: "default" | "console";
+  showStanding?: boolean;
 };
 
 const ADJUSTMENTS = [-0.03, -0.02, -0.01] as const;
@@ -38,6 +40,8 @@ export function VendorBidPanel({
   auctionCurrentLowestPrice = null,
   auctionOpeningPhase = false,
   auctionScheduledCloseAt = null,
+  appearance = "default",
+  showStanding = true,
 }: VendorBidPanelProps) {
   if (auctionId) {
     return (
@@ -47,6 +51,8 @@ export function VendorBidPanel({
         initialLowestPrice={auctionCurrentLowestPrice}
         auctionOpeningPhase={auctionOpeningPhase}
         auctionScheduledCloseAt={auctionScheduledCloseAt}
+        appearance={appearance}
+        showStanding={showStanding}
       />
     );
   }

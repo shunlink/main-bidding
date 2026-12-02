@@ -1,5 +1,11 @@
-import { redirect } from "next/navigation";
+import { LoginScreen } from "@/components/auth/login-screen";
 
-export default function ClientIndexPage() {
-  redirect("/client/dashboard");
+type PageProps = {
+  searchParams: Promise<{ error?: string; registered?: string }>;
+};
+
+/** Shipper (client) sign-in — `/bidding/client` */
+export default async function ClientLoginPage({ searchParams }: PageProps) {
+  const params = (await searchParams) ?? {};
+  return <LoginScreen persona="client" searchParams={params} />;
 }

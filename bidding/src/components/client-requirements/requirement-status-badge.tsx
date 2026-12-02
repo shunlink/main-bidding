@@ -26,14 +26,18 @@ export function RequirementStatusBadge({
   return (
     <StatusPill
       tone={STATUS_TONES[status]}
-      pulse={status === "PUBLISHED" || status === "AUCTION_LIVE" || status === "CURATED"}
+      pulse={status === "PUBLISHED" || status === "AUCTION_LIVE" || status === "CURATED" || status === "AUCTION_CLOSED"}
       className={className}
     >
       {status === "PUBLISHED" || status === "AUCTION_LIVE"
         ? "Live"
-        : status === "CURATED"
-          ? "Select rate"
-          : REQUIREMENT_STATUS_LABELS[status]}
+        : status === "CURATED" || status === "AUCTION_CLOSED"
+          ? "Rates ready"
+          : status === "AWARDED"
+            ? "Awarded"
+            : status === "DRAFT"
+              ? "Draft"
+              : REQUIREMENT_STATUS_LABELS[status]}
     </StatusPill>
   );
 }

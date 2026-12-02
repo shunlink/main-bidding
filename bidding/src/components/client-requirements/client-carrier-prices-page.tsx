@@ -6,6 +6,8 @@ import { useEffect, useState } from "react";
 
 import { RouteVisual } from "@/components/bidding/route-visual";
 import { ClientCuratedCarrierOffers } from "@/components/client-requirements/client-curated-carrier-offers";
+import { FormCardSkeleton } from "@/components/loading/workspace-skeletons";
+import { AsyncSection } from "@/components/motion/async-section";
 import { RequirementStatusBadge } from "@/components/client-requirements/requirement-status-badge";
 import { VEHICLE_TYPE_LABELS } from "@/features/client-requirements/constants";
 import { fetchRequirementDetail, fetchRequirementsList } from "@/features/client-requirements/api";
@@ -69,9 +71,16 @@ export function ClientCarrierPricesPage({ companyId }: { companyId: string }) {
         </p>
       </div>
 
-      {loading ? (
-        <div className="h-40 animate-pulse rounded-2xl bg-muted" />
-      ) : items.length === 0 ? (
+      <AsyncSection
+        loading={loading}
+        skeleton={
+          <div className="space-y-4">
+            <FormCardSkeleton rows={2} />
+            <FormCardSkeleton rows={3} />
+          </div>
+        }
+      >
+        {items.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-border bg-muted/20 px-6 py-12 text-center text-sm text-muted-foreground">
           No curated carrier prices yet. When the auction ends and admin sends rates, loads appear here.
         </div>
@@ -115,7 +124,9 @@ export function ClientCarrierPricesPage({ companyId }: { companyId: string }) {
                 </div>
 
                 {detailLoading ? (
-                  <div className="mt-4 h-32 animate-pulse rounded-xl bg-muted" />
+                  <div className="mt-4">
+                    <FormCardSkeleton rows={2} />
+                  </div>
                 ) : detail?.pickup && detail.destination ? (
                   <div className="mt-4 space-y-4">
                     <RouteVisual pickup={detail.pickup} destination={detail.destination} />
@@ -170,7 +181,8 @@ export function ClientCarrierPricesPage({ companyId }: { companyId: string }) {
             </div>
           ) : null}
         </>
-      )}
+        )}
+      </AsyncSection>
     </div>
   );
 }

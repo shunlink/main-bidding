@@ -6,6 +6,8 @@ import type {
   RequirementStatus,
 } from "./types";
 import { REQUIREMENT_STATUSES } from "./types";
+import { requirementMatchesStatusFilter } from "./status-list-filter";
+import { formatRequirementRef } from "./requirement-row-presenter";
 
 function compareStrings(a: string, b: string, dir: "asc" | "desc") {
   const result = a.localeCompare(b, undefined, { sensitivity: "base" });
@@ -19,7 +21,7 @@ export function filterAndSortRequirements(
   const search = query.search.trim().toLowerCase();
 
   let filtered = items.filter((item) => {
-    if (query.status !== "ALL" && item.status !== query.status) {
+    if (!requirementMatchesStatusFilter(item.status, query.status)) {
       return false;
     }
     if (query.vehicleType !== "ALL" && item.vehicleType !== query.vehicleType) {
@@ -31,7 +33,10 @@ export function filterAndSortRequirements(
     const haystack = [
       item.title,
       item.routeSummary,
+      item.routeCitySummary,
+      item.materialDescription,
       item.id,
+      formatRequirementRef(item.id),
       item.status,
     ]
       .join(" ")

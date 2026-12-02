@@ -39,7 +39,7 @@ export default async function DashboardPage() {
             </Link>
           </FadeIn>
           <FadeIn delay={0.08} className="persona-vendor">
-            <Link href="/vendor" className="block h-full">
+            <Link href="/vendor/dashboard" className="block h-full">
               <GlowCard className="h-full bg-[#0f0f10] p-7" glow="#f59e0b">
                 <div aria-hidden className="road-lines absolute inset-y-0 right-10 w-1 animate-road opacity-30" />
                 <span className="grid size-12 place-items-center rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 text-stone-950 shadow-lg shadow-amber-500/30">

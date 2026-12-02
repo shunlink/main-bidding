@@ -1,6 +1,6 @@
 import { BiddingAppShell } from "@/components/layout/bidding-app-shell";
 import { CompanySwitcher } from "@/components/layout/company-switcher";
-import { VendorTmsWorkspace } from "@/components/vendor/vendor-tms-workspace";
+import { VendorPaymentsPage as VendorPaymentsView } from "@/components/vendor/vendor-payments-page";
 import { resolveCompanyForKind } from "@/lib/authorization/resolve-company";
 
 type PageProps = {
@@ -24,7 +24,7 @@ export default async function VendorPaymentsPage({ searchParams }: PageProps) {
       }
     >
       {companyId ? (
-        <VendorTmsWorkspace companyId={companyId} view="payments" />
+        <VendorPaymentsView companyId={companyId} />
       ) : (
         <p className="text-sm text-muted-foreground">Select a carrier company.</p>
       )}

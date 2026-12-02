@@ -21,11 +21,11 @@ export default async function ClientRequirementDetailPage({
   return (
     <BiddingAppShell
       route="client"
-      pathname="/client/requirements"
+      pathname={`/client/requirements/${id}`}
       title="Requirement"
       description="Lane, cargo, auction status, and carrier award."
       actions={
-        <CompanySwitcher companies={companies} companyId={companyId} basePath="/client/requirements" />
+        <CompanySwitcher appearance="hero" companies={companies} companyId={companyId} basePath="/client/requirements" />
       }
     >
       {companyId ? (

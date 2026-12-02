@@ -93,7 +93,7 @@ export function VendorAuctionCountdown({
       role="status"
       aria-live="polite"
     >
-      <motionLabel closed={closed} urgent={urgent} />
+      <MotionLabel closed={closed} urgent={urgent} />
       <p
         className={cn(
           "font-mono text-2xl font-bold tabular-nums tracking-tight",
@@ -106,7 +106,7 @@ export function VendorAuctionCountdown({
   );
 }
 
-function motionLabel({ closed, urgent }: { closed: boolean; urgent: boolean }) {
+function MotionLabel({ closed, urgent }: { closed: boolean; urgent: boolean }) {
   return (
     <p className="flex items-center gap-2 text-sm font-medium text-foreground">
       <Timer

@@ -89,7 +89,7 @@ export async function getBiddingAccess(
   } else if (needsOnboarding) {
     homePath = "/onboarding";
   } else if (portal === "vendor") {
-    homePath = "/vendor";
+    homePath = "/vendor/dashboard";
   } else if (portal === "client") {
     homePath = "/client/dashboard";
   }

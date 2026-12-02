@@ -1099,10 +1099,7 @@ function toAdminRequirementDetail(row: AdminRequirementDetailRow): AdminRequirem
     ...base,
     pickup: route.pickup,
     destination: route.destination,
-    timing: {
-      pickupAt: timing.pickupAt,
-      deliveryBy: timing.deliveryBy,
-    },
+    timing,
     materialDescription: row.materialDescription,
     vehicleRequirements: row.vehicleRequirements,
     additionalInstructions: row.additionalInstructions,

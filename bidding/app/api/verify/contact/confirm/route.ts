@@ -3,6 +3,7 @@ import { jsonError, jsonOk } from "@/lib/api/json-route";
 import { requireUserId } from "@/lib/authorization/membership";
 import { verifyChallengeOtp } from "@/lib/otp/challenge-service";
 import { markContactVerified } from "@/lib/auth/contact-verification";
+import { AppError } from "@/lib/security/errors";
 
 export async function POST(request: Request) {
   try {
@@ -12,14 +13,22 @@ export async function POST(request: Request) {
       otp?: string;
       purpose?: string;
     };
-    if (!body.otp || !body.purpose) {
-      throw new Error("Missing fields");
+    if (!body.otp?.trim() || !body.purpose?.trim()) {
+      throw new AppError("OTP and purpose are required.", {
+        statusCode: 400,
+        code: "VALIDATION_ERROR",
+        expose: true,
+      });
     }
     if (
       body.purpose !== "EMAIL_VERIFY" &&
       body.purpose !== "MOBILE_VERIFY"
     ) {
-      throw new Error("Invalid purpose");
+      throw new AppError("Invalid verification purpose.", {
+        statusCode: 400,
+        code: "VALIDATION_ERROR",
+        expose: true,
+      });
     }
     const verified = await verifyChallengeOtp({
       userId,
@@ -27,7 +36,11 @@ export async function POST(request: Request) {
       otp: body.otp,
     });
     if (verified.purpose !== body.purpose) {
-      throw new Error("Invalid purpose");
+      throw new AppError("OTP does not match this verification purpose.", {
+        statusCode: 400,
+        code: "VALIDATION_ERROR",
+        expose: true,
+      });
     }
     await markContactVerified({
       userId,

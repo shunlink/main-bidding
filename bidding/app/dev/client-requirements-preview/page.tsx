@@ -1,22 +1,13 @@
-import { Suspense } from "react";
+import { notFound } from "next/navigation";
 
-import { ClientRequirementsWorkspace } from "@/components/client-requirements";
-import { DEV_SAMPLE_REQUIREMENT_DETAILS } from "@/features/client-requirements/fixtures/dev-sample-requirements";
+import { ClientConsoleDevPreview } from "@/components/client-requirements/client-console-dev-preview";
 
 /**
- * Development preview for isolated client-requirements UI.
- * Uses fixtures only — not connected to authentication or APIs.
+ * @deprecated Prefer `/dev/client-console`. Kept for bookmark compatibility.
  */
 export default function ClientRequirementsPreviewPage() {
-  return (
-    <main className="persona-client h-dvh bg-background text-foreground">
-      <Suspense fallback={<p className="p-8 text-sm text-muted-foreground">Loading preview…</p>}>
-        <ClientRequirementsWorkspace
-          companyId="preview-company"
-          items={DEV_SAMPLE_REQUIREMENT_DETAILS}
-          showFormPanel
-        />
-      </Suspense>
-    </main>
-  );
+  if (process.env.NODE_ENV === "production") {
+    notFound();
+  }
+  return <ClientConsoleDevPreview />;
 }
