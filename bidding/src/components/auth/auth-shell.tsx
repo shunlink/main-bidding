@@ -3,12 +3,12 @@ import type { ReactNode } from "react";
 import { ExternalLink } from "lucide-react";
 
 import { AuthFormPanel } from "@/components/auth/auth-form-panel";
-import { AuthHeroColumn } from "@/components/auth/auth-hero-column";
 import { AuthLoginBackground } from "@/components/auth/auth-login-background";
 import type { AuthPersona } from "@/components/auth/auth-persona";
 import { PersonaSwitch } from "@/components/auth/persona-switch";
 import { BrandMark } from "@/components/layout/brand-mark";
 import { FadeIn } from "@/components/motion/fade-in";
+import { AUTH_OVERLAY_NONLINEAR } from "@/lib/hero-gradients";
 import { MAIN_SITE_HREF } from "@/lib/main-site";
 import { cn } from "@/lib/utils";
 
@@ -38,35 +38,34 @@ export function AuthShell({
   return (
     <div
       className={cn(
-        "relative h-dvh overflow-hidden text-white",
+        "relative min-h-dvh overflow-x-hidden text-white lg:h-dvh lg:overflow-hidden",
         isClient ? "persona-client" : "persona-vendor",
       )}
     >
       <AuthLoginBackground persona={persona} />
       <div
-        className={cn(
-          "pointer-events-none absolute inset-0 z-0",
-          isClient
-            ? "bg-gradient-to-r from-[#0a0e1a]/88 via-[#0c1220]/45 to-[#0a0e1a]/72"
-            : "bg-gradient-to-r from-[#0a0e1a]/78 via-[#0a1128]/30 to-[#0a0e1a]/62",
-        )}
+        aria-hidden
+        className="pointer-events-none absolute inset-0 z-0"
+        style={{ background: AUTH_OVERLAY_NONLINEAR }}
       />
 
-      <div className="relative z-[1] flex h-full min-h-0 flex-col">
+      <div className="relative z-[1] flex min-h-dvh flex-col lg:h-full lg:min-h-0">
         <header className="flex shrink-0 items-start justify-between gap-6 px-6 py-5 sm:px-10">
           <div className="flex flex-col gap-4">
             <BrandMark
               persona={persona}
               subtitle="Connects instantly"
-              className="text-white [&_.text-muted-foreground]:text-[#94A3B8] [&_span]:text-white"
+              className="lg:hidden"
             />
             {showPersonaSwitch ? (
-              <PersonaSwitch persona={persona} tone="onPhoto" flow={personaSwitchFlow} />
+              <div className="lg:mt-20">
+                <PersonaSwitch persona={persona} tone="onPhoto" flow={personaSwitchFlow} />
+              </div>
             ) : null}
           </div>
           <a
             href={MAIN_SITE_HREF}
-            className="inline-flex shrink-0 items-center gap-1.5 pt-1 text-xs font-medium text-white/70 transition-colors hover:text-white"
+            className="inline-flex shrink-0 items-center gap-1.5 pt-1 text-xs font-medium text-white/70 transition-colors hover:text-white lg:hidden"
           >
             <ExternalLink className="size-3.5" aria-hidden />
             ShunLink Website
@@ -75,21 +74,15 @@ export function AuthShell({
 
         <main
           className={cn(
-            "mx-auto grid min-h-0 w-full max-w-[1440px] flex-1 grid-cols-1 overflow-hidden px-6 pb-6 pt-2 lg:gap-14 lg:px-10 lg:pb-8",
+            "mx-auto grid w-full max-w-[1440px] flex-1 grid-cols-1 px-4 pb-6 pt-2 sm:px-6 lg:min-h-0 lg:gap-14 lg:overflow-hidden lg:px-10 lg:pb-8",
             layout === "register"
               ? "gap-6 lg:grid-cols-[minmax(0,0.92fr)_minmax(360px,520px)] lg:items-stretch"
               : "gap-6 lg:grid-cols-[minmax(0,1.05fr)_minmax(340px,460px)] lg:items-stretch",
           )}
         >
-          <AuthHeroColumn
-            persona={persona}
-            className={cn(
-              "order-2 hidden min-h-0 min-w-0 overflow-hidden lg:order-1 lg:flex lg:max-h-full",
-              layout === "login" && "lg:justify-center",
-            )}
-          />
+          <div className="hidden lg:block" aria-hidden />
 
-          <div className="order-1 flex min-h-0 w-full min-w-0 flex-col overflow-y-auto overscroll-contain lg:order-2 lg:justify-self-end lg:max-h-full">
+          <div className="order-1 flex w-full min-w-0 flex-col lg:order-2 lg:min-h-0 lg:max-h-full lg:justify-self-end lg:overflow-y-auto lg:overscroll-contain">
             <FadeIn>
               <AuthFormPanel persona={persona} title={title} description={description} footer={footer}>
                 {children}

@@ -1,3 +1,5 @@
+import { Calendar, Package, Trophy, Truck } from "lucide-react";
+
 import { ShipperKpiCard } from "@/components/layout/shipper-kpi-card";
 import type { DashboardSummary } from "@/features/client-requirements/types";
 import { clientAssets } from "@/lib/client-assets";
@@ -16,7 +18,8 @@ export function ClientDashboardKpiGrid({
   return (
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
       <ShipperKpiCard
-        label="Total loads"
+        label="Total Loads"
+        labelIcon={Package}
         value={summary?.total ?? 0}
         imageSrc={clientAssets.kpiDashboardTotalLoads}
         loading={loading}
@@ -24,7 +27,8 @@ export function ClientDashboardKpiGrid({
         index={0}
       />
       <ShipperKpiCard
-        label="Live on marketplace"
+        label="Live on Marketplace"
+        labelIcon={Truck}
         value={liveCount}
         imageSrc={clientAssets.kpiDashboardPaid}
         loading={loading}
@@ -32,7 +36,8 @@ export function ClientDashboardKpiGrid({
         index={1}
       />
       <ShipperKpiCard
-        label="Ready to award"
+        label="Ready to Award"
+        labelIcon={Trophy}
         value={curatedCount}
         imageSrc={clientAssets.kpiDashboardReadyToAward}
         loading={loading}
@@ -40,7 +45,8 @@ export function ClientDashboardKpiGrid({
         index={2}
       />
       <ShipperKpiCard
-        label="Upcoming pickups (7d)"
+        label="Upcoming Pickups (7D)"
+        labelIcon={Calendar}
         value={summary?.upcomingPickups ?? 0}
         imageSrc={clientAssets.kpiDashboardUpcoming}
         loading={loading}

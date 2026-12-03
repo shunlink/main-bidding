@@ -14,7 +14,8 @@ export type NavIconKey =
   | "trips"
   | "payments"
   | "verify"
-  | "onboarding";
+  | "onboarding"
+  | "faq";
 
 export type BiddingNavItem = {
   href: string;
@@ -44,6 +45,7 @@ export function buildWorkspaceNav(
       { href: "/client/invoices", label: "Invoices", icon: "invoices" },
       { href: "/client/payments", label: "Payments", icon: "payments" },
       { href: "/client/profile", label: "Profile", icon: "profile" },
+      { href: "/faq", label: "How it works & FAQ", icon: "faq" },
     );
   }
 
@@ -54,6 +56,7 @@ export function buildWorkspaceNav(
       { href: "/vendor/trips", label: "Assigned trips", icon: "trips" },
       { href: "/vendor/payments", label: "Payments", icon: "payments" },
       { href: "/vendor/fleet", label: "Fleet", icon: "fleet" },
+      { href: "/faq", label: "How it works & FAQ", icon: "faq" },
     );
   }
 

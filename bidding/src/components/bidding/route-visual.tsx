@@ -1,6 +1,7 @@
 "use client";
 
-import { Truck } from "lucide-react";
+import { Fragment } from "react";
+import { ArrowRight, Truck } from "lucide-react";
 import { motion } from "motion/react";
 
 import type { RequirementLocation } from "@/features/client-requirements/types";
@@ -64,17 +65,46 @@ function Endpoint({
   );
 }
 
-/** Splits "Pune → Chennai" style summaries for compact list rows. */
-export function RouteSummaryInline({ summary, className }: { summary: string; className?: string }) {
-  const parts = summary.split(/\s*(?:→|->|–|—| to )\s*/);
+function splitRouteParts(summary: string): string[] {
+  const arrowParts = summary
+    .split(/\s*(?:→|->)\s*/)
+    .map((part) => part.trim())
+    .filter(Boolean);
+  if (arrowParts.length >= 2) return arrowParts;
+  return summary
+    .split(/\s*(?:–|—| to )\s*/)
+    .map((part) => part.trim())
+    .filter(Boolean);
+}
+
+/** Splits "Pune → Chennai" style summaries for compact list rows with a clear arrow. */
+export function RouteSummaryInline({
+  summary,
+  className,
+  arrowClassName,
+}: {
+  summary: string;
+  className?: string;
+  arrowClassName?: string;
+}) {
+  const parts = splitRouteParts(summary);
   if (parts.length < 2) {
     return <span className={cn("truncate", className)}>{summary}</span>;
   }
   return (
-    <span className={cn("flex min-w-0 items-center gap-1.5", className)}>
-      <span className="truncate">{parts[0]}</span>
-      <span className="h-px w-4 shrink-0 border-t border-dashed border-current opacity-50" />
-      <span className="truncate">{parts.slice(1).join(" → ")}</span>
+    <span className={cn("inline-flex max-w-full min-w-0 items-center gap-1.5", className)}>
+      {parts.map((part, index) => (
+        <Fragment key={`${index}-${part}`}>
+          {index > 0 ? (
+            <ArrowRight
+              className={cn("size-[0.95em] shrink-0 text-black", arrowClassName)}
+              strokeWidth={2.25}
+              aria-hidden
+            />
+          ) : null}
+          <span className="truncate">{part}</span>
+        </Fragment>
+      ))}
     </span>
   );
 }

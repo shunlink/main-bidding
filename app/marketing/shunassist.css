@@ -131,7 +131,8 @@
 .sa-hero-copy {
   position: relative;
   z-index: 1;
-  margin: 20px;
+  width: 100%;
+  margin: 0;
   max-width: 560px;
 }
 

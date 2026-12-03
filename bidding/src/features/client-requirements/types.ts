@@ -100,6 +100,8 @@ export type RequirementsListQuery = {
   search: string;
   status: RequirementStatus | "ALL";
   vehicleType: VehicleType | "ALL";
+  pickupFrom?: string;
+  pickupTo?: string;
   sortBy: "pickupAt" | "updatedAt" | "status";
   sortDir: "asc" | "desc";
   page: number;

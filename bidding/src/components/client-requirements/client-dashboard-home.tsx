@@ -1,6 +1,6 @@
 "use client";
 
-import { Plus } from "lucide-react";
+import { ArrowRight, ExternalLink, Plus, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
@@ -11,7 +11,6 @@ import { FocusCta } from "@/components/motion/focus-attention";
 import { Button } from "@/components/ui/button";
 import { fetchDashboardSummary, fetchRequirementsList } from "@/features/client-requirements/api";
 import type { ClientRequirementListItem, DashboardSummary } from "@/features/client-requirements/types";
-import { CLIENT_HERO_EYEBROW } from "@/lib/client-hero";
 import { linkPath } from "@/lib/env";
 
 export function ClientDashboardHome({ companyId }: { companyId: string }) {
@@ -41,23 +40,33 @@ export function ClientDashboardHome({ companyId }: { companyId: string }) {
   }, [companyId]);
 
   const base = `/client/requirements?companyId=${encodeURIComponent(companyId)}`;
+  const createHref = `${base}&new=1`;
 
   return (
     <ClientPageShell
-      eyebrow={CLIENT_HERO_EYEBROW.console}
-      title="Dashboard"
-      description="Post requirements, get competitive bids from verified carriers, and move with confidence."
+      eyebrow="AI-powered freight marketplace"
+      eyebrowIcon={<Sparkles className="size-3 text-[#FACC15]" aria-hidden />}
+      title={
+        <>
+          Move your freight
+          <br />
+          smarter with <span className="text-[#FACC15]">ShunLink.</span>
+        </>
+      }
+      description="Post requirements, get competitive bids from verified carriers, and move with confidence — now powered by AI."
       heroChildren={
-        <div className="flex flex-wrap gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <FocusCta>
             <Button
               asChild
               variant="brand"
               size="lg"
-              className="rounded-full bg-[#f5c518] text-[#1a1400] hover:bg-[#ffd84a]"
+              className="rounded-full bg-[#FACC15] px-6 font-bold text-[#0F172A] shadow-[0_12px_28px_-10px_rgba(250,204,21,0.7)] hover:bg-[#fde047]"
             >
-              <Link href={linkPath(base)}>
-                <Plus className="size-4" /> Create requirement
+              <Link href={linkPath(createHref)}>
+                <Plus className="size-4 stroke-[2.5]" />
+                Create Requirement
+                <ArrowRight className="size-4" />
               </Link>
             </Button>
           </FocusCta>
@@ -65,9 +74,12 @@ export function ClientDashboardHome({ companyId }: { companyId: string }) {
             asChild
             variant="outline"
             size="lg"
-            className="rounded-full border-white/30 bg-white/10 text-white hover:bg-white/20"
+            className="rounded-full border-white/30 bg-white/10 px-5 font-semibold text-white backdrop-blur-sm hover:bg-white/20 hover:text-white"
           >
-            <Link href={linkPath(base)}>View requirements</Link>
+            <Link href={linkPath(base)}>
+              View Requirements
+              <ExternalLink className="size-3.5" aria-hidden />
+            </Link>
           </Button>
         </div>
       }

@@ -1,6 +1,7 @@
 import type { AuctionStatus } from "@prisma/client";
 import Decimal from "decimal.js";
 
+import { tryCloseAuctionIfDue } from "@/lib/auction/close-due-auctions";
 import type { AuctionBidBroadcastPayload } from "@/lib/auction/events";
 import { isHouseVendorCompany } from "@/lib/auction/house-vendor";
 import { requireCompanyAccess } from "@/lib/authorization/membership";
@@ -89,6 +90,7 @@ export async function listAdminAuctionBids(
   options: { afterEventId?: string | null } = {},
 ): Promise<AdminAuctionBidHistoryResult> {
   const normalizedId = auctionId.trim();
+  await tryCloseAuctionIfDue(normalizedId);
   const afterEventId = options.afterEventId?.trim() || null;
   const auction = await prisma.auction.findUnique({
     where: { id: normalizedId },
@@ -243,6 +245,7 @@ export async function listVendorAuctionBids(input: {
   });
 
   const normalizedId = input.auctionId.trim();
+  await tryCloseAuctionIfDue(normalizedId);
   const auction = await prisma.auction.findUnique({
     where: { id: normalizedId },
     select: { id: true, currentLowestPrice: true, status: true },
@@ -330,6 +333,7 @@ export async function listVendorAuctionStanding(input: {
   });
 
   const normalizedId = input.auctionId.trim();
+  await tryCloseAuctionIfDue(normalizedId);
   const auction = await prisma.auction.findUnique({
     where: { id: normalizedId },
     select: {

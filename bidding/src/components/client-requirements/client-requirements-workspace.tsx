@@ -6,6 +6,7 @@ import {
   CalendarClock,
   ChevronLeft,
   ChevronRight,
+  ClipboardList,
   Copy,
   Gauge,
   Package,
@@ -14,6 +15,7 @@ import {
   Rocket,
   Lock,
   Search,
+  Sparkles,
   Trophy,
   Truck,
 } from "lucide-react";
@@ -53,12 +55,18 @@ import type {
 } from "@/features/client-requirements/types";
 import { VEHICLE_TYPES } from "@/features/client-requirements/types";
 import { useRequirementsListState } from "@/features/client-requirements/use-requirements-list-state";
+import { clientAssets } from "@/lib/client-assets";
 import { formatDate, formatDateTime, formatInr } from "@/lib/format";
 import { useMediaQuery } from "@/lib/use-media-query";
 import { cn } from "@/lib/utils";
 import { ClientCuratedCarrierOffers } from "./client-curated-carrier-offers";
 import { ClientDashboardSummary } from "./client-dashboard-summary";
 import { RequirementForm, type RequirementFormSubmitPhase } from "./requirement-form";
+import {
+  RequirementHighlightCard,
+  RequirementLaneBanner,
+  RequirementLifecycleStepper,
+} from "./requirement-showcase";
 import { RequirementStatusBadge } from "./requirement-status-badge";
 
 export type ClientRequirementsViewMode = "split" | "list" | "detail";
@@ -125,6 +133,7 @@ export function ClientRequirementsWorkspace({
 }: ClientRequirementsWorkspaceProps) {
   const { searchParams, setQueryParams } = useQueryParams();
   const requirementIdFromUrl = searchParams.get("requirementId");
+  const openCreateFromUrl = searchParams.get("new") === "1";
 
   const listItems = useMemo<ClientRequirementListItem[]>(() => [...items], [items]);
 
@@ -148,6 +157,14 @@ export function ClientRequirementsWorkspace({
   const [search, setSearch] = useState(query.search);
   const requestedDetails = useRef(new Set<string>());
   const restoredRequirementFromUrl = useRef(false);
+
+  useEffect(() => {
+    if (openCreateFromUrl && showFormPanel && viewMode !== "detail") {
+      setCreateFormKey((key) => key + 1);
+      setSheet("create");
+      setQueryParams({ new: null });
+    }
+  }, [openCreateFromUrl, showFormPanel, viewMode, setQueryParams]);
 
   useEffect(() => {
     if (requirementIdFromUrl && requirementIdFromUrl !== selectedId) {
@@ -254,19 +271,33 @@ export function ClientRequirementsWorkspace({
   if (viewMode === "detail") {
     const detailItem =
       items.find((item) => item.id === (fixedRequirementId ?? selectedId)) ?? null;
+    const hasFullDetail = Boolean(
+      detailItem && detailItem.pickup && detailItem.destination && detailItem.timing,
+    );
     return (
       <ClientPageShell
+        showHero={false}
         eyebrow={CLIENT_HERO_EYEBROW.operations}
         title={detailItem?.title ?? "Requirement"}
-        description={
-          detailItem
-            ? `${formatRequirementRef(detailItem.id)} · ${detailItem.pickup?.label ?? detailItem.pickup?.city ?? "Origin"} → ${detailItem.destination?.label ?? detailItem.destination?.city ?? "Destination"}`
-            : "Lane, cargo, auction status, and carrier award."
+        heroChildren={
+          <div className="flex flex-wrap items-center gap-2">
+            <Link
+              href={listBackHref}
+              className="inline-flex h-9 items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 text-xs font-semibold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] backdrop-blur-sm transition hover:border-[#FACC15]/50 hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FACC15]/50"
+            >
+              <ArrowLeft className="size-3.5" />
+              All requirements
+            </Link>
+            {detailItem ? (
+              <span className="inline-flex h-9 items-center rounded-full border border-[#FACC15]/25 bg-[#FACC15]/10 px-3 font-mono text-[11px] font-semibold tabular-nums text-[#FACC15] backdrop-blur-sm">
+                {formatRequirementRef(detailItem.id)}
+              </span>
+            ) : null}
+          </div>
         }
-        titleLineClamp
         contentClassName="max-w-6xl space-y-5"
       >
-        {detailItem ? (
+        {detailItem && hasFullDetail ? (
           <RequirementDealDesk
             key={detailItem.id}
             layout="page"
@@ -287,9 +318,20 @@ export function ClientRequirementsWorkspace({
             onRequirementSelect={onRequirementSelect}
           />
         ) : (
-          <div className="space-y-4">
-            <div className="h-28 animate-pulse rounded-2xl border border-slate-200/80 bg-white shadow-[0_2px_12px_rgba(15,23,42,0.04)]" />
-            <div className="h-64 animate-pulse rounded-2xl border border-slate-200/80 bg-white shadow-[0_2px_12px_rgba(15,23,42,0.04)]" />
+          <div className="space-y-5">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+              {Array.from({ length: 4 }, (_, index) => (
+                <div
+                  key={index}
+                  className="h-24 animate-pulse rounded-3xl border border-white bg-white/90 shadow-[0_10px_30px_-18px_rgba(15,23,42,0.35)]"
+                />
+              ))}
+            </div>
+            <div className="h-64 animate-pulse rounded-3xl border border-slate-200/80 bg-white shadow-[0_18px_50px_-32px_rgba(15,23,42,0.35)]" />
+            <div className="grid gap-5 md:grid-cols-2">
+              <div className="h-40 animate-pulse rounded-3xl border border-slate-200/80 bg-white shadow-[0_18px_50px_-32px_rgba(15,23,42,0.35)]" />
+              <div className="h-40 animate-pulse rounded-3xl border border-slate-200/80 bg-white shadow-[0_18px_50px_-32px_rgba(15,23,42,0.35)]" />
+            </div>
           </div>
         )}
         {renderSheet()}
@@ -300,7 +342,7 @@ export function ClientRequirementsWorkspace({
   if (noLoadsAtAll) {
     if (viewMode === "split") {
       return (
-        <div className="flex h-full flex-col">
+        <div className="flex h-full flex-col bg-[#F4F7FB]">
           <ShipperHero
             compact
             variant="shell"
@@ -460,7 +502,7 @@ export function ClientRequirementsWorkspace({
   }
 
   return (
-    <div className="flex h-full flex-col gap-4">
+    <div className="flex h-full flex-col gap-4 bg-[#F4F7FB]">
       <ShipperHero
         compact
         variant="shell"
@@ -508,7 +550,7 @@ export function ClientRequirementsWorkspace({
                   onChange={(event) => setSearch(event.target.value)}
                   placeholder="Search loads, lanes, IDs"
                   aria-label="Search loads"
-                  className="h-9 w-full rounded-lg border border-input bg-card pl-9 pr-3 text-sm placeholder:text-muted-foreground/70 focus-visible:border-brand focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand/15"
+                  className="h-9 w-full rounded-lg border border-input/70 bg-white/30 pl-9 pr-3 text-sm backdrop-blur-md placeholder:text-muted-foreground/80 focus-visible:border-brand focus-visible:bg-white/60 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand/15"
                 />
               </div>
               {showFormPanel ? (
@@ -679,10 +721,13 @@ function RequirementRow({
   const inner = (
       <span className="relative block space-y-1">
         <span className="flex items-center justify-between gap-2">
-          <span className="truncate text-sm font-semibold text-foreground">{item.title}</span>
+          <RouteSummaryInline
+            summary={item.title}
+            className="min-w-0 flex-1 text-sm font-semibold text-foreground"
+          />
           <RequirementStatusBadge status={item.status} />
         </span>
-        <RouteSummaryInline summary={item.routeSummary} className="block truncate text-xs text-muted-foreground" />
+        <RouteSummaryInline summary={item.routeSummary} className="text-xs text-muted-foreground" />
         <span className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] text-muted-foreground">
           <span className="inline-flex items-center gap-1">
             <CalendarClock className="size-3 shrink-0" /> {formatDate(item.pickupAt)}
@@ -750,7 +795,7 @@ function RequirementDealDesk({
 }) {
   const isPage = layout === "page";
   const cardSurface = isPage
-    ? "overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-[0_2px_12px_rgba(15,23,42,0.04)]"
+    ? "overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-[0_18px_50px_-32px_rgba(15,23,42,0.35)]"
     : "overflow-hidden rounded-xl border border-border bg-card shadow-sm";
   const { searchParams, setQueryParams } = useQueryParams();
   const urlBidId = searchParams.get("bidId");
@@ -814,30 +859,90 @@ function RequirementDealDesk({
           </AttentionAlert>
         ) : null}
 
+        {isPage ? (
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <RequirementHighlightCard
+              index={0}
+              tone="blue"
+              label="Current stage"
+              value={
+                requirement.status === "AUCTION_LIVE" || requirement.status === "PUBLISHED"
+                  ? "Live Auction"
+                  : requirement.status === "CURATED" || requirement.status === "AUCTION_CLOSED"
+                    ? "Rates Ready"
+                    : requirement.status === "INDENT_CREATED"
+                      ? "In Transit"
+                      : REQUIREMENT_STATUS_LABELS[requirement.status]
+              }
+              caption={
+                requirement.publishedAt
+                  ? `Live since ${formatDateTime(requirement.publishedAt)}`
+                  : `Updated ${formatDateTime(requirement.updatedAt)}`
+              }
+              icon={requirement.status === "AWARDED" || requirement.status === "INDENT_CREATED" ? Trophy : Sparkles}
+            />
+            <RequirementHighlightCard
+              index={1}
+              tone="green"
+              label="Pickup schedule"
+              value={formatDate(requirement.timing.pickupAt)}
+              caption={formatDateTime(requirement.timing.pickupAt)}
+              icon={CalendarClock}
+            />
+            <RequirementHighlightCard
+              index={2}
+              tone="amber"
+              label="Load & vehicle"
+              value={`${requirement.quantity} ${requirement.quantityUnit}`}
+              caption={VEHICLE_TYPE_LABELS[requirement.vehicleType]}
+              imageSrc={clientAssets.kpiDashboardTotalLoads}
+            />
+            <RequirementHighlightCard
+              index={3}
+              tone="violet"
+              label="Deliver by"
+              value={
+                requirement.timing.deliveryBy
+                  ? formatDate(requirement.timing.deliveryBy)
+                  : "Flexible"
+              }
+              caption={`${requirement.timing.bidDurationHours}h auction window`}
+              imageSrc={clientAssets.kpiDashboardUpcoming}
+            />
+          </div>
+        ) : null}
+
         {isDraft ? (
           <div
             className={cn(
-              "flex flex-col gap-4 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:gap-4",
+              "flex flex-col gap-4 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:gap-4",
               isPage
-                ? "rounded-2xl border border-amber-200/70 bg-amber-50"
+                ? "rounded-3xl border border-[#FACC15]/60 bg-gradient-to-r from-[#FFFBEB] via-white to-amber-50/70 shadow-[0_14px_34px_-22px_rgba(234,179,8,0.45)]"
                 : "mb-6 rounded-xl border border-amber-500/35 bg-amber-500/10",
             )}
           >
-            <div>
-              <p className={cn("text-sm font-semibold", isPage ? "text-amber-950" : "text-foreground")}>
-                Next step: publish this load
-              </p>
-              <p className={cn("mt-1 text-xs", isPage ? "text-amber-800/90" : "text-muted-foreground")}>
-                Review the lane and cargo below, then publish so carriers can send offers.
-              </p>
+            <div className="flex items-start gap-3.5">
+              {isPage ? (
+                <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-[#FACC15] text-[#0F172A] shadow-xs">
+                  <Rocket className="size-5" aria-hidden />
+                </span>
+              ) : null}
+              <div>
+                <p className={cn("text-sm font-semibold", isPage ? "text-[#0F172A]" : "text-foreground")}>
+                  Next step: publish this load
+                </p>
+                <p className={cn("mt-0.5 text-xs", isPage ? "text-slate-600" : "text-muted-foreground")}>
+                  Review the lane and cargo below, then publish so verified carriers can compete for your freight.
+                </p>
+              </div>
             </div>
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               {connected && showFormPanel ? (
                 <Button
                   variant="outline"
                   size="sm"
                   onClick={onEdit}
-                  className={isPage ? "rounded-full border-slate-200 bg-white" : undefined}
+                  className={isPage ? "rounded-full border-slate-200 bg-white hover:bg-slate-50" : undefined}
                 >
                   <PencilLine /> Edit draft
                 </Button>
@@ -854,33 +959,46 @@ function RequirementDealDesk({
                 </Button>
               ) : null}
               {connected ? (
-                <Button
-                  variant="brand"
-                  size="sm"
-                  disabled={lifecycleBusy}
-                  onClick={onPublish}
-                  className={isPage ? "rounded-full bg-[#FACC15] text-[#0F172A] hover:bg-[#eab308]" : undefined}
-                >
-                  <Rocket /> Publish load
-                </Button>
+                <FocusCta>
+                  <Button
+                    variant="brand"
+                    size="sm"
+                    disabled={lifecycleBusy}
+                    onClick={onPublish}
+                    className={
+                      isPage
+                        ? "rounded-full bg-[#FACC15] px-5 font-semibold text-[#0F172A] shadow-sm hover:bg-[#eab308]"
+                        : undefined
+                    }
+                  >
+                    <Rocket /> Publish load
+                  </Button>
+                </FocusCta>
               ) : null}
             </div>
           </div>
         ) : null}
 
-        {requirement.status === "AWARDED" ? (
+        {requirement.status === "AWARDED" || requirement.status === "INDENT_CREATED" ? (
           <div
             className={cn(
-              "flex flex-col gap-1 px-4 py-3 text-sm sm:flex-row sm:items-center sm:gap-3",
+              "flex flex-col gap-2 px-5 py-4 text-sm sm:flex-row sm:items-center sm:gap-3.5",
               isPage
-                ? "rounded-2xl border border-emerald-200/70 bg-emerald-50 text-emerald-800"
+                ? "rounded-3xl border border-emerald-200/80 bg-gradient-to-r from-emerald-50 via-white to-teal-50/60 text-emerald-900 shadow-[0_14px_34px_-22px_rgba(16,185,129,0.35)]"
                 : "mb-6 rounded-xl border border-success/30 bg-success/10 text-success",
             )}
           >
-            <Trophy className="size-5 shrink-0" />
-            <div>
+            <span
+              className={cn(
+                "grid size-9 shrink-0 place-items-center rounded-2xl",
+                isPage ? "bg-emerald-100 text-emerald-700" : "",
+              )}
+            >
+              <Trophy className="size-5 shrink-0" />
+            </span>
+            <div className="min-w-0">
               {requirement.tmsHandoff?.status === "SUCCEEDED" ? (
-                <p>
+                <p className="font-medium">
                   Handed off to operations
                   {requirement.tmsHandoff.indentNumber || requirement.tmsHandoff.indentRef
                     ? ` · TMS indent ${requirement.tmsHandoff.indentNumber ?? requirement.tmsHandoff.indentRef}`
@@ -888,9 +1006,11 @@ function RequirementDealDesk({
                   .
                 </p>
               ) : requirement.tmsHandoff?.status === "FAILED" ? (
-                <p>Award recorded; TMS handoff failed. Operations will retry sync.</p>
+                <p className="font-medium">
+                  Award recorded; TMS handoff failed. Operations will retry sync automatically.
+                </p>
               ) : (
-                <p>Awarded — syncing indent to operations…</p>
+                <p className="font-medium">Awarded — syncing indent with operations…</p>
               )}
             </div>
           </div>
@@ -898,9 +1018,9 @@ function RequirementDealDesk({
         {requirement.status === "CANCELLED" || requirement.status === "CLOSED" ? (
           <div
             className={cn(
-              "px-4 py-3 text-sm",
+              "px-5 py-3.5 text-sm",
               isPage
-                ? "rounded-2xl border border-slate-200/80 bg-slate-50 text-slate-600"
+                ? "rounded-3xl border border-slate-200/80 bg-white text-slate-600 shadow-xs"
                 : "mb-6 rounded-xl border border-border bg-muted/60 text-muted-foreground",
             )}
           >
@@ -910,82 +1030,138 @@ function RequirementDealDesk({
         ) : null}
 
         <article className={cardSurface}>
-          <header className={cn("border-b px-5 py-4", isPage ? "border-slate-100" : "border-border")}>
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <div className="min-w-0">
-                <div className="flex flex-wrap items-center gap-2">
-                  <RequirementStatusBadge status={requirement.status} />
-                  <button
-                    type="button"
-                    onClick={() => {
-                      void navigator.clipboard?.writeText(requirement.id);
-                      setCopied(true);
-                      window.setTimeout(() => setCopied(false), 1500);
-                    }}
-                    className={cn(
-                      "inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 font-mono text-[11px] tabular-nums transition",
-                      isPage
-                        ? "text-slate-500 hover:bg-slate-100"
-                        : "text-muted-foreground hover:bg-muted",
-                    )}
-                    title="Copy load ID"
-                  >
-                    <Copy className="size-3" />{" "}
-                    {copied ? "Copied" : formatRequirementRef(requirement.id)}
-                  </button>
-                </div>
-                {!isPage ? (
-                  <h2 className="mt-2 text-xl font-semibold tracking-tight sm:text-2xl">{requirement.title}</h2>
-                ) : null}
-                <p className={cn("mt-2 text-xs tabular-nums", isPage ? "text-slate-500" : "text-muted-foreground")}>
-                  Updated {formatDateTime(requirement.updatedAt)}
-                  {requirement.publishedAt ? ` · Live since ${formatDateTime(requirement.publishedAt)}` : ""}
-                </p>
-              </div>
-              {!isDraft && (
-                <div className="flex flex-wrap gap-2">
-                  {canCancel ? (
+          {isPage ? (
+            <>
+              <RequirementLaneBanner
+                routeTitle={requirement.routeCitySummary || requirement.title}
+                badges={
+                  <>
+                    <RequirementStatusBadge status={requirement.status} />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        void navigator.clipboard?.writeText(requirement.id);
+                        setCopied(true);
+                        window.setTimeout(() => setCopied(false), 1500);
+                      }}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1 font-mono text-[11px] font-semibold tabular-nums text-[#FACC15] backdrop-blur-sm transition hover:bg-white/15"
+                      title="Copy load ID"
+                    >
+                      <Copy className="size-3" />
+                      {copied ? "Copied" : formatRequirementRef(requirement.id)}
+                    </button>
+                  </>
+                }
+                actions={
+                  !isDraft && canCancel ? (
                     <Button
-                      variant="ghost"
+                      variant="outline"
                       size="sm"
                       disabled={lifecycleBusy}
                       onClick={onCancel}
-                      className={cn("hover:text-destructive", isPage && "rounded-full")}
+                      className="rounded-full border-white/25 bg-white/10 text-white backdrop-blur-sm hover:border-rose-300/60 hover:bg-rose-500/20 hover:text-white"
                     >
-                      <Ban /> Cancel load
+                      <Ban className="size-3.5" /> Cancel load
                     </Button>
-                  ) : null}
+                  ) : null
+                }
+                subtitle={
+                  <>
+                    <span className="tabular-nums">Updated {formatDateTime(requirement.updatedAt)}</span>
+                    {requirement.publishedAt ? (
+                      <span className="tabular-nums">· Live since {formatDateTime(requirement.publishedAt)}</span>
+                    ) : null}
+                    <span>· {requirement.singleTruck ? "Single truck" : "Multiple trucks"}</span>
+                  </>
+                }
+              />
+              <RequirementLifecycleStepper status={requirement.status} />
+            </>
+          ) : (
+            <header className="border-b border-border px-5 py-4">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <RequirementStatusBadge status={requirement.status} />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        void navigator.clipboard?.writeText(requirement.id);
+                        setCopied(true);
+                        window.setTimeout(() => setCopied(false), 1500);
+                      }}
+                      className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 font-mono text-[11px] tabular-nums text-muted-foreground transition hover:bg-muted"
+                      title="Copy load ID"
+                    >
+                      <Copy className="size-3" />{" "}
+                      {copied ? "Copied" : formatRequirementRef(requirement.id)}
+                    </button>
+                  </div>
+                  <h2 className="mt-2 text-xl font-semibold tracking-tight sm:text-2xl">
+                    <RouteSummaryInline summary={requirement.title} />
+                  </h2>
+                  <p className="mt-2 text-xs tabular-nums text-muted-foreground">
+                    Updated {formatDateTime(requirement.updatedAt)}
+                    {requirement.publishedAt ? ` · Live since ${formatDateTime(requirement.publishedAt)}` : ""}
+                  </p>
                 </div>
-              )}
-            </div>
-          </header>
+                {!isDraft && (
+                  <div className="flex flex-wrap gap-2">
+                    {canCancel ? (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        disabled={lifecycleBusy}
+                        onClick={onCancel}
+                        className="hover:text-destructive"
+                      >
+                        <Ban /> Cancel load
+                      </Button>
+                    ) : null}
+                  </div>
+                )}
+              </div>
+            </header>
+          )}
 
           {isCurated ? (
-            <div className={cn("border-b px-5 py-3", isPage ? "border-slate-100" : "border-border")}>
+            <div className={cn("px-5 py-3.5 sm:px-6", isPage ? "bg-gradient-to-b from-white to-slate-50/35" : "border-b border-border")}>
               {isPage ? (
-                <div className="flex flex-wrap gap-2" role="tablist" aria-label="Requirement sections">
-                  {(
-                    [
-                      { value: "overview" as const, label: "Load details" },
-                      { value: "rates" as const, label: "Carrier rates" },
-                    ] as const
-                  ).map((tab) => (
-                    <button
-                      key={tab.value}
-                      type="button"
-                      role="tab"
-                      aria-selected={detailTab === tab.value}
-                      onClick={() => setDetailTab(tab.value)}
-                      className={cn(
-                        "rounded-full px-4 py-2 text-xs font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FACC15]/50",
-                        detailTab === tab.value
-                          ? "bg-[#FACC15] font-semibold text-[#0F172A] shadow-sm"
-                          : "border border-slate-200/80 bg-white text-slate-700 hover:bg-slate-100",
-                      )}
-                    >
-                      {tab.label}
-                    </button>
-                  ))}
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex flex-wrap gap-2" role="tablist" aria-label="Requirement sections">
+                    {(
+                      [
+                        { value: "rates" as const, label: "Carrier rates", icon: Sparkles },
+                        { value: "overview" as const, label: "Load details", icon: Package },
+                      ] as const
+                    ).map((tab) => {
+                      const TabIcon = tab.icon;
+                      const active = detailTab === tab.value;
+                      return (
+                        <button
+                          key={tab.value}
+                          type="button"
+                          role="tab"
+                          aria-selected={active}
+                          onClick={() => setDetailTab(tab.value)}
+                          className={cn(
+                            "inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FACC15]/50",
+                            active
+                              ? "bg-[#FACC15] text-[#0F172A] shadow-sm"
+                              : "border border-slate-200/80 bg-slate-50/70 text-slate-700 hover:bg-slate-100",
+                          )}
+                        >
+                          <TabIcon className="size-3.5" aria-hidden />
+                          {tab.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <p className="text-xs font-medium text-slate-500">
+                    {detailTab === "rates"
+                      ? "Broker-curated all-in freight rates ready to award"
+                      : "Lane, schedule, cargo, and vehicle details"}
+                  </p>
                 </div>
               ) : (
                 <AnimatedTabs<RequirementDetailTab>
@@ -1003,93 +1179,115 @@ function RequirementDealDesk({
 
           {showOverviewBody ? (
             <>
-              <div className={cn("border-b px-5 py-4", isPage ? "border-slate-100" : "border-border")}>
+              <div className={cn("px-5 py-5 sm:px-6", !isPage && "border-b border-border")}>
                 <p
                   className={cn(
                     "mb-3 text-[11px] font-semibold uppercase tracking-wide",
                     isPage ? "text-slate-500" : "text-muted-foreground",
                   )}
                 >
-                  Lane
+                  Corridor &amp; transit lane
                 </p>
-                <RouteVisual pickup={requirement.pickup} destination={requirement.destination} />
-              </div>
-
-              <dl
-                className={cn(
-                  "grid grid-cols-2 gap-4 border-b px-5 py-4 text-sm sm:grid-cols-4",
-                  isPage ? "border-slate-100" : "border-border",
-                )}
-              >
-                <Fact label="Pickup" value={formatDateTime(requirement.timing.pickupAt)} page={isPage} />
-                <Fact label="Deliver by" value={formatDateTime(requirement.timing.deliveryBy)} page={isPage} />
-                <Fact
-                  label="Load"
-                  value={`${requirement.quantity} ${requirement.quantityUnit}`}
-                  page={isPage}
-                />
-                <Fact label="Vehicle" value={VEHICLE_TYPE_LABELS[requirement.vehicleType]} page={isPage} />
-              </dl>
-
-              <div className="space-y-3 px-5 py-4 text-sm">
-                <p
+                <div
                   className={cn(
-                    "text-[11px] font-semibold uppercase tracking-wide",
-                    isPage ? "text-slate-500" : "text-muted-foreground",
+                    isPage &&
+                      "rounded-2xl border border-slate-100 bg-gradient-to-r from-slate-50/90 via-white to-slate-50/90 p-4 sm:p-5",
                   )}
                 >
-                  Cargo &amp; notes
-                </p>
-                <p className={cn("leading-relaxed", isPage ? "text-slate-700" : undefined)}>
-                  {requirement.materialDescription}
-                </p>
-                {requirement.vehicleRequirements ? (
-                  <p className={isPage ? "text-slate-600" : "text-muted-foreground"}>
-                    <span className={cn("font-medium", isPage ? "text-[#0F172A]" : "text-foreground")}>
-                      Vehicle needs:
-                    </span>{" "}
-                    {requirement.vehicleRequirements}
-                  </p>
-                ) : null}
-                {requirement.additionalInstructions ? (
-                  <p className={isPage ? "text-slate-600" : "text-muted-foreground"}>
-                    <span className={cn("font-medium", isPage ? "text-[#0F172A]" : "text-foreground")}>
-                      Instructions:
-                    </span>{" "}
-                    {requirement.additionalInstructions}
-                  </p>
-                ) : null}
-                {requirement.clientBudgetInr ? (
-                  <p
-                    className={cn(
-                      "flex flex-wrap items-center gap-2 rounded-xl border border-dashed px-3 py-2 text-sm",
-                      isPage
-                        ? "border-amber-200/80 bg-amber-50/80"
-                        : "border-brand/25 bg-brand/5",
-                    )}
-                  >
-                    <Lock className={cn("size-3.5 shrink-0", isPage ? "text-amber-700" : "text-brand")} />
-                    <span>
-                      <span className={cn("font-medium", isPage ? "text-[#0F172A]" : "text-foreground")}>
-                        Your budget (private):
-                      </span>{" "}
-                      <span className="font-mono font-semibold tabular-nums">
-                        {formatInr(requirement.clientBudgetInr)}
-                      </span>
-                    </span>
-                  </p>
-                ) : null}
+                  <RouteVisual pickup={requirement.pickup} destination={requirement.destination} />
+                </div>
               </div>
+
+              {!isPage ? (
+                <>
+                  <dl className="grid grid-cols-2 gap-4 border-b border-border px-5 py-4 text-sm sm:grid-cols-4">
+                    <Fact label="Pickup" value={formatDateTime(requirement.timing.pickupAt)} />
+                    <Fact label="Deliver by" value={formatDateTime(requirement.timing.deliveryBy)} />
+                    <Fact
+                      label="Load volume"
+                      value={`${requirement.quantity} ${requirement.quantityUnit}`}
+                    />
+                    <Fact label="Vehicle" value={VEHICLE_TYPE_LABELS[requirement.vehicleType]} />
+                  </dl>
+                  <div className="space-y-3 px-5 py-4 text-sm">
+                    <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                      Cargo &amp; notes
+                    </p>
+                    <p className="leading-relaxed">{requirement.materialDescription}</p>
+                    {requirement.vehicleRequirements ? (
+                      <p className="text-muted-foreground">
+                        <span className="font-medium text-foreground">Vehicle needs:</span>{" "}
+                        {requirement.vehicleRequirements}
+                      </p>
+                    ) : null}
+                    {requirement.additionalInstructions ? (
+                      <p className="text-muted-foreground">
+                        <span className="font-medium text-foreground">Instructions:</span>{" "}
+                        {requirement.additionalInstructions}
+                      </p>
+                    ) : null}
+                    {requirement.clientBudgetInr ? (
+                      <p className="flex flex-wrap items-center gap-2 rounded-xl border border-dashed border-brand/25 bg-brand/5 px-3 py-2 text-sm">
+                        <Lock className="size-3.5 shrink-0 text-brand" />
+                        <span>
+                          <span className="font-medium text-foreground">Your budget (private):</span>{" "}
+                          <span className="font-mono font-semibold tabular-nums">
+                            {formatInr(requirement.clientBudgetInr)}
+                          </span>
+                        </span>
+                      </p>
+                    ) : null}
+                  </div>
+                </>
+              ) : null}
             </>
           ) : (
-            <p className={cn("px-5 py-4 text-xs", isPage ? "text-slate-500" : "text-muted-foreground")}>
-              Select a carrier rate to award this load and start indent creation.
-            </p>
+            <div className={cn("px-5 py-4 text-xs sm:px-6", isPage ? "text-slate-600" : "text-muted-foreground")}>
+              Select a broker-quoted carrier rate below to award this requirement and trigger indent creation.
+            </div>
           )}
         </article>
 
+        {isPage && showOverviewBody ? (
+          <div className="grid gap-5 md:grid-cols-2">
+            <section className="rounded-3xl border border-slate-200/80 bg-white p-5 shadow-[0_18px_50px_-32px_rgba(15,23,42,0.35)] transition duration-200 hover:-translate-y-0.5 hover:shadow-lg sm:p-6">
+              <div className="flex items-center gap-3">
+                <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-amber-100 text-amber-700">
+                  <Package className="size-5" aria-hidden />
+                </span>
+                <div>
+                  <h3 className="text-sm font-semibold text-[#0F172A]">Cargo &amp; material</h3>
+                  <p className="text-xs text-slate-500">
+                    {requirement.singleTruck ? "Single truck shipment" : "Multi-truck shipment"}
+                  </p>
+                </div>
+              </div>
+              <p className="mt-4 text-sm leading-relaxed text-slate-700">
+                {requirement.materialDescription}
+              </p>
+            </section>
+
+            <section className="rounded-3xl border border-slate-200/80 bg-white p-5 shadow-[0_18px_50px_-32px_rgba(15,23,42,0.35)] transition duration-200 hover:-translate-y-0.5 hover:shadow-lg sm:p-6">
+              <div className="flex items-center gap-3">
+                <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-blue-100 text-blue-600">
+                  <ClipboardList className="size-5" aria-hidden />
+                </span>
+                <div>
+                  <h3 className="text-sm font-semibold text-[#0F172A]">Vehicle &amp; handling notes</h3>
+                  <p className="text-xs text-slate-500">Truck configuration and instructions</p>
+                </div>
+              </div>
+              <p className="mt-4 text-sm leading-relaxed text-slate-700">
+                {[requirement.vehicleRequirements, requirement.additionalInstructions]
+                  .filter(Boolean)
+                  .join(" · ") || "Standard loading and unloading."}
+              </p>
+            </section>
+          </div>
+        ) : null}
+
         {isCurated && detailTab === "rates" ? (
-          <div className={cn(cardSurface, "px-5 py-5")}>
+          <div className={cn(cardSurface, "px-5 py-5 sm:px-6 sm:py-6")}>
             <ClientCuratedCarrierOffers
               layout="desk"
               requirementId={requirement.id}
@@ -1100,30 +1298,21 @@ function RequirementDealDesk({
           </div>
         ) : null}
 
-        {isDraft ? (
-          <p className={cn("text-center text-xs", isPage ? "text-slate-500" : "mt-4 text-muted-foreground")}>
+        {!isPage && isDraft ? (
+          <p className="mt-4 text-center text-xs text-muted-foreground">
             Carrier offers appear here after you publish this load.
           </p>
         ) : null}
 
-        {showOverviewBody &&
+        {!isPage &&
+        showOverviewBody &&
         (requirement.status === "PUBLISHED" ||
           requirement.status === "AUCTION_LIVE" ||
           requirement.status === "AUCTION_CLOSED") ? (
-          <div
-            className={cn(
-              "px-4 py-4 text-sm",
-              isPage
-                ? "rounded-2xl border border-blue-200/70 bg-blue-50 text-blue-900"
-                : "mt-8 rounded-xl border border-border bg-muted/40 text-muted-foreground",
-            )}
-          >
+          <div className="mt-8 rounded-xl border border-border bg-muted/40 px-4 py-4 text-sm text-muted-foreground">
             Our operations team is running a carrier auction for this load. You will see broker-quoted
             carrier rates here when curation is complete — open the{" "}
-            <strong className={cn("font-medium", isPage ? "text-blue-950" : "text-foreground")}>
-              Carrier rates
-            </strong>{" "}
-            tab when ready.
+            <strong className="font-medium text-foreground">Carrier rates</strong> tab when ready.
           </div>
         ) : null}
 
@@ -1192,7 +1381,7 @@ function RequirementDealDesk({
           className={cn(
             "flex shrink-0 flex-col",
             isPage
-              ? "xl:sticky xl:top-4 xl:max-h-[calc(100dvh-11rem)] xl:w-[400px] xl:overflow-hidden xl:rounded-2xl xl:border xl:border-slate-200/80 xl:bg-white xl:shadow-[0_2px_12px_rgba(15,23,42,0.04)] 2xl:w-[420px]"
+              ? "xl:sticky xl:top-4 xl:max-h-[calc(100dvh-11rem)] xl:w-[400px] xl:overflow-hidden xl:rounded-3xl xl:border xl:border-slate-200/80 xl:bg-white xl:shadow-[0_18px_50px_-32px_rgba(15,23,42,0.35)] 2xl:w-[420px]"
               : "w-[380px] border-l border-border bg-card 2xl:w-[420px]",
           )}
         >
@@ -1230,7 +1419,11 @@ function RequirementDealDesk({
 
 function Fact({ label, value, page }: { label: string; value: string; page?: boolean }) {
   return (
-    <div>
+    <div
+      className={cn(
+        page && "rounded-2xl border border-slate-100 bg-slate-50/75 px-3.5 py-2.5",
+      )}
+    >
       <dt
         className={cn(
           "text-[10px] font-semibold uppercase tracking-[0.14em]",

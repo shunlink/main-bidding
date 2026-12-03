@@ -1,7 +1,7 @@
 "use client";
 
 import { Timer } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { LiveIndicator } from "@/components/motion/live-indicator";
 import { cn } from "@/lib/utils";
@@ -22,9 +22,18 @@ export function formatAuctionCountdown(remainingMs: number, withSeconds = false)
   return `${hours}h ${minutes}m`;
 }
 
+function splitHms(remainingMs: number): [string, string, string] {
+  if (remainingMs <= 0) return ["00", "00", "00"];
+  const totalSec = Math.max(0, Math.floor(remainingMs / 1000));
+  const h = Math.floor(totalSec / 3600);
+  const m = Math.floor((totalSec % 3600) / 60);
+  const s = totalSec % 60;
+  return [h, m, s].map((n) => String(n).padStart(2, "0")) as [string, string, string];
+}
+
 type VendorAuctionCountdownProps = {
   closesAt: string | null | undefined;
-  variant?: "compact" | "prominent";
+  variant?: "compact" | "prominent" | "hero";
   className?: string;
   onClosed?: () => void;
 };
@@ -36,8 +45,12 @@ export function VendorAuctionCountdown({
   onClosed,
 }: VendorAuctionCountdownProps) {
   const [remainingMs, setRemainingMs] = useState<number | null>(null);
+  const onClosedRef = useRef(onClosed);
+  const firedClosedRef = useRef(false);
+  onClosedRef.current = onClosed;
 
   useEffect(() => {
+    firedClosedRef.current = false;
     if (!closesAt) {
       setRemainingMs(null);
       return;
@@ -45,14 +58,15 @@ export function VendorAuctionCountdown({
     const tick = () => {
       const ms = Date.parse(closesAt) - Date.now();
       setRemainingMs(ms);
-      if (ms <= 0) {
-        onClosed?.();
+      if (ms <= 0 && !firedClosedRef.current) {
+        firedClosedRef.current = true;
+        onClosedRef.current?.();
       }
     };
     tick();
     const id = window.setInterval(tick, 1_000);
     return () => window.clearInterval(id);
-  }, [closesAt, onClosed]);
+  }, [closesAt]);
 
   if (!closesAt || remainingMs === null) {
     return null;
@@ -77,6 +91,47 @@ export function VendorAuctionCountdown({
         <Timer className="size-3 shrink-0" />
         {closed ? "Closed" : formatAuctionCountdown(remainingMs, false)}
       </span>
+    );
+  }
+
+  if (variant === "hero") {
+    const [hh, mm, ss] = splitHms(remainingMs);
+    const units = [
+      { value: hh, label: "Hrs" },
+      { value: mm, label: "Mins" },
+      { value: ss, label: "Secs" },
+    ];
+    return (
+      <div className={cn("text-center", className)} role="status" aria-live="polite">
+        <p className="inline-flex items-center justify-center gap-1.5 text-xs font-medium text-slate-300">
+          <Timer className="size-3.5 text-[#FACC15]" aria-hidden />
+          {closed ? "Auction Closed" : "Auction Ends In"}
+        </p>
+        <div className="mt-2.5 flex items-start justify-center gap-2 sm:gap-3">
+          {units.map((unit, idx) => (
+            <div key={unit.label} className="flex items-start gap-2 sm:gap-3">
+              {idx > 0 ? (
+                <span className="pt-0.5 font-mono text-2xl font-bold text-[#FACC15]/80 sm:text-3xl">
+                  :
+                </span>
+              ) : null}
+              <div className="min-w-[2.5rem]">
+                <p
+                  className={cn(
+                    "font-mono text-3xl font-extrabold tabular-nums tracking-tight sm:text-[2.125rem]",
+                    closed ? "text-slate-400" : urgent ? "text-rose-400" : "text-[#FACC15]",
+                  )}
+                >
+                  {unit.value}
+                </p>
+                <p className="mt-0.5 text-[10px] font-medium uppercase tracking-wider text-slate-400">
+                  {unit.label}
+                </p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
     );
   }
 
@@ -118,7 +173,7 @@ function MotionLabel({ closed, urgent }: { closed: boolean; urgent: boolean }) {
             closed ? "text-muted-foreground" : urgent ? "text-destructive" : "text-brand",
           )}
         />
-        {closed ? "Bidding closed" : urgent ? "Bidding ends soon" : "Time left to bid"}
+        <span>{closed ? "Auction closed" : urgent ? "Closing soon" : "Auction closes in"}</span>
       </p>
     </div>
   );

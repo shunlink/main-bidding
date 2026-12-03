@@ -4,6 +4,8 @@ import { AppError } from "@/lib/security/errors";
 
 export const MIN_BID_DURATION_HOURS = 2;
 export const PICKUP_CLOSE_BUFFER_HOURS = 1;
+export const MIN_EFFECTIVE_BID_HOURS =
+  MIN_BID_DURATION_HOURS - PICKUP_CLOSE_BUFFER_HOURS;
 
 const MS_PER_HOUR = 60 * 60 * 1000;
 
@@ -22,7 +24,6 @@ function parsePickupMs(pickupAtIso: string): number {
 export function assertValidBidDurationHours(bidDurationHours: number): void {
   if (
     !Number.isFinite(bidDurationHours) ||
-    !Number.isInteger(bidDurationHours) ||
     bidDurationHours < MIN_BID_DURATION_HOURS
   ) {
     throw new AppError(
@@ -36,15 +37,23 @@ export function assertValidBidDurationHours(bidDurationHours: number): void {
   }
 }
 
+export function computeEffectiveBidDurationHours(bidDurationHours: number): number {
+  assertValidBidDurationHours(bidDurationHours);
+  return Math.max(
+    MIN_EFFECTIVE_BID_HOURS,
+    bidDurationHours - PICKUP_CLOSE_BUFFER_HOURS,
+  );
+}
+
 export function computeScheduledCloseAt(input: {
   startedAt: Date;
   bidDurationHours: number;
   pickupAtIso: string;
 }): Date {
-  assertValidBidDurationHours(input.bidDurationHours);
+  const effectiveBidHours = computeEffectiveBidDurationHours(input.bidDurationHours);
   const pickupMs = parsePickupMs(input.pickupAtIso);
   const pickupCapMs = pickupMs - PICKUP_CLOSE_BUFFER_HOURS * MS_PER_HOUR;
-  const durationEndMs = input.startedAt.getTime() + input.bidDurationHours * MS_PER_HOUR;
+  const durationEndMs = input.startedAt.getTime() + effectiveBidHours * MS_PER_HOUR;
   return new Date(Math.min(durationEndMs, pickupCapMs));
 }
 
@@ -72,9 +81,9 @@ export function assertCanStartAuction(input: {
   const scheduledCloseAt = computeScheduledCloseAt(input);
   const remainingMs = scheduledCloseAt.getTime() - nowMs;
 
-  if (remainingMs < MIN_BID_DURATION_HOURS * MS_PER_HOUR) {
+  if (remainingMs < MIN_EFFECTIVE_BID_HOURS * MS_PER_HOUR) {
     throw new AppError(
-      `Not enough time for the minimum ${MIN_BID_DURATION_HOURS}-hour bid window before pickup. Shorten the bid window or move pickup later.`,
+      `Not enough time for the minimum ${MIN_EFFECTIVE_BID_HOURS}-hour bid window before pickup. Shorten the arrange-pickup window or move pickup later.`,
       {
         statusCode: 422,
         code: "BID_WINDOW_TOO_SHORT",

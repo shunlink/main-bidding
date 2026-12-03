@@ -3,8 +3,10 @@ import test from "node:test";
 
 import {
   MIN_BID_DURATION_HOURS,
+  MIN_EFFECTIVE_BID_HOURS,
   assertCanStartAuction,
   assertValidBidDurationHours,
+  computeEffectiveBidDurationHours,
   computeScheduledCloseAt,
   isAuctionBiddingOpen,
   isAuctionPastClose,
@@ -21,7 +23,13 @@ test("assertValidBidDurationHours rejects < 2", () => {
   });
 });
 
-test("computeScheduledCloseAt uses duration when pickup cap is later", () => {
+test("computeEffectiveBidDurationHours subtracts 1 hour buffer", () => {
+  assert.equal(computeEffectiveBidDurationHours(6), 5);
+  assert.equal(computeEffectiveBidDurationHours(2), MIN_EFFECTIVE_BID_HOURS);
+  assert.equal(computeEffectiveBidDurationHours(2.5), 1.5);
+});
+
+test("computeScheduledCloseAt gives vendors client duration minus 1 hour when pickup cap is later", () => {
   const startedAt = new Date("2026-12-01T10:00:00.000Z");
   const pickupAt = "2026-12-01T20:00:00.000Z";
   const close = computeScheduledCloseAt({
@@ -29,7 +37,7 @@ test("computeScheduledCloseAt uses duration when pickup cap is later", () => {
     bidDurationHours: 6,
     pickupAtIso: pickupAt,
   });
-  assert.equal(close.toISOString(), "2026-12-01T16:00:00.000Z");
+  assert.equal(close.toISOString(), "2026-12-01T15:00:00.000Z");
 });
 
 test("computeScheduledCloseAt capped by pickup minus 1 hour", () => {
@@ -43,9 +51,9 @@ test("computeScheduledCloseAt capped by pickup minus 1 hour", () => {
   assert.equal(close.toISOString(), "2026-12-01T13:00:00.000Z");
 });
 
-test("assertCanStartAuction requires at least MIN hours of remaining window", () => {
+test("assertCanStartAuction requires at least MIN effective hours of remaining window", () => {
   const startedAt = new Date("2026-12-01T10:00:00.000Z");
-  const pickupAt = "2026-12-01T12:30:00.000Z";
+  const pickupAt = "2026-12-01T11:30:00.000Z";
   assert.throws(
     () =>
       assertCanStartAuction({
@@ -61,7 +69,7 @@ test("assertCanStartAuction requires at least MIN hours of remaining window", ()
   );
 });
 
-test("assertCanStartAuction succeeds with enough room", () => {
+test("assertCanStartAuction succeeds with minimum client duration (2h -> 1h vendor countdown)", () => {
   const startedAt = new Date("2026-12-01T10:00:00.000Z");
   const pickupAt = "2026-12-01T20:00:00.000Z";
   const { scheduledCloseAt } = assertCanStartAuction({
@@ -71,7 +79,7 @@ test("assertCanStartAuction succeeds with enough room", () => {
   });
   assert.equal(
     scheduledCloseAt.getTime(),
-    startedAt.getTime() + MIN_BID_DURATION_HOURS * H,
+    startedAt.getTime() + MIN_EFFECTIVE_BID_HOURS * H,
   );
 });
 

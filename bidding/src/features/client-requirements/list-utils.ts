@@ -14,6 +14,25 @@ function compareStrings(a: string, b: string, dir: "asc" | "desc") {
   return dir === "asc" ? result : -result;
 }
 
+export function matchesPickupDateWindow(
+  pickupAt: string,
+  pickupFrom?: string,
+  pickupTo?: string,
+): boolean {
+  if (!pickupFrom && !pickupTo) return true;
+  const pickupMs = Date.parse(pickupAt);
+  if (Number.isNaN(pickupMs)) return false;
+  if (pickupFrom) {
+    const fromMs = Date.parse(pickupFrom);
+    if (!Number.isNaN(fromMs) && pickupMs < fromMs) return false;
+  }
+  if (pickupTo) {
+    const toMs = Date.parse(pickupTo);
+    if (!Number.isNaN(toMs) && pickupMs > toMs + 86_399_999) return false;
+  }
+  return true;
+}
+
 export function filterAndSortRequirements(
   items: ClientRequirementListItem[],
   query: RequirementsListQuery,
@@ -25,6 +44,9 @@ export function filterAndSortRequirements(
       return false;
     }
     if (query.vehicleType !== "ALL" && item.vehicleType !== query.vehicleType) {
+      return false;
+    }
+    if (!matchesPickupDateWindow(item.pickupAt, query.pickupFrom, query.pickupTo)) {
       return false;
     }
     if (!search) {

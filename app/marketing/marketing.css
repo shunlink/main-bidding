@@ -1580,8 +1580,8 @@ a.sl-footer-platform-title:hover { color: #ffd33d; }
     .sponsor-hero,
     .sl-careers-reference-hero
   ) {
-    min-height: clamp(560px, 88svh, 860px);
-    height: clamp(560px, 88svh, 860px);
+    min-height: clamp(520px, 82svh, 820px);
+    height: auto;
   }
 
   :where(
@@ -1601,7 +1601,7 @@ a.sl-footer-platform-title:hover { color: #ffd33d; }
     .vas-hero-inner
   ) {
     min-height: inherit;
-    height: 100%;
+    height: auto;
     align-content: center;
   }
 
@@ -1721,6 +1721,35 @@ a.sl-footer-platform-title:hover { color: #ffd33d; }
     align-items: center;
     justify-content: flex-end;
     gap: 24px;
+  }
+}
+
+@media (min-width: 801px) and (max-width: 1024px) {
+  .sl-header .sl-brand {
+    width: 136px;
+    flex: 0 0 136px;
+  }
+
+  .sl-nav {
+    gap: 12px;
+  }
+
+  .sl-nav-links {
+    gap: 12px !important;
+  }
+
+  .sl-nav-group > :is(button, .sl-nav-group-trigger),
+  .sl-nav-careers {
+    font-size: 11px;
+    white-space: nowrap;
+  }
+
+  .sl-nav-contact {
+    padding: 9px 12px;
+    gap: 8px;
+    font-size: 11px;
+    white-space: nowrap;
+    flex-shrink: 0;
   }
 }
 

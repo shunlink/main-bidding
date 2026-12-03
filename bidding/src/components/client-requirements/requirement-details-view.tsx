@@ -1,5 +1,7 @@
+import type { ReactNode } from "react";
 import type { ClientRequirementDetail } from "@/features/client-requirements/types";
 import { VEHICLE_TYPE_LABELS } from "@/features/client-requirements/constants";
+import { RouteSummaryInline } from "@/components/bidding/route-visual";
 import { Card } from "@/components/ui/card";
 import { ClientOnlyNotice } from "./client-only-notice";
 import { RequirementStatusBadge } from "./requirement-status-badge";
@@ -38,7 +40,7 @@ export function RequirementDetailsView({
       <header className="space-y-2">
         <div className="flex flex-wrap items-center gap-3">
           <h2 className="text-xl font-semibold text-slate-900">
-            {requirement.title}
+            <RouteSummaryInline summary={requirement.title} />
           </h2>
           <RequirementStatusBadge status={requirement.status} />
         </div>
@@ -55,7 +57,10 @@ export function RequirementDetailsView({
               label="Destination"
               value={formatLocation(requirement.destination)}
             />
-            <DetailRow label="Route summary" value={requirement.routeSummary} />
+            <DetailRow
+              label="Route summary"
+              value={<RouteSummaryInline summary={requirement.routeSummary} />}
+            />
           </dl>
         </Card>
         <Card title="Schedule & load">
@@ -69,8 +74,8 @@ export function RequirementDetailsView({
               value={formatDateTime(requirement.timing.deliveryBy)}
             />
             <DetailRow
-              label="Bid window"
-              value={`${requirement.timing.bidDurationHours} hours after admin starts (minimum 2h, closes 1h before pickup)`}
+              label="Arrange pickup within"
+              value={`${requirement.timing.bidDurationHours} hours total (vendors bid for ${Math.max(1, requirement.timing.bidDurationHours - 1)}h after start; closes at least 1h before pickup)`}
             />
             <DetailRow
               label="Quantity"
@@ -121,7 +126,7 @@ export function RequirementDetailsView({
   );
 }
 
-function DetailRow({ label, value }: { label: string; value: string }) {
+function DetailRow({ label, value }: { label: string; value: ReactNode }) {
   return (
     <div>
       <dt className="text-xs font-medium uppercase tracking-wide text-slate-500">

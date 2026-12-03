@@ -25,6 +25,7 @@ export function ClientMainSurface({
     pathname === "/vendor/fleet" ||
     pathname === "/vendor/bids" ||
     pathname === "/vendor/empty-vehicles/new" ||
+    pathname === "/faq" ||
     pathname.startsWith("/vendor/requirements/")
   ) {
     const vendorShell =

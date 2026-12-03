@@ -8,6 +8,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { RouteSummaryInline } from "@/components/bidding/route-visual";
 import { cn } from "@/lib/utils";
 import { RequirementStatusBadge } from "./requirement-status-badge";
 
@@ -78,10 +79,10 @@ export function RequirementsTable({
                   <RequirementStatusBadge status={item.status} />
                 </TableCell>
                 <TableCell className="font-medium text-foreground">
-                  {item.title}
+                  <RouteSummaryInline summary={item.title} />
                 </TableCell>
                 <TableCell className="text-muted-foreground">
-                  {item.routeSummary}
+                  <RouteSummaryInline summary={item.routeSummary} />
                 </TableCell>
                 <TableCell className="text-muted-foreground">
                   {VEHICLE_TYPE_LABELS[item.vehicleType]}

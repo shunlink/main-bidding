@@ -57,16 +57,16 @@ export function VendorTripProgressStepper({
 
   return (
     <div className={cn("w-full min-w-[280px]", className)} role="list" aria-label="Trip progress">
-      <div className="relative pt-1">
+      <div className="relative pt-0.5">
         <div
           aria-hidden
-          className="pointer-events-none absolute left-[10%] right-[10%] top-[17px] h-0.5 rounded-full bg-slate-200"
+          className="pointer-events-none absolute left-[12.5%] right-[12.5%] top-[19px] border-t border-dashed border-slate-300/90"
         />
         <motion.div
           aria-hidden
-          className="pointer-events-none absolute left-[10%] top-[17px] h-0.5 rounded-full bg-[#FACC15]"
+          className="pointer-events-none absolute left-[12.5%] top-[19px] h-0.5 -translate-y-px rounded-full bg-[#FACC15]"
           initial={false}
-          animate={{ width: `${barFill * 0.8}%` }}
+          animate={{ width: `${barFill * 0.75}%` }}
           transition={{ duration: 0.35, ease: "easeOut" }}
         />
 
@@ -83,36 +83,47 @@ export function VendorTripProgressStepper({
 
             return (
               <li key={label} className="flex flex-1 flex-col items-center">
-                <motion.span
-                  layout
-                  animate={
-                    active && !reduceMotion
-                      ? { scale: [1, 1.07, 1], boxShadow: ["0 0 0 0 rgba(250,204,21,0)", "0 0 14px rgba(250,204,21,0.5)", "0 0 0 0 rgba(250,204,21,0)"] }
-                      : { scale: 1 }
-                  }
-                  transition={
-                    active && !reduceMotion
-                      ? { duration: 2.4, repeat: Infinity, repeatDelay: 1.2, ease: "easeInOut" }
-                      : { duration: 0.25 }
-                  }
-                  className={cn(
-                    "relative grid size-9 place-items-center rounded-full border-2 transition-shadow",
-                    done &&
-                      "border-emerald-500 bg-emerald-500 text-white shadow-[0_0_0_4px_rgba(255,255,255,1),0_0_0_7px_rgba(226,232,240,0.95)]",
-                    active &&
-                      "border-[#EAB308] bg-[#FACC15] text-[#0F172A] shadow-[0_0_0_4px_rgba(255,255,255,1),0_0_0_8px_rgba(250,204,21,0.38),0_0_18px_rgba(250,204,21,0.45)]",
-                    pending &&
-                      "border-slate-200 bg-white text-slate-300 shadow-[0_0_0_4px_rgba(255,255,255,1),0_0_0_6px_rgba(241,245,249,1)]",
-                  )}
-                >
-                  {done ? <Check className="size-4 stroke-[2.5]" aria-hidden /> : null}
-                  {active ? <Truck className="size-4" strokeWidth={2.25} aria-hidden /> : null}
-                </motion.span>
+                <div className="grid h-9 w-9 place-items-center">
+                  <motion.span
+                    layout
+                    animate={
+                      active && !reduceMotion
+                        ? {
+                            scale: [1, 1.06, 1],
+                            boxShadow: [
+                              "0 0 0 5px rgba(254,240,138,0.65)",
+                              "0 0 0 8px rgba(250,204,21,0.35)",
+                              "0 0 0 5px rgba(254,240,138,0.65)",
+                            ],
+                          }
+                        : { scale: 1 }
+                    }
+                    transition={
+                      active && !reduceMotion
+                        ? { duration: 2.4, repeat: Infinity, repeatDelay: 1.2, ease: "easeInOut" }
+                        : { duration: 0.25 }
+                    }
+                    className={cn(
+                      "relative grid place-items-center rounded-full transition-shadow",
+                      done && "size-7 bg-emerald-500 text-white shadow-2xs",
+                      active &&
+                        "size-8 border border-[#EAB308] bg-[#FACC15] text-[#0F172A] shadow-[0_0_0_5px_rgba(254,240,138,0.75)]",
+                      pending && "size-6 border-2 border-slate-300/90 bg-white text-transparent",
+                    )}
+                  >
+                    {done ? <Check className="size-3.5 stroke-[2.75]" aria-hidden /> : null}
+                    {active ? <Truck className="size-4" strokeWidth={2.2} aria-hidden /> : null}
+                  </motion.span>
+                </div>
 
                 <p
                   className={cn(
-                    "mt-2 text-center text-[11px] leading-tight",
-                    active ? "font-bold text-[#0F172A]" : done ? "font-semibold text-[#0F172A]" : "font-medium text-slate-400",
+                    "mt-1.5 text-center text-[11px] leading-tight",
+                    active
+                      ? "font-bold text-[#0F172A]"
+                      : done
+                        ? "font-semibold text-[#0F172A]"
+                        : "font-medium text-slate-400",
                   )}
                 >
                   {label}
@@ -120,7 +131,7 @@ export function VendorTripProgressStepper({
                 <p
                   className={cn(
                     "mt-0.5 min-h-[14px] text-center text-[10px] tabular-nums leading-tight",
-                    showTime ? "text-slate-500" : "text-transparent",
+                    showTime ? "text-slate-400" : "text-transparent",
                   )}
                   aria-hidden={!showTime}
                 >

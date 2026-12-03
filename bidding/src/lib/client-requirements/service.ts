@@ -2,11 +2,13 @@ import type { LoadRequirement, Prisma } from "@prisma/client";
 import Decimal from "decimal.js";
 import { z } from "zod";
 
+import { matchesPickupDateWindow } from "@/features/client-requirements/list-utils";
 import type { RequirementsListQuery } from "@/features/client-requirements/types";
 import type { DashboardSummary } from "@/features/client-requirements/types";
 import { REQUIREMENT_STATUSES } from "@/features/client-requirements/types";
 import { deriveRequirementTitle } from "@/features/client-requirements/derive-requirement-title";
 import { requirementFormSchema } from "@/features/client-requirements/validation";
+import { closeDueAuctions } from "@/lib/auction/close-due-auctions";
 import { logAuditEvent } from "@/lib/audit/log-audit-event";
 import { assertCanPublishLoadRequirement } from "@/lib/authorization/onboarding";
 import { requireCompanyAccess } from "@/lib/authorization/membership";
@@ -268,6 +270,7 @@ export async function listClientRequirements(input: {
     companyId: input.companyId,
     kind: "CLIENT",
   });
+  await closeDueAuctions({ limit: 20 });
 
   const search = input.query.search.trim();
   const statusFilter = requirementStatusesForFilter(input.query.status);
@@ -288,6 +291,38 @@ export async function listClientRequirements(input: {
         }
       : {}),
   };
+
+  if (input.query.pickupFrom || input.query.pickupTo) {
+    const rows = await prisma.loadRequirement.findMany({
+      where,
+      orderBy: listOrderBy(input.query),
+      include: {
+        _count: { select: { bids: true } },
+      },
+    });
+    let filtered = rows
+      .map((row) => toClientListItem(row))
+      .filter((item) =>
+        matchesPickupDateWindow(
+          item.pickupAt,
+          input.query.pickupFrom,
+          input.query.pickupTo,
+        ),
+      );
+    if (input.query.sortBy === "pickupAt") {
+      filtered = [...filtered].sort((a, b) => {
+        const cmp = a.pickupAt.localeCompare(b.pickupAt);
+        return input.query.sortDir === "asc" ? cmp : -cmp;
+      });
+    }
+    const start = (input.query.page - 1) * input.query.pageSize;
+    return {
+      items: filtered.slice(start, start + input.query.pageSize),
+      total: filtered.length,
+      page: input.query.page,
+      pageSize: input.query.pageSize,
+    };
+  }
 
   const [total, rows] = await prisma.$transaction([
     prisma.loadRequirement.count({ where }),
@@ -329,6 +364,7 @@ export async function getClientRequirementDetail(input: {
     companyId: input.companyId,
     kind: "CLIENT",
   });
+  await closeDueAuctions({ limit: 20 });
 
   const row = await getRequirementForCompany(
     input.companyId,
@@ -367,6 +403,7 @@ export async function getClientDashboardSummary(input: {
     companyId: input.companyId,
     kind: "CLIENT",
   });
+  await closeDueAuctions({ limit: 20 });
 
   const grouped = await prisma.loadRequirement.groupBy({
     by: ["status"],

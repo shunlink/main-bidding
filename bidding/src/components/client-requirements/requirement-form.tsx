@@ -15,9 +15,9 @@ import {
 import type { RequirementFormValues } from "@/features/client-requirements/types";
 import { VEHICLE_TYPES } from "@/features/client-requirements/types";
 import { VEHICLE_TYPE_LABELS } from "@/features/client-requirements/constants";
-import { MIN_BID_DURATION_HOURS } from "@/lib/auction/auction-close-schedule";
 import { formatDateTime, formatInr } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { RouteSummaryInline } from "@/components/bidding/route-visual";
 import { ClientOnlyNotice } from "./client-only-notice";
 import { FormField, fieldControlClass } from "./form-field";
 
@@ -183,10 +183,10 @@ export function RequirementForm({
             {step === 0 ? (
               <>
                 <h3 className="text-base font-semibold tracking-tight text-foreground">
-                  Requirement creation
+                  Where and when
                 </h3>
                 <p className="text-sm text-muted-foreground">
-                  Enter pickup and drop details, then schedule.
+                  Enter pickup and drop locations, then choose when you need the truck.
                 </p>
                 <div className="grid gap-4 md:grid-cols-2">
                   <LocationFields
@@ -209,7 +209,7 @@ export function RequirementForm({
                   />
                 </div>
                 <div className="grid gap-4 sm:grid-cols-2">
-                  <FormField label="Pickup date & time" htmlFor="pickup-at" required error={errors.timing?.pickupAt}>
+                  <FormField label="When do you need it picked up?" htmlFor="pickup-at" required error={errors.timing?.pickupAt}>
                     <input
                       id="pickup-at"
                       type="datetime-local"
@@ -221,7 +221,7 @@ export function RequirementForm({
                       }
                     />
                   </FormField>
-                  <FormField label="Deliver by (optional)" htmlFor="delivery-by" error={errors.timing?.deliveryBy}>
+                  <FormField label="When should it be delivered? (optional)" htmlFor="delivery-by" error={errors.timing?.deliveryBy}>
                     <input
                       id="delivery-by"
                       type="datetime-local"
@@ -237,24 +237,20 @@ export function RequirementForm({
                     />
                   </FormField>
                   <FormField
-                    label="Bid window (hours after auction starts)"
+                    label="Arrange pickup within"
                     htmlFor="bid-duration-hours"
                     required
                     error={errors.timing?.bidDurationHours}
-                    hint={`Minimum ${MIN_BID_DURATION_HOURS} hours. Bidding always ends at least 1 hour before pickup.`}
+                    className="sm:col-span-2"
                   >
-                    <input
+                    <DurationHoursMinutesField
                       id="bid-duration-hours"
-                      type="number"
-                      min={MIN_BID_DURATION_HOURS}
-                      step={1}
-                      className={fieldControlClass}
-                      value={values.timing.bidDurationHours}
+                      valueHours={values.timing.bidDurationHours}
                       disabled={formDisabled}
-                      onChange={(event) =>
+                      onChange={(bidDurationHours) =>
                         update("timing", {
                           ...values.timing,
-                          bidDurationHours: Number(event.target.value),
+                          bidDurationHours,
                         })
                       }
                     />
@@ -374,14 +370,21 @@ export function RequirementForm({
                 <div className="rounded-xl border border-border bg-surface p-4">
                   <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Summary</p>
                   <p className="mt-2 font-semibold">
-                    {deriveRequirementTitle(values.pickup, values.destination)}
+                    <RouteSummaryInline summary={deriveRequirementTitle(values.pickup, values.destination)} />
                   </p>
                   <dl className="mt-3 grid grid-cols-2 gap-3 text-sm">
-                    <Summary label="Lane" value={`${values.pickup.city || values.pickup.label || "—"} → ${values.destination.city || values.destination.label || "—"}`} />
-                    <Summary label="Pickup" value={formatDateTime(values.timing.pickupAt)} />
                     <Summary
-                      label="Bid window"
-                      value={`Up to ${values.timing.bidDurationHours}h after admin starts (closes 1h before pickup if sooner)`}
+                      label="Lane"
+                      value={
+                        <RouteSummaryInline
+                          summary={`${values.pickup.city || values.pickup.label || "—"} → ${values.destination.city || values.destination.label || "—"}`}
+                        />
+                      }
+                    />
+                    <Summary label="Pickup time" value={formatDateTime(values.timing.pickupAt)} />
+                    <Summary
+                      label="Arrange pickup within"
+                      value={formatHoursMinutesLabel(values.timing.bidDurationHours)}
                     />
                     <Summary label="Load" value={`${values.quantity} ${values.quantityUnit} · ${VEHICLE_TYPE_LABELS[values.vehicleType]}`} />
                     <Summary label="Budget" value={values.clientBudgetInr ? formatInr(values.clientBudgetInr) : "Not set"} />
@@ -432,7 +435,7 @@ export function RequirementForm({
   );
 }
 
-function Summary({ label, value }: { label: string; value: string }) {
+function Summary({ label, value }: { label: string; value: ReactNode }) {
   return (
     <div>
       <dt className="text-xs text-muted-foreground">{label}</dt>
@@ -504,6 +507,107 @@ function LocationFields({
         </FormField>
       </div>
     </fieldset>
+  );
+}
+
+function splitDurationHoursMinutes(valueHours: number): { hours: number; minutes: number } {
+  if (!Number.isFinite(valueHours) || valueHours <= 0) {
+    return { hours: 0, minutes: 0 };
+  }
+  const totalMinutes = Math.round(valueHours * 60);
+  return {
+    hours: Math.floor(totalMinutes / 60),
+    minutes: totalMinutes % 60,
+  };
+}
+
+function formatHoursMinutesLabel(valueHours: number): string {
+  const { hours, minutes } = splitDurationHoursMinutes(valueHours);
+  const hourText = `${hours} ${hours === 1 ? "hour" : "hours"}`;
+  if (minutes === 0) return hourText;
+  return `${hourText} ${minutes} ${minutes === 1 ? "min" : "mins"}`;
+}
+
+function DurationHoursMinutesField({
+  id,
+  valueHours,
+  disabled,
+  onChange,
+}: {
+  id: string;
+  valueHours: number;
+  disabled?: boolean;
+  onChange: (nextHours: number) => void;
+}) {
+  const initial = splitDurationHoursMinutes(valueHours);
+  const [hoursText, setHoursText] = useState(() => String(initial.hours));
+  const [minutesText, setMinutesText] = useState(() => String(initial.minutes));
+
+  const commit = (nextH: string, nextM: string) => {
+    const hTrim = nextH.trim();
+    const mTrim = nextM.trim();
+    if (hTrim === "" && mTrim === "") {
+      onChange(0);
+      return;
+    }
+    const h = hTrim === "" ? 0 : Number(hTrim);
+    const m = mTrim === "" ? 0 : Number(mTrim);
+    if (!Number.isFinite(h) || !Number.isFinite(m) || h < 0 || m < 0) {
+      onChange(Number.NaN);
+      return;
+    }
+    const total = (h * 60 + m) / 60;
+    onChange(Number(total.toFixed(4)));
+  };
+
+  return (
+    <div className="grid grid-cols-2 gap-2.5">
+      <div className="relative">
+        <input
+          id={id}
+          type="number"
+          min={0}
+          max={168}
+          step={1}
+          inputMode="numeric"
+          aria-label="Hours"
+          placeholder="0"
+          className={cn(fieldControlClass, "pr-14")}
+          value={hoursText}
+          disabled={disabled}
+          onChange={(event) => {
+            const nextH = event.target.value;
+            setHoursText(nextH);
+            commit(nextH, minutesText);
+          }}
+        />
+        <span className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">
+          hours
+        </span>
+      </div>
+      <div className="relative">
+        <input
+          type="number"
+          min={0}
+          max={59}
+          step={1}
+          inputMode="numeric"
+          aria-label="Minutes"
+          placeholder="0"
+          className={cn(fieldControlClass, "pr-12")}
+          value={minutesText}
+          disabled={disabled}
+          onChange={(event) => {
+            const nextM = event.target.value;
+            setMinutesText(nextM);
+            commit(hoursText, nextM);
+          }}
+        />
+        <span className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">
+          mins
+        </span>
+      </div>
+    </div>
   );
 }
 

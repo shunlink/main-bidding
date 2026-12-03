@@ -37,6 +37,7 @@ const CLIENT_SHELL_PATHS = new Set([
   "/client/invoices",
   "/client/payments",
   "/client/profile",
+  "/faq",
 ]);
 
 function clientUsesShellHero(pathname: string) {
@@ -55,7 +56,8 @@ function vendorUsesShellHero(pathname: string) {
     pathname === "/vendor/trips" ||
     pathname === "/vendor/fleet" ||
     pathname === "/vendor/bids" ||
-    pathname === "/vendor/empty-vehicles/new"
+    pathname === "/vendor/empty-vehicles/new" ||
+    pathname === "/faq"
   ) {
     return true;
   }
@@ -140,7 +142,7 @@ export async function BiddingAppShell({
         )}
         <main
           className={cn(
-            "min-h-0 flex-1 scroll-pane",
+            "min-h-0 min-w-0 flex-1 overflow-x-hidden scroll-pane",
             shellHero || persona === "client"
               ? "overflow-y-auto overscroll-contain px-0 py-0"
               : layout === "workspace"

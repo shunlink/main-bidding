@@ -1,16 +1,24 @@
 "use client";
 
-import { Gavel, Loader2, Send, TrendingDown } from "lucide-react";
+import { ArrowRight, CheckCircle2, Gavel, Loader2, Send, TrendingDown } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { VendorAuctionCountdown } from "@/components/bids/vendor-auction-countdown";
 import { VendorAuctionLevelStanding } from "@/components/bids/vendor-auction-level-standing";
+import { FocusCta } from "@/components/motion/focus-attention";
 import { Button } from "@/components/ui/button";
 import { submitVendorAuctionBid } from "@/features/bids/api";
 import { MIN_BID_DECREMENT_INR } from "@/lib/auction/constants";
 import { withBasePath } from "@/lib/env";
 import { formatInr } from "@/lib/format";
 import { cn } from "@/lib/utils";
+
+type VendorAuctionStandingSnapshot = {
+  yourStanding: { level: number; amountInr: number } | null;
+  currentLowestPrice: number | null;
+  auctionStatus: string;
+  scheduledCloseAt?: string | null;
+};
 
 type VendorAuctionBidWorkspaceProps = {
   companyId: string;
@@ -20,6 +28,8 @@ type VendorAuctionBidWorkspaceProps = {
   auctionScheduledCloseAt?: string | null;
   appearance?: "default" | "console";
   showStanding?: boolean;
+  externalStanding?: VendorAuctionStandingSnapshot | null;
+  onBidPlaced?: () => void;
 };
 
 type OpeningHint = {
@@ -36,6 +46,8 @@ export function VendorAuctionBidWorkspace({
   auctionScheduledCloseAt = null,
   appearance = "default",
   showStanding = true,
+  externalStanding = null,
+  onBidPlaced,
 }: VendorAuctionBidWorkspaceProps) {
   const consoleUi = appearance === "console";
   const [vendorPriceInr, setVendorPriceInr] = useState("");
@@ -53,6 +65,23 @@ export function VendorAuctionBidWorkspace({
       setClosesAt(auctionScheduledCloseAt);
     }
   }, [auctionScheduledCloseAt]);
+
+  useEffect(() => {
+    if (!externalStanding) return;
+    setLiveLowest(externalStanding.currentLowestPrice);
+    if (externalStanding.scheduledCloseAt) {
+      setClosesAt(externalStanding.scheduledCloseAt);
+    }
+    if (externalStanding.auctionStatus === "CLOSED") {
+      setAuctionClosed(true);
+    }
+    if (externalStanding.yourStanding) {
+      setMyLatestBid(externalStanding.yourStanding.amountInr);
+      setMyLevel(externalStanding.yourStanding.level);
+    } else {
+      setMyLevel(null);
+    }
+  }, [externalStanding]);
 
   const proposedBid = Number(vendorPriceInr);
 
@@ -127,6 +156,17 @@ export function VendorAuctionBidWorkspace({
     return null;
   }, [vendorPriceInr, liveLowest, proposedBid, auctionOpeningPhase, openingHint]);
 
+  const quickSuggestions = useMemo(() => {
+    const base =
+      auctionOpeningPhase && openingHint
+        ? openingHint.suggestedMaxBidInr
+        : liveLowest != null
+          ? liveLowest - MIN_BID_DECREMENT_INR
+          : null;
+    if (base == null || base <= 0) return [];
+    return [base - 1000, base - 500, base].filter((amount) => amount > 0);
+  }, [auctionOpeningPhase, liveLowest, openingHint]);
+
   const submitDisabled =
     auctionClosed ||
     Boolean(bidValidationMessage && vendorPriceInr.trim()) ||
@@ -146,7 +186,13 @@ export function VendorAuctionBidWorkspace({
     setMyLatestBid(proposedBid);
     setLiveLowest(Number(result.data.currentLowestPrice));
     setVendorPriceInr("");
+    onBidPlaced?.();
   }
+
+  const handleCountdownClosed = useCallback(() => {
+    setAuctionClosed(true);
+    onBidPlaced?.();
+  }, [onBidPlaced]);
 
   const showBidForm = !auctionClosed && !isLeading;
 
@@ -182,19 +228,25 @@ export function VendorAuctionBidWorkspace({
         </header>
       ) : null}
 
+      {consoleUi ? (
+        <div className="relative overflow-hidden bg-[linear-gradient(145deg,#0B132B,#15244A)] px-5 py-6 text-white">
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_70%_75%_at_50%_60%,rgba(250,204,21,0.12),transparent_72%)]"
+          />
+          <VendorAuctionCountdown
+            closesAt={closesAt}
+            variant="hero"
+            onClosed={handleCountdownClosed}
+            className="relative z-10"
+          />
+        </div>
+      ) : null}
+
       <div className={cn("space-y-4", consoleUi ? "p-5" : "p-4")}>
-        {consoleUi ? (
-          <div className="overflow-hidden rounded-2xl border border-[#0B132B] bg-[#0B132B] p-4 text-white">
-            <p className="text-xs font-medium uppercase tracking-wide text-white/60">Auction ends in</p>
-            <VendorAuctionCountdown
-              closesAt={closesAt}
-              onClosed={() => setAuctionClosed(true)}
-              className="mt-3 border-0 bg-transparent p-0 [&_p]:text-[#FACC15] [&_p:last-child]:text-3xl"
-            />
-          </div>
-        ) : (
-          <VendorAuctionCountdown closesAt={closesAt} onClosed={() => setAuctionClosed(true)} />
-        )}
+        {!consoleUi ? (
+          <VendorAuctionCountdown closesAt={closesAt} onClosed={handleCountdownClosed} />
+        ) : null}
 
         {auctionOpeningPhase && openingHint ? (
           <div className="rounded-xl border border-amber-500/40 bg-amber-500/10 p-4">
@@ -233,13 +285,27 @@ export function VendorAuctionBidWorkspace({
           </p>
         ) : null}
 
+        {consoleUi && isLeading && !auctionClosed ? (
+          <div className="flex items-start gap-3 rounded-2xl border border-emerald-200/80 bg-emerald-50/90 p-4 text-xs text-emerald-900">
+            <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-emerald-600" aria-hidden />
+            <div>
+              <p className="font-bold text-[#0F172A]">
+                You hold L1 {myLatestBid != null ? `at ${formatInr(String(myLatestBid))}` : ""}
+              </p>
+              <p className="mt-0.5 text-slate-600">
+                Wait for competing bids before submitting a lower rate.
+              </p>
+            </div>
+          </div>
+        ) : null}
+
         {consoleUi && showBidForm ? (
-          <p className="text-sm font-semibold text-[#0F172A]">Place your bid</p>
+          <p className="text-sm font-bold text-[#0F172A]">Place Your Bid</p>
         ) : null}
 
         {showBidForm ? (
           <form
-            className="space-y-3"
+            className="space-y-3.5"
             onSubmit={(event) => {
               event.preventDefault();
               void handleSubmit();
@@ -249,7 +315,7 @@ export function VendorAuctionBidWorkspace({
               htmlFor="auction-vendor-price"
               className={cn(
                 "block text-xs font-medium",
-                consoleUi ? "text-slate-500" : "text-muted-foreground",
+                consoleUi ? "sr-only" : "text-muted-foreground",
               )}
             >
               {auctionOpeningPhase
@@ -259,7 +325,7 @@ export function VendorAuctionBidWorkspace({
                   : "Your opening freight rate"}
             </label>
             <div className="relative">
-              <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 font-mono text-lg text-muted-foreground">
+              <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 font-mono text-base font-semibold text-slate-500">
                 ₹
               </span>
               <input
@@ -268,42 +334,77 @@ export function VendorAuctionBidWorkspace({
                 value={vendorPriceInr}
                 onChange={(event) => setVendorPriceInr(event.target.value)}
                 placeholder={
-                  openingHint
-                    ? String(openingHint.suggestedMaxBidInr)
-                    : liveLowest != null
-                      ? String(liveLowest - MIN_BID_DECREMENT_INR)
-                      : "60000"
+                  consoleUi
+                    ? "Enter your bid amount"
+                    : openingHint
+                      ? String(openingHint.suggestedMaxBidInr)
+                      : liveLowest != null
+                        ? String(liveLowest - MIN_BID_DECREMENT_INR)
+                        : "60000"
                 }
                 className={cn(
-                  "h-11 w-full rounded-2xl border pl-10 pr-4 font-mono text-lg font-semibold tabular-nums placeholder:text-muted-foreground/40 focus-visible:outline-none focus-visible:ring-2",
+                  "h-11 w-full rounded-2xl border pl-9 pr-4 font-mono text-base font-semibold tabular-nums placeholder:font-sans placeholder:text-sm placeholder:font-normal placeholder:text-slate-400 focus-visible:outline-none focus-visible:ring-2",
                   consoleUi
-                    ? "border-slate-200 bg-slate-50 focus-visible:border-[#FACC15] focus-visible:ring-[#FACC15]/25"
+                    ? "border-slate-200 bg-slate-50/70 focus-visible:border-[#FACC15] focus-visible:bg-white focus-visible:ring-[#FACC15]/25"
                     : "border-input bg-background focus-visible:border-brand focus-visible:ring-brand/20",
                 )}
               />
             </div>
-            {bidValidationMessage ? (
-              <p className="text-xs text-muted-foreground">{bidValidationMessage}</p>
+
+            {consoleUi && quickSuggestions.length > 0 ? (
+              <div className="grid grid-cols-3 gap-2">
+                {quickSuggestions.map((amount) => (
+                  <button
+                    key={amount}
+                    type="button"
+                    onClick={() => setVendorPriceInr(String(amount))}
+                    className={cn(
+                      "rounded-full border px-2 py-1.5 text-center font-mono text-xs font-semibold tabular-nums transition",
+                      Number(vendorPriceInr) === amount
+                        ? "border-[#FACC15] bg-[#FFFBEB] text-[#0F172A]"
+                        : "border-slate-200/80 bg-white text-slate-700 hover:border-[#FACC15]/60 hover:bg-slate-50",
+                    )}
+                  >
+                    {formatInr(String(amount))}
+                  </button>
+                ))}
+              </div>
             ) : null}
-            <Button
-              type="submit"
-              variant="brand"
-              size="lg"
-              className={cn(
-                "w-full",
-                consoleUi && "rounded-full bg-[#FACC15] text-[#0F172A] hover:bg-[#eab308]",
-              )}
-              disabled={submitDisabled}
-            >
-              {busy ? <Loader2 className="animate-spin" /> : <Send />}
-              {consoleUi
-                ? "Submit bid"
-                : auctionOpeningPhase
+
+            {bidValidationMessage ? (
+              <p className="text-xs text-rose-700">{bidValidationMessage}</p>
+            ) : null}
+
+            {consoleUi ? (
+              <FocusCta className="w-full" highlight={!submitDisabled}>
+                <Button
+                  type="submit"
+                  variant="brand"
+                  size="lg"
+                  className="w-full rounded-full bg-[#FACC15] font-bold text-[#0F172A] shadow-sm hover:bg-[#eab308]"
+                  disabled={submitDisabled}
+                >
+                  {busy ? <Loader2 className="animate-spin" /> : null}
+                  Submit Bid
+                  <ArrowRight className="size-4" aria-hidden />
+                </Button>
+              </FocusCta>
+            ) : (
+              <Button
+                type="submit"
+                variant="brand"
+                size="lg"
+                className="w-full"
+                disabled={submitDisabled}
+              >
+                {busy ? <Loader2 className="animate-spin" /> : <Send />}
+                {auctionOpeningPhase
                   ? "Submit opening bid"
                   : myLatestBid != null
                     ? "Submit improved bid"
                     : "Place auction bid"}
-            </Button>
+              </Button>
+            )}
           </form>
         ) : null}
       </div>

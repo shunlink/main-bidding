@@ -3,6 +3,7 @@
 import { ArrowRight, Gavel } from "lucide-react";
 import Link from "next/link";
 
+import { RouteSummaryInline } from "@/components/bidding/route-visual";
 import { TableRowsSkeleton } from "@/components/loading/workspace-skeletons";
 import { FocusCta } from "@/components/motion/focus-attention";
 import { MotionEmptyState } from "@/components/motion/motion-empty-state";
@@ -65,7 +66,9 @@ export function VendorMyBidsTable({
                 className="border-t border-slate-100 hover:bg-slate-50/80"
               >
                 <td className="px-4 py-3.5">
-                  <p className="font-medium text-[#0F172A]">{row.routeLabel}</p>
+                  <p className="font-medium text-[#0F172A]">
+                    <RouteSummaryInline summary={row.routeLabel} />
+                  </p>
                   <p className="mt-0.5 text-xs text-slate-500">Pickup {formatDate(row.pickupAt)}</p>
                 </td>
                 <td className="px-4 py-3.5 font-mono tabular-nums text-[#0F172A]">

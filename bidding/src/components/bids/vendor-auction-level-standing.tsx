@@ -1,9 +1,10 @@
 "use client";
 
+import { Trophy } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 
-import { messageFromApiBody, parseJsonBody } from "@/lib/api/client-fetch";
 import { useAuctionRealtime } from "@/hooks/useAuctionRealtime";
+import { messageFromApiBody, parseJsonBody } from "@/lib/api/client-fetch";
 import { withBasePath } from "@/lib/env";
 import { formatInr } from "@/lib/format";
 
@@ -20,6 +21,7 @@ type VendorAuctionLevelStandingProps = {
   auctionId: string;
   vendorCompanyId: string;
   initialLowestPrice: number | null;
+  appearance?: "default" | "console";
   onStandingUpdate?: (standing: StandingPayload) => void;
 };
 
@@ -27,6 +29,7 @@ export function VendorAuctionLevelStanding({
   auctionId,
   vendorCompanyId,
   initialLowestPrice,
+  appearance = "default",
   onStandingUpdate,
 }: VendorAuctionLevelStandingProps) {
   const [standing, setStanding] = useState<StandingPayload | null>(null);
@@ -84,6 +87,11 @@ export function VendorAuctionLevelStanding({
   }, [loadStanding]);
 
   useEffect(() => {
+    if (!isAuctionClosed) return;
+    void loadStanding();
+  }, [isAuctionClosed, loadStanding]);
+
+  useEffect(() => {
     if (isAuctionClosed) return;
     const interval = window.setInterval(() => {
       void loadStanding();
@@ -100,6 +108,66 @@ export function VendorAuctionLevelStanding({
   const l1Amount = standing?.l1?.amountInr ?? displayLowest;
   const yourLevel = standing?.yourStanding?.level ?? null;
   const yourAmount = standing?.yourStanding?.amountInr ?? null;
+
+  if (appearance === "console") {
+    return (
+      <div className="space-y-3">
+        {error ? <p className="text-sm text-rose-700">{error}</p> : null}
+
+        <div className="grid gap-5 sm:grid-cols-2 sm:divide-x sm:divide-amber-200/70">
+          <div className="min-w-0 sm:pr-4">
+            <p className="text-xs font-medium text-slate-600">Your Current Bid</p>
+            <div className="mt-2 flex flex-wrap items-center gap-3">
+              <p className="text-3xl font-extrabold tabular-nums tracking-tight text-[#0F172A]">
+                {yourAmount != null ? formatInr(String(yourAmount)) : "—"}
+              </p>
+              <div className="rounded-xl border border-slate-200/80 bg-white/90 px-3 py-1.5 shadow-2xs">
+                <p className="text-[10px] font-medium text-slate-500">Your Position</p>
+                <p className="text-sm font-bold text-[#0F172A]">
+                  {yourLevel != null ? `L${yourLevel}` : "Not ranked"}
+                </p>
+              </div>
+            </div>
+            <p className="mt-2.5 text-xs text-slate-600">
+              {yourLevel === 1
+                ? "You hold L1. Wait for competing bids before lowering your rate."
+                : yourLevel != null && l1Amount != null
+                  ? `Bid below ${formatInr(String(l1Amount))} to take the L1 lead.`
+                  : l1Amount != null
+                    ? `Bid below ${formatInr(String(l1Amount))} to enter at L1.`
+                    : "Place your opening bid to join the auction."}
+            </p>
+          </div>
+
+          <div className="min-w-0 sm:pl-6">
+            <div className="flex items-center gap-2 text-xs font-medium text-slate-600">
+              <span className="grid size-6 place-items-center rounded-lg bg-[#FACC15]/25 text-[#CA8A04]">
+                <Trophy className="size-3.5" aria-hidden />
+              </span>
+              Lowest Bid
+            </div>
+            <div className="mt-2 flex flex-wrap items-center gap-3">
+              <p className="text-3xl font-extrabold tabular-nums tracking-tight text-[#0F172A]">
+                {l1Amount != null ? formatInr(String(l1Amount)) : "—"}
+              </p>
+              <span className="inline-flex items-center rounded-full bg-[#FACC15] px-3 py-1 text-xs font-bold text-[#0F172A] shadow-2xs">
+                L1
+              </span>
+            </div>
+            <p className="mt-2.5 text-xs text-slate-600">
+              Leading market offer (carrier identities stay private).
+            </p>
+          </div>
+        </div>
+
+        {isAuctionClosed ? (
+          <p className="inline-flex rounded-full bg-rose-100 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-rose-700">
+            Auction closed
+          </p>
+        ) : null}
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-3">

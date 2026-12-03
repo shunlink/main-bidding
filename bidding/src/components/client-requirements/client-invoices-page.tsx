@@ -279,7 +279,7 @@ export function ClientInvoicesPage({ companyId }: { companyId: string }) {
               onChange={(event) => setSearch(event.target.value)}
               placeholder="Search by invoice no…"
               aria-label="Search invoices"
-              className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50 pl-9 pr-3 text-sm"
+              className="h-10 w-full rounded-xl border border-slate-200/60 bg-white/30 pl-9 pr-3 text-sm backdrop-blur-md focus-visible:bg-white/60 focus-visible:outline-none"
             />
           </div>
 

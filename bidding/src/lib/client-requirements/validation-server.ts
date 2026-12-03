@@ -31,10 +31,14 @@ export const cancelRequirementBodySchema = z
   .optional();
 
 export function parseListQuery(searchParams: URLSearchParams) {
+  const pickupFrom = searchParams.get("pickupFrom")?.trim() || undefined;
+  const pickupTo = searchParams.get("pickupTo")?.trim() || undefined;
   const raw = {
     search: searchParams.get("search") ?? "",
     status: searchParams.get("status") ?? "ALL",
     vehicleType: searchParams.get("vehicleType") ?? "ALL",
+    ...(pickupFrom ? { pickupFrom } : {}),
+    ...(pickupTo ? { pickupTo } : {}),
     sortBy: searchParams.get("sortBy") ?? "updatedAt",
     sortDir: searchParams.get("sortDir") ?? "desc",
     page: Number(searchParams.get("page") ?? "1"),

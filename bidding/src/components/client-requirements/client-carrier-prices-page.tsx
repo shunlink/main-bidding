@@ -4,7 +4,7 @@ import { HandCoins, Package, Truck } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
-import { RouteVisual } from "@/components/bidding/route-visual";
+import { RouteSummaryInline, RouteVisual } from "@/components/bidding/route-visual";
 import { ClientCuratedCarrierOffers } from "@/components/client-requirements/client-curated-carrier-offers";
 import { FormCardSkeleton } from "@/components/loading/workspace-skeletons";
 import { AsyncSection } from "@/components/motion/async-section";
@@ -98,7 +98,9 @@ export function ClientCarrierPricesPage({ companyId }: { companyId: string }) {
                       : "border-border bg-card hover:border-brand/40"
                   }`}
                 >
-                  <span className="block max-w-[200px] truncate">{item.title}</span>
+                  <span className="block max-w-[200px] truncate">
+                    <RouteSummaryInline summary={item.title} />
+                  </span>
                 </button>
               </li>
             ))}
@@ -110,8 +112,12 @@ export function ClientCarrierPricesPage({ companyId }: { companyId: string }) {
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div>
                     <RequirementStatusBadge status={selected.status} />
-                    <p className="mt-2 text-lg font-semibold">{selected.title}</p>
-                    <p className="text-sm text-muted-foreground">{selected.routeSummary}</p>
+                    <p className="mt-2 text-lg font-semibold">
+                      <RouteSummaryInline summary={selected.title} />
+                    </p>
+                    <p className="text-sm text-muted-foreground">
+                      <RouteSummaryInline summary={selected.routeSummary} />
+                    </p>
                   </div>
                   <Link
                     href={linkPath(

@@ -8,8 +8,9 @@ import {
   Download,
   Eye,
   FileText,
-  MapPinned,
-  MoreHorizontal,
+  IndianRupee,
+  MapPin,
+  MoreVertical,
   Package,
   Search,
   TrendingUp,
@@ -19,19 +20,20 @@ import {
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 
+import { RouteSummaryInline } from "@/components/bidding/route-visual";
 import { TableRowsSkeleton } from "@/components/loading/workspace-skeletons";
 import { AsyncSection } from "@/components/motion/async-section";
 import { AttentionAlert } from "@/components/motion/focus-attention";
 import { MotionEmptyState } from "@/components/motion/motion-empty-state";
 import { StaggerRow } from "@/components/motion/stagger-list";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ShellTitleIcon } from "@/components/layout/shell-title-icon";
 import { VendorPageShell } from "@/components/layout/vendor-page-shell";
 import { Button } from "@/components/ui/button";
 import { fetchVendorTmsPaymentsSummary, fetchVendorTmsTrips } from "@/features/vendor/tms-api";
 import type { VendorTmsTripListItem } from "@/features/vendor/tms-types";
 import { compactRouteFromSummary } from "@/lib/client-requirements/mappers";
 import { clientAssets } from "@/lib/client-assets";
+import { HERO_NAVY_SWEEP_CARD } from "@/lib/hero-gradients";
 import { formatDate, formatInr } from "@/lib/format";
 import { linkPath } from "@/lib/env";
 import { cn } from "@/lib/utils";
@@ -171,18 +173,30 @@ function downloadStatement(rows: PaymentTableRow[]) {
 
 function monthTrend(rows: PaymentTableRow[]) {
   const settled = rows.filter((r) => r.status === "SETTLED" && r.settlementDate);
-  const buckets = new Map<string, number>();
+  const buckets = new Map<string, { amount: number; count: number }>();
   for (const row of settled) {
     const d = new Date(row.settlementDate!);
     const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
-    buckets.set(key, (buckets.get(key) ?? 0) + row.amountInr);
+    const prev = buckets.get(key) ?? { amount: 0, count: 0 };
+    buckets.set(key, {
+      amount: prev.amount + row.amountInr,
+      count: prev.count + 1,
+    });
   }
   const keys = [...buckets.keys()].sort().slice(-6);
-  const max = Math.max(1, ...keys.map((k) => buckets.get(k) ?? 0));
+  const maxAmount = Math.max(1, ...keys.map((k) => buckets.get(k)?.amount ?? 0));
+  const maxCount = Math.max(1, ...keys.map((k) => buckets.get(k)?.count ?? 0));
   return keys.map((key) => {
     const [, month] = key.split("-");
     const label = new Date(2000, Number(month) - 1).toLocaleString("en-IN", { month: "short" });
-    return { label, amount: buckets.get(key) ?? 0, max };
+    const entry = buckets.get(key) ?? { amount: 0, count: 0 };
+    return {
+      label,
+      amount: entry.amount,
+      count: entry.count,
+      maxAmount,
+      maxCount,
+    };
   });
 }
 
@@ -196,6 +210,7 @@ export function VendorPaymentsPage({ companyId }: { companyId: string }) {
   const [tab, setTab] = useState<PayTab>("ALL");
   const [search, setSearch] = useState("");
   const [dateWindow, setDateWindow] = useState<"30" | "90" | "ALL">("30");
+  const [trendMetric, setTrendMetric] = useState<"AMOUNT" | "COUNT">("AMOUNT");
 
   useEffect(() => {
     void (async () => {
@@ -252,168 +267,237 @@ export function VendorPaymentsPage({ companyId }: { companyId: string }) {
 
   const trend = useMemo(() => monthTrend(rows), [rows]);
   const firstOutstanding = rows.find((r) => r.status === "OUTSTANDING" && r.tripId);
+  const displayOutstandingCount = outstandingCount || (outstandingInr > 0 ? 1 : 0);
+  const maxTrendValue =
+    trend.length === 0
+      ? 0
+      : trendMetric === "AMOUNT"
+        ? trend[0].maxAmount
+        : trend[0].maxCount;
+  const yAxisTicks =
+    maxTrendValue <= 0
+      ? [0]
+      : trendMetric === "COUNT" && maxTrendValue < 3
+        ? Array.from({ length: maxTrendValue + 1 }, (_, i) => maxTrendValue - i)
+        : [
+            maxTrendValue,
+            Math.round((maxTrendValue * 2) / 3),
+            Math.round(maxTrendValue / 3),
+            0,
+          ];
 
   return (
     <VendorPageShell
+      showHero={false}
       eyebrow="Payments"
-      title="Outstanding and settled amounts from TMS."
-      titleIcon={<ShellTitleIcon icon={Wallet} />}
+      title="Payments"
       contentClassName="space-y-5"
       heroChildren={
-        <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3.5 py-1.5 text-xs font-semibold text-[#FACC15]">
-          <Wallet className="size-3.5" /> Vendor settlements
-        </span>
+        <div className="flex items-center gap-3">
+          <span className="grid size-11 shrink-0 place-items-center rounded-2xl border border-[#FACC15]/30 bg-[#FEF9C3]/75 text-[#CA8A04] shadow-2xs">
+            <Wallet className="size-5" strokeWidth={2} />
+          </span>
+          <div className="min-w-0">
+            <h1 className="text-xl font-bold tracking-tight text-[#0F172A] sm:text-2xl">
+              Payments
+            </h1>
+            <p className="truncate text-xs text-slate-500">
+              Outstanding and settled amounts from TMS.
+            </p>
+          </div>
+        </div>
       }
     >
-      {error ? (
-        <AttentionAlert>{error}</AttentionAlert>
-      ) : null}
+      {error ? <AttentionAlert>{error}</AttentionAlert> : null}
       {tripsWarning ? (
-        <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900" role="status">
+        <p className="rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-sm text-amber-900" role="status">
           Summary loaded but trip list could not be merged: {tripsWarning}
         </p>
       ) : null}
 
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
-        <div className="relative overflow-hidden rounded-3xl border border-[#0B132B] bg-[#0B132B] text-white shadow-lg">
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1.45fr)_minmax(280px,1fr)]">
+        <div className="relative overflow-hidden rounded-3xl border border-[#0B132B]/80 bg-[#0B132B] text-white shadow-[0_20px_50px_-28px_rgba(11,19,43,0.7)]">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={clientAssets.bannerTruck}
             alt=""
-            className="pointer-events-none absolute inset-0 h-full w-full object-cover object-[76%_center] opacity-90"
+            className="pointer-events-none absolute inset-0 h-full w-full object-cover object-[80%_54%] opacity-90 saturate-[1.06]"
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#0B132B] via-[#0B132B]/88 to-[#0B132B]/35" />
-          <div className="relative z-10 flex min-h-[168px] flex-col justify-between gap-4 p-6">
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-0"
+            style={{ background: HERO_NAVY_SWEEP_CARD }}
+          />
+          <div className="relative z-10 flex min-h-[164px] flex-col justify-between gap-5 p-6">
             <div>
-              <p className="flex items-center gap-2 text-sm font-medium text-[#FACC15]">
-                <Wallet className="size-4" /> Total outstanding
+              <p className="flex items-center gap-2 text-xs font-medium text-slate-200 sm:text-sm">
+                <span className="grid size-6 place-items-center rounded-lg bg-[#FACC15]/20 text-[#FACC15]">
+                  <Wallet className="size-3.5" />
+                </span>
+                Total Outstanding
               </p>
-              <p className="mt-2 text-3xl font-bold tabular-nums tracking-tight sm:text-4xl">
-                {loading ? <Skeleton className="inline-block h-8 w-24" /> : formatInr(String(outstandingInr))}
-              </p>
-              <span className="mt-2 inline-flex rounded-full border border-white/20 bg-white/10 px-2.5 py-0.5 text-xs font-semibold text-white/90">
-                {outstandingCount || (outstandingInr > 0 ? 1 : 0)} trip
-                {outstandingCount !== 1 ? "s" : ""}
-              </span>
+              <div className="mt-2.5 flex flex-wrap items-center gap-3">
+                <p className="text-3xl font-bold tabular-nums tracking-tight sm:text-[2.25rem]">
+                  {loading ? (
+                    <Skeleton className="inline-block h-9 w-28" />
+                  ) : (
+                    formatInr(String(outstandingInr))
+                  )}
+                </p>
+                <span className="inline-flex items-center rounded-full border border-white/15 bg-white/15 px-3 py-1 text-xs font-semibold text-white/95 backdrop-blur-xs">
+                  {displayOutstandingCount} {displayOutstandingCount === 1 ? "Trip" : "Trips"}
+                </span>
+              </div>
             </div>
+
             {firstOutstanding?.tripId ? (
               <Link
                 href={linkPath(
                   `/vendor/trips/${encodeURIComponent(firstOutstanding.tripId)}?companyId=${encodeURIComponent(companyId)}`,
                 )}
-                className="inline-flex w-fit items-center gap-2 rounded-full bg-[#FACC15] px-5 py-2.5 text-sm font-semibold text-[#0F172A] hover:bg-[#eab308]"
+                className="inline-flex w-fit items-center gap-2 rounded-full bg-[#FACC15] px-5 py-2.5 text-sm font-semibold text-[#0F172A] shadow-md transition hover:bg-[#eab308]"
               >
-                Request payout <ArrowRight className="size-4" />
+                Request Payout <ArrowRight className="size-4" />
               </Link>
             ) : (
-              <span className="text-xs text-white/60">No outstanding balance payouts pending.</span>
+              <span className="text-xs text-white/65">
+                No outstanding balance payouts pending.
+              </span>
             )}
           </div>
         </div>
 
-        <div className="flex flex-col justify-between rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm">
-          <div>
-            <p className="flex items-center gap-2 text-sm font-medium text-slate-600">
-              <CheckCircle2 className="size-4 text-emerald-600" /> Total settled (lifetime)
+        <div className="relative flex min-h-[164px] flex-col justify-between overflow-hidden rounded-3xl border border-emerald-100/80 bg-gradient-to-br from-white via-[#F7FEFA] to-[#E3F9EC] p-6 shadow-[0_14px_38px_-24px_rgba(16,185,129,0.32)]">
+          <svg
+            aria-hidden
+            viewBox="0 0 320 96"
+            preserveAspectRatio="none"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-20 w-full opacity-90"
+          >
+            <defs>
+              <linearGradient id="settledWaveFill" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#10B981" stopOpacity="0.24" />
+                <stop offset="100%" stopColor="#10B981" stopOpacity="0.02" />
+              </linearGradient>
+            </defs>
+            <path
+              d="M0,88 C62,84 96,74 148,54 C194,36 226,48 262,22 C282,9 302,12 320,18 L320,96 L0,96 Z"
+              fill="url(#settledWaveFill)"
+            />
+            <path
+              d="M0,88 C62,84 96,74 148,54 C194,36 226,48 262,22 C282,9 302,12 320,18"
+              fill="none"
+              stroke="#10B981"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+            />
+          </svg>
+
+          <div className="relative z-10">
+            <p className="flex items-center gap-2 text-xs font-semibold text-slate-700 sm:text-sm">
+              <span className="grid size-6 place-items-center rounded-full bg-emerald-500 text-white shadow-2xs">
+                <CheckCircle2 className="size-3.5" />
+              </span>
+              Total Settled (Lifetime)
             </p>
-            <p className="mt-2 text-3xl font-bold tabular-nums text-[#0F172A]">
-              {loading ? <Skeleton className="inline-block h-6 w-20" /> : formatInr(String(paidLifetimeInr))}
-            </p>
-          </div>
-          <div className="mt-4 flex items-end gap-3">
-            <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700">
-              <TrendingUp className="mr-1 inline size-3" />
-              Paid trips
-            </span>
-            <div className="flex h-12 flex-1 items-end gap-1">
-              {trend.map((bar) => (
-                <span
-                  key={bar.label}
-                  className="flex-1 rounded-t bg-[#FACC15]/35"
-                  style={{ height: `${Math.max(12, (bar.amount / bar.max) * 100)}%` }}
-                  title={`${bar.label}: ${formatInr(String(bar.amount))}`}
-                />
-              ))}
+            <div className="mt-3 flex flex-wrap items-center gap-2.5">
+              <p className="text-3xl font-bold tabular-nums tracking-tight text-[#0F172A] sm:text-[2.1rem]">
+                {loading ? (
+                  <Skeleton className="inline-block h-8 w-24" />
+                ) : (
+                  formatInr(String(paidLifetimeInr))
+                )}
+              </p>
+              <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200/80 bg-emerald-500/15 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">
+                <TrendingUp className="size-3" />
+                {settledCount} {settledCount === 1 ? "Paid Trip" : "Paid Trips"}
+              </span>
             </div>
           </div>
+
+          <p className="relative z-10 text-xs font-medium text-slate-500">
+            Credited to registered vendor bank account
+          </p>
         </div>
       </div>
 
-      <section className="overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-[0_18px_50px_-32px_rgba(15,23,42,0.35)]">
-        <header className="border-b border-slate-100 px-4 py-4 sm:px-5">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap gap-2">
-              {(
-                [
-                  ["ALL", `All payments (${rows.length})`],
-                  ["OUTSTANDING", `Outstanding (${outstandingCount})`],
-                  ["SETTLED", `Settled (${settledCount})`],
-                ] as const
-              ).map(([key, label]) => (
-                <button
-                  key={key}
-                  type="button"
-                  onClick={() => setTab(key)}
-                  className={cn(
-                    "rounded-full px-3.5 py-2 text-xs font-semibold transition",
-                    tab === key ? "bg-[#FACC15] text-[#0F172A]" : "bg-slate-100 text-slate-600 hover:bg-slate-200",
-                  )}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
-              <div className="relative">
-                <select
-                  aria-label="Date range"
-                  value={dateWindow}
-                  onChange={(e) => setDateWindow(e.target.value as typeof dateWindow)}
-                  className="h-9 appearance-none rounded-full border border-slate-200 bg-white py-0 pl-9 pr-8 text-xs font-semibold text-slate-700"
-                >
-                  <option value="30">Last 30 days</option>
-                  <option value="90">Last 90 days</option>
-                  <option value="ALL">All time</option>
-                </select>
-                <Calendar className="pointer-events-none absolute left-3 top-1/2 size-3.5 -translate-y-1/2 text-slate-400" />
-                <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 size-3.5 -translate-y-1/2 text-slate-400" />
-              </div>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                className="rounded-full gap-1.5"
-                onClick={() => downloadStatement(filteredRows)}
-                disabled={filteredRows.length === 0}
-              >
-                <Download className="size-3.5" /> Download statement
-              </Button>
-            </div>
-          </div>
-          <div className="relative mt-3">
-            <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="inline-flex flex-wrap items-center gap-1 rounded-full border border-slate-200/80 bg-white p-1 shadow-[0_4px_18px_-12px_rgba(15,23,42,0.2)]">
+          {(
+            [
+              ["ALL", `All Payments (${rows.length})`],
+              ["OUTSTANDING", `Outstanding (${outstandingCount})`],
+              ["SETTLED", `Settled (${settledCount})`],
+            ] as const
+          ).map(([key, label]) => (
+            <button
+              key={key}
+              type="button"
+              onClick={() => setTab(key)}
+              className={cn(
+                "rounded-full px-4 py-2 text-xs font-semibold transition",
+                tab === key
+                  ? "bg-[#FACC15] text-[#0F172A] shadow-2xs"
+                  : "text-slate-600 hover:bg-slate-100/80 hover:text-slate-900",
+              )}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2.5">
+          <div className="relative">
+            <Search className="pointer-events-none absolute left-3 top-1/2 size-3.5 -translate-y-1/2 text-slate-400" />
             <input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search trip ID, route…"
-              className="h-10 w-full rounded-full border border-slate-200 bg-slate-50/80 pl-10 pr-4 text-sm focus-visible:border-[#FACC15]/50 focus-visible:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FACC15]/25"
+              placeholder="Filter trip ID, route…"
+              aria-label="Filter payments by trip ID or route"
+              className="h-10 w-44 rounded-full border border-slate-200/60 bg-white/30 pl-9 pr-3 text-xs text-slate-800 shadow-2xs backdrop-blur-md placeholder:text-slate-500 focus-visible:border-[#FACC15] focus-visible:bg-white/60 focus-visible:outline-none sm:w-52"
             />
           </div>
-        </header>
+          <div className="relative">
+            <select
+              aria-label="Date range"
+              value={dateWindow}
+              onChange={(e) => setDateWindow(e.target.value as typeof dateWindow)}
+              className="h-10 appearance-none rounded-full border border-slate-200/90 bg-white py-0 pl-9 pr-8 text-xs font-semibold text-slate-700 shadow-2xs focus-visible:border-[#FACC15] focus-visible:outline-none"
+            >
+              <option value="30">Last 30 Days</option>
+              <option value="90">Last 90 Days</option>
+              <option value="ALL">All Time</option>
+            </select>
+            <Calendar className="pointer-events-none absolute left-3 top-1/2 size-3.5 -translate-y-1/2 text-slate-400" />
+            <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 size-3.5 -translate-y-1/2 text-slate-400" />
+          </div>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="h-10 gap-1.5 rounded-full border-slate-200/90 bg-white px-4 text-xs font-semibold text-slate-800 shadow-2xs hover:bg-slate-50"
+            onClick={() => downloadStatement(filteredRows)}
+            disabled={filteredRows.length === 0}
+          >
+            <Download className="size-3.5 text-slate-600" /> Download Statement
+          </Button>
+        </div>
+      </div>
 
+      <section className="overflow-hidden rounded-3xl border border-slate-200/75 bg-white shadow-[0_18px_50px_-32px_rgba(15,23,42,0.3)]">
         <div className="overflow-x-auto">
           <AsyncSection
             loading={loading}
             skeleton={
               <table className="w-full min-w-[880px] text-sm">
                 <thead>
-                  <tr className="border-b border-slate-100 text-left text-xs font-medium text-slate-500">
-                    <th className="px-4 py-3">Trip ID</th>
-                    <th className="px-4 py-3">Route</th>
-                    <th className="px-4 py-3 text-right">Amount</th>
-                    <th className="px-4 py-3">Status</th>
-                    <th className="px-4 py-3">Settlement date</th>
-                    <th className="px-4 py-3 text-right">Action</th>
+                  <tr className="border-b border-slate-100 bg-slate-50/70 text-left text-xs font-medium text-slate-500">
+                    <th className="px-5 py-3.5">Trip ID</th>
+                    <th className="px-5 py-3.5">Route</th>
+                    <th className="px-5 py-3.5 text-right">Amount</th>
+                    <th className="px-5 py-3.5">Status</th>
+                    <th className="px-5 py-3.5">Settlement Date</th>
+                    <th className="px-5 py-3.5 text-right">Action</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -422,164 +506,251 @@ export function VendorPaymentsPage({ companyId }: { companyId: string }) {
               </table>
             }
           >
-          <table className="w-full min-w-[880px] text-sm">
-            <thead>
-              <tr className="border-b border-slate-100 text-left text-xs font-medium text-slate-500">
-                <th className="px-4 py-3">Trip ID</th>
-                <th className="px-4 py-3">Route</th>
-                <th className="px-4 py-3 text-right">Amount</th>
-                <th className="px-4 py-3">Status</th>
-                <th className="px-4 py-3">Settlement date</th>
-                <th className="px-4 py-3 text-right">Action</th>
-              </tr>
-            </thead>
-            <tbody>
-              {filteredRows.length === 0 ? (
-                      <tr>
-                        <td colSpan={6} className="p-4">
-                          <MotionEmptyState
-                            icon={<Wallet className="size-7" aria-hidden />}
-                            title="No payments in this view"
-                            description="Adjust filters or complete trips to see settlements here."
-                          />
-                        </td>
-                      </tr>
-                    )
-                  : filteredRows.map((row, index) => (
-                      <StaggerRow
-                        key={row.id}
-                        as="tr"
-                        index={index}
-                        className="border-t border-slate-100 hover:bg-slate-50/80"
-                      >
-                        <td className="px-4 py-3.5">
-                          <span className="inline-flex items-center gap-2 font-semibold text-[#0F172A]">
-                            <span className="grid size-8 place-items-center rounded-lg bg-[#FACC15]/20 text-[#CA8A04]">
-                              <Package className="size-4" />
-                            </span>
-                            {row.tripRef}
+            <table className="w-full min-w-[880px] text-sm">
+              <thead>
+                <tr className="border-b border-slate-100 bg-slate-50/70 text-left text-xs font-medium text-slate-500">
+                  <th className="px-5 py-3.5">Trip ID</th>
+                  <th className="px-5 py-3.5">Route</th>
+                  <th className="px-5 py-3.5 text-right">Amount</th>
+                  <th className="px-5 py-3.5">Status</th>
+                  <th className="px-5 py-3.5">Settlement Date</th>
+                  <th className="px-5 py-3.5 text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filteredRows.length === 0 ? (
+                  <tr>
+                    <td colSpan={6} className="p-4">
+                      <MotionEmptyState
+                        icon={<Wallet className="size-7" aria-hidden />}
+                        title="No payments in this view"
+                        description="Adjust filters or complete trips to see settlements here."
+                      />
+                    </td>
+                  </tr>
+                ) : (
+                  filteredRows.map((row, index) => (
+                    <StaggerRow
+                      key={row.id}
+                      as="tr"
+                      index={index}
+                      className="border-t border-slate-100 transition-colors hover:bg-slate-50/70"
+                    >
+                      <td className="px-5 py-4">
+                        <span className="inline-flex items-center gap-2.5 font-semibold tracking-tight text-[#0F172A]">
+                          <span className="grid size-9 shrink-0 place-items-center rounded-xl border border-[#FACC15]/30 bg-[#FFFBEB] text-[#CA8A04]">
+                            <Package className="size-4" />
                           </span>
-                        </td>
-                        <td className="max-w-[14rem] px-4 py-3.5">
-                          <p className="flex items-center gap-1.5 font-medium text-[#0F172A]">
-                            <MapPinned className="size-3.5 shrink-0 text-slate-400" />
-                            <span className="line-clamp-1">{row.route}</span>
+                          {row.tripRef}
+                        </span>
+                      </td>
+                      <td className="max-w-[16rem] px-5 py-4">
+                        <p className="flex items-center gap-1.5 font-semibold text-[#0F172A]">
+                          <MapPin className="size-3.5 shrink-0 text-[#CA8A04]" />
+                          <RouteSummaryInline summary={row.route} className="min-w-0" />
+                        </p>
+                        {row.subtitle ? (
+                          <p className="mt-0.5 truncate pl-5 text-xs text-slate-500">
+                            {row.subtitle}
                           </p>
-                          {row.subtitle ? (
-                            <p className="mt-0.5 truncate text-xs text-slate-500">{row.subtitle}</p>
-                          ) : null}
-                        </td>
-                        <td className="px-4 py-3.5 text-right font-semibold tabular-nums text-[#0F172A]">
-                          {formatInr(String(row.amountInr))}
-                        </td>
-                        <td className="px-4 py-3.5">
-                          {row.status === "OUTSTANDING" ? (
-                            <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-900">
-                              <span className="size-1.5 rounded-full bg-amber-500" /> Outstanding
-                            </span>
-                          ) : (
-                            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-800">
-                              <CheckCircle2 className="size-3.5" /> Settled
-                            </span>
-                          )}
-                        </td>
-                        <td className="px-4 py-3.5 tabular-nums text-slate-600">
-                          {row.settlementDate ? formatDate(row.settlementDate) : "—"}
-                        </td>
-                        <td className="px-4 py-3.5 text-right">
-                          <div className="flex items-center justify-end gap-2">
-                            {row.status === "OUTSTANDING" && row.tripId ? (
-                              <Link
-                                href={linkPath(
-                                  `/vendor/trips/${encodeURIComponent(row.tripId)}?companyId=${encodeURIComponent(companyId)}`,
-                                )}
-                                className="inline-flex items-center gap-1 rounded-full bg-[#FACC15] px-3 py-1.5 text-xs font-semibold text-[#0F172A] hover:bg-[#eab308]"
-                              >
-                                Request payout <ArrowRight className="size-3.5" />
-                              </Link>
-                            ) : row.tripId ? (
-                              <Link
-                                href={linkPath(
-                                  `/vendor/trips/${encodeURIComponent(row.tripId)}?companyId=${encodeURIComponent(companyId)}`,
-                                )}
-                                className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:border-slate-300"
-                              >
-                                <Eye className="size-3.5" /> View trip
-                              </Link>
-                            ) : (
-                              <span className="text-xs text-slate-400">—</span>
-                            )}
-                            <button
-                              type="button"
-                              className="grid size-8 place-items-center rounded-full text-slate-400 hover:bg-slate-100"
-                              aria-label="More actions"
+                        ) : null}
+                      </td>
+                      <td className="px-5 py-4 text-right font-bold tabular-nums text-[#0F172A]">
+                        {formatInr(String(row.amountInr))}
+                      </td>
+                      <td className="px-5 py-4">
+                        {row.status === "OUTSTANDING" ? (
+                          <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-200/75 bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-800">
+                            <span className="size-1.5 rounded-full bg-amber-500" />
+                            Outstanding
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200/75 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
+                            <CheckCircle2 className="size-3.5" /> Settled
+                          </span>
+                        )}
+                      </td>
+                      <td className="px-5 py-4 tabular-nums text-slate-600">
+                        {row.settlementDate ? formatDate(row.settlementDate) : "—"}
+                      </td>
+                      <td className="px-5 py-4 text-right">
+                        <div className="flex items-center justify-end gap-2">
+                          {row.status === "OUTSTANDING" && row.tripId ? (
+                            <Link
+                              href={linkPath(
+                                `/vendor/trips/${encodeURIComponent(row.tripId)}?companyId=${encodeURIComponent(companyId)}`,
+                              )}
+                              className="inline-flex items-center gap-1.5 rounded-full bg-[#FACC15] px-4 py-1.5 text-xs font-semibold text-[#0F172A] shadow-2xs transition hover:bg-[#eab308]"
                             >
-                              <MoreHorizontal className="size-4" />
-                            </button>
-                          </div>
-                        </td>
-                      </StaggerRow>
-                    ))}
-            </tbody>
-          </table>
+                              Request Payout <ArrowRight className="size-3.5" />
+                            </Link>
+                          ) : row.tripId ? (
+                            <Link
+                              href={linkPath(
+                                `/vendor/trips/${encodeURIComponent(row.tripId)}?companyId=${encodeURIComponent(companyId)}`,
+                              )}
+                              className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-slate-300 hover:bg-slate-50"
+                            >
+                              <Eye className="size-3.5" /> View Trip
+                            </Link>
+                          ) : (
+                            <span className="text-xs text-slate-400">—</span>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => downloadStatement([row])}
+                            className="grid size-8 place-items-center rounded-full text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+                            aria-label={`Download CSV for ${row.tripRef}`}
+                            title="Download row statement CSV"
+                          >
+                            <MoreVertical className="size-4" />
+                          </button>
+                        </div>
+                      </td>
+                    </StaggerRow>
+                  ))
+                )}
+              </tbody>
+            </table>
           </AsyncSection>
         </div>
       </section>
 
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
-        <section className="rounded-3xl border border-slate-200/80 bg-white p-5 shadow-sm">
-          <div className="mb-4 flex items-center justify-between gap-2">
-            <h3 className="text-base font-semibold text-[#0F172A]">Payment trends</h3>
-            <span className="text-xs font-medium text-slate-500">Settled amount</span>
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+        <section className="rounded-3xl border border-slate-200/75 bg-white p-5 shadow-[0_14px_40px_-28px_rgba(15,23,42,0.28)] sm:p-6">
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
+            <h3 className="flex items-center gap-2.5 text-base font-bold text-[#0F172A]">
+              <span className="grid size-8 place-items-center rounded-xl border border-[#FACC15]/25 bg-[#FFFBEB] text-[#CA8A04]">
+                <TrendingUp className="size-4" />
+              </span>
+              Payment Trends
+            </h3>
+            <div className="relative">
+              <select
+                aria-label="Payment trend metric"
+                value={trendMetric}
+                onChange={(e) => setTrendMetric(e.target.value as "AMOUNT" | "COUNT")}
+                className="h-8 appearance-none rounded-full border border-slate-200 bg-white py-0 pl-3.5 pr-8 text-xs font-semibold text-slate-700 focus-visible:border-[#FACC15] focus-visible:outline-none"
+              >
+                <option value="AMOUNT">Settled Amount</option>
+                <option value="COUNT">Settled Trips</option>
+              </select>
+              <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 size-3.5 -translate-y-1/2 text-slate-400" />
+            </div>
           </div>
-          <div className="flex h-40 items-end gap-2">
-            {trend.length === 0 ? (
-              <p className="text-sm text-slate-500">Settled payments will appear here by month.</p>
-            ) : (
-              trend.map((bar, idx) => (
-                <div key={bar.label} className="flex flex-1 flex-col items-center gap-1">
-                  <div
-                    className={cn(
-                      "w-full rounded-t-lg",
-                      idx === trend.length - 1 ? "bg-[#FACC15]" : "bg-[#FACC15]/30",
-                    )}
-                    style={{ height: `${Math.max(16, (bar.amount / bar.max) * 120)}px` }}
-                  />
-                  <span className="text-[10px] font-medium text-slate-500">{bar.label}</span>
+
+          {trend.length === 0 ? (
+            <div className="grid h-40 place-items-center rounded-2xl border border-dashed border-slate-200 bg-slate-50/50 px-4 text-center">
+              <p className="text-sm text-slate-500">
+                Settled payments will appear here by month.
+              </p>
+            </div>
+          ) : (
+            <div className="flex gap-3">
+              <div className="flex h-36 flex-col justify-between pb-1 text-right text-[11px] font-medium tabular-nums text-slate-400">
+                {yAxisTicks.map((tick, idx) => (
+                  <span key={`y-${idx}-${tick}`}>
+                    {trendMetric === "AMOUNT"
+                      ? tick === 0
+                        ? "₹0"
+                        : formatInr(String(tick))
+                      : String(tick)}
+                  </span>
+                ))}
+              </div>
+              <div className="relative flex-1">
+                <div className="pointer-events-none absolute inset-x-0 top-0 flex h-36 flex-col justify-between">
+                  {yAxisTicks.map((tick, idx) => (
+                    <div key={`grid-${idx}-${tick}`} className="w-full border-b border-slate-100" />
+                  ))}
                 </div>
-              ))
-            )}
-          </div>
+                <div className="relative z-10 flex h-36 items-end gap-2.5 px-1 sm:gap-4">
+                  {trend.map((bar, idx) => {
+                    const value = trendMetric === "AMOUNT" ? bar.amount : bar.count;
+                    const max = Math.max(1, maxTrendValue);
+                    const pct = Math.max(10, Math.round((value / max) * 100));
+                    const isLatest = idx === trend.length - 1;
+                    return (
+                      <div key={bar.label} className="flex h-full flex-1 flex-col items-center justify-end gap-2">
+                        <div className="flex h-full w-full items-end justify-center">
+                          <div
+                            className={cn(
+                              "w-full max-w-[38px] rounded-t-lg transition-all",
+                              isLatest
+                                ? "bg-gradient-to-t from-[#FACC15] to-[#EAB308] shadow-2xs"
+                                : "bg-gradient-to-t from-[#FEF3C7] to-[#FDE047]/80 hover:to-[#FACC15]",
+                            )}
+                            style={{ height: `${pct}%` }}
+                            title={
+                              trendMetric === "AMOUNT"
+                                ? `${bar.label}: ${formatInr(String(bar.amount))}`
+                                : `${bar.label}: ${bar.count} ${bar.count === 1 ? "trip" : "trips"}`
+                            }
+                          />
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+                <div className="mt-2 flex items-center gap-2.5 px-1 sm:gap-4">
+                  {trend.map((bar) => (
+                    <span
+                      key={bar.label}
+                      className="flex-1 text-center text-[11px] font-medium text-slate-500"
+                    >
+                      {bar.label}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
         </section>
 
-        <section className="rounded-3xl border border-slate-200/80 bg-white p-5 shadow-sm">
-          <h3 className="text-base font-semibold text-[#0F172A]">How payments work</h3>
-          <ol className="mt-4 space-y-4 text-sm text-slate-600">
-            <li className="flex gap-3">
-              <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-slate-100 text-[#0F172A]">
-                <Truck className="size-4" />
+        <section className="flex flex-col justify-between rounded-3xl border border-slate-200/75 bg-white p-5 shadow-[0_14px_40px_-28px_rgba(15,23,42,0.28)] sm:p-6">
+          <h3 className="flex items-center gap-2.5 text-base font-bold text-[#0F172A]">
+            <span className="grid size-8 place-items-center rounded-xl border border-[#FACC15]/25 bg-[#FFFBEB] text-[#CA8A04]">
+              <Wallet className="size-4" />
+            </span>
+            How Payments Work?
+          </h3>
+
+          <ol className="mt-6 grid grid-cols-1 gap-4 text-center sm:grid-cols-[1fr_auto_1fr_auto_1fr] sm:items-start sm:gap-2">
+            <li className="flex flex-col items-center gap-2">
+              <span className="grid size-12 place-items-center rounded-full border border-[#FDE68A]/70 bg-[#FFFBEB] text-[#CA8A04]">
+                <Truck className="size-5" />
               </span>
-              <span>
-                <span className="block font-semibold text-[#0F172A]">Complete trip</span>
-                Execute the load and upload POD from assigned trips.
-              </span>
-            </li>
-            <li className="flex gap-3">
-              <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-slate-100 text-[#0F172A]">
-                <FileText className="size-4" />
-              </span>
-              <span>
-                <span className="block font-semibold text-[#0F172A]">Invoice &amp; verify</span>
-                Operations verifies delivery and approves the payable.
+              <span className="text-sm font-bold text-[#0F172A]">Complete Trip</span>
+              <span className="text-xs leading-relaxed text-slate-500">
+                Execute the load as per TMS.
               </span>
             </li>
-            <li className="flex gap-3">
-              <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-slate-100 text-[#0F172A]">
-                <Wallet className="size-4" />
+
+            <li aria-hidden className="hidden justify-center pt-4 text-slate-300 sm:flex">
+              <ArrowRight className="size-4" />
+            </li>
+
+            <li className="flex flex-col items-center gap-2">
+              <span className="grid size-12 place-items-center rounded-full border border-[#FDE68A]/70 bg-[#FFFBEB] text-[#CA8A04]">
+                <FileText className="size-5" />
               </span>
-              <span>
-                <span className="block font-semibold text-[#0F172A]">Get paid</span>
-                Settlements post to your registered vendor account in TMS.
+              <span className="text-sm font-bold text-[#0F172A]">Invoice &amp; Verify</span>
+              <span className="text-xs leading-relaxed text-slate-500">
+                Trip is verified and approved.
+              </span>
+            </li>
+
+            <li aria-hidden className="hidden justify-center pt-4 text-slate-300 sm:flex">
+              <ArrowRight className="size-4" />
+            </li>
+
+            <li className="flex flex-col items-center gap-2">
+              <span className="grid size-12 place-items-center rounded-full border border-[#FDE68A]/70 bg-[#FFFBEB] text-[#CA8A04]">
+                <IndianRupee className="size-5" />
+              </span>
+              <span className="text-sm font-bold text-[#0F172A]">Get Paid</span>
+              <span className="text-xs leading-relaxed text-slate-500">
+                Amount is settled to your registered account.
               </span>
             </li>
           </ol>

@@ -1,5 +1,6 @@
 "use client";
 
+import { ArrowRight, Zap } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { AuctionBidHistorySheet } from "@/components/bids/auction-bid-history-sheet";
@@ -7,7 +8,7 @@ import { useAuctionRealtime } from "@/hooks/useAuctionRealtime";
 import { Button } from "@/components/ui/button";
 import type { AuctionPriceDropEvent } from "@/lib/auction/events";
 import { withBasePath } from "@/lib/env";
-import { formatInr } from "@/lib/format";
+import { formatInr, formatRelative } from "@/lib/format";
 
 type BidHistoryRow = {
   eventKey: string;
@@ -22,6 +23,7 @@ type VendorAuctionLiveLeaderboardProps = {
   auctionId: string;
   vendorCompanyId: string;
   initialLowestPrice: number | null;
+  variant?: "table" | "activity";
   onHistoryUpdate?: (
     rows: BidHistoryRow[],
     currentLowestPrice: number | null,
@@ -67,6 +69,7 @@ export function VendorAuctionLiveLeaderboard({
   auctionId,
   vendorCompanyId,
   initialLowestPrice,
+  variant = "table",
   onHistoryUpdate,
 }: VendorAuctionLiveLeaderboardProps) {
   const [bidHistory, setBidHistory] = useState<BidHistoryRow[]>([]);
@@ -215,6 +218,73 @@ export function VendorAuctionLiveLeaderboard({
   }, [bidHistory, displayLowest]);
 
   const recentBids = bidHistory.slice(0, 5);
+
+  if (variant === "activity") {
+    const activityRows = bidHistory.slice(0, 3);
+    return (
+      <section className="overflow-hidden rounded-3xl bg-[linear-gradient(145deg,#0B132B,#132146)] p-5 text-white shadow-[0_18px_45px_-28px_rgba(11,19,43,0.75)]">
+        <div className="flex items-center justify-between gap-2">
+          <h3 className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-white">
+            <Zap className="size-4 text-[#FACC15]" aria-hidden />
+            Live Bid Activity ({bidHistory.length})
+          </h3>
+          {bidHistory.length > 0 ? (
+            <button
+              type="button"
+              onClick={() => setHistorySheetOpen(true)}
+              className="inline-flex items-center gap-1 text-xs font-semibold text-slate-300 transition hover:text-[#FACC15]"
+            >
+              View All <ArrowRight className="size-3" aria-hidden />
+            </button>
+          ) : null}
+        </div>
+
+        {historyError ? (
+          <p className="mt-3 text-xs text-rose-300">{historyError}</p>
+        ) : activityRows.length === 0 ? (
+          <p className="mt-3 text-xs text-slate-400">No bids recorded yet.</p>
+        ) : (
+          <ul className="mt-3.5 space-y-2.5">
+            {activityRows.map((row) => {
+              const isLowest = lowestBidAmount != null && row.bidAmount === lowestBidAmount;
+              const rel = formatRelative(row.occurredAt);
+              return (
+                <li
+                  key={row.eventKey}
+                  className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2 text-xs"
+                >
+                  <div className="flex min-w-0 items-center gap-2">
+                    <span
+                      className={
+                        isLowest
+                          ? "size-2 shrink-0 rounded-full bg-[#FACC15]"
+                          : "size-2 shrink-0 rounded-full bg-slate-400"
+                      }
+                    />
+                    <span className="truncate font-semibold text-slate-200">
+                      {isLowest ? "L1" : row.vendorName}
+                    </span>
+                    <span className="font-mono font-bold tabular-nums text-white">
+                      {formatInr(String(row.bidAmount))}
+                    </span>
+                  </div>
+                  <span className="shrink-0 tabular-nums text-slate-400">
+                    {rel || formatTime(row.occurredAt)}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+
+        <AuctionBidHistorySheet
+          open={historySheetOpen}
+          onOpenChange={setHistorySheetOpen}
+          rows={bidHistory}
+        />
+      </section>
+    );
+  }
 
   return (
     <div className="space-y-2">

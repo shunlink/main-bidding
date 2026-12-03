@@ -30,10 +30,8 @@ export function AuthFormPanel({
             <BrandMark
               persona={persona}
               subtitle={portalSubtitle}
-              markVariant={isClient ? "building" : "truck"}
-              showRegistered
               interactive={false}
-              className="mb-5 border-b border-white/10 pb-5 text-white [&_.text-muted-foreground]:text-[#c4cad4] [&_span]:text-white"
+              className="mb-5 w-full border-b border-white/10 pb-5"
             />
             <h1 className="text-2xl font-bold tracking-tight text-white sm:text-[1.65rem]">{title}</h1>
             {description ? (

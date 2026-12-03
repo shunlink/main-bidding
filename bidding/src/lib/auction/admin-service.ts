@@ -6,6 +6,7 @@ import {
   assertValidBidDurationHours,
   isAuctionPastClose,
 } from "@/lib/auction/auction-close-schedule";
+import { closeDueAuctions } from "@/lib/auction/close-due-auctions";
 import { nextAuctionStatusForAction } from "@/lib/auction/lifecycle";
 import {
   openingBidSkipNote,
@@ -1133,6 +1134,7 @@ function toAdminRequirementDetail(row: AdminRequirementDetailRow): AdminRequirem
 export async function getAdminRequirementById(
   requirementId: string,
 ): Promise<{ requirement: AdminRequirementDetail }> {
+  await closeDueAuctions({ limit: 20 });
   const normalizedId = requirementId.trim();
   const row = await prisma.loadRequirement.findUnique({
     where: { id: normalizedId },
@@ -1235,6 +1237,7 @@ export async function enqueueCuratedAwardHandoff(
 export async function listActiveAdminRequirements(): Promise<{
   requirements: AdminActiveRequirementListItem[];
 }> {
+  await closeDueAuctions({ limit: 50 });
   const rows = await prisma.loadRequirement.findMany({
     where: {
       status: { in: [...ADMIN_ACTIVE_REQUIREMENT_STATUSES] },

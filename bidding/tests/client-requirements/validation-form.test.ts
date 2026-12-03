@@ -34,4 +34,12 @@ describe("validateRequirementForm", () => {
     const result = validateRequirementForm(validFill);
     assert.equal(result.success, true);
   });
+
+  it("accepts hours and minutes duration on arrange pickup within", () => {
+    const result = validateRequirementForm({
+      ...validFill,
+      timing: { ...validFill.timing, bidDurationHours: 2.5 },
+    });
+    assert.equal(result.success, true);
+  });
 });

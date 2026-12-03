@@ -2,25 +2,35 @@
 
 import {
   ArrowLeft,
+  ArrowRight,
   Building2,
   Camera,
+  CheckCircle2,
   Loader2,
   Truck,
+  Upload,
   UserRound,
   Wallet,
 } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useMemo, useState } from "react";
 
+import { RouteSummaryInline } from "@/components/bidding/route-visual";
 import { VendorTripLiveTracking } from "@/components/vendor/vendor-trip-live-tracking";
 import { Button } from "@/components/ui/button";
 import { StatusPill, humanizeStatus, toneForStatus } from "@/components/ui/status-pill";
 import { AttentionAlert } from "@/components/motion/focus-attention";
-import { VendorTripProgressStepper } from "@/components/vendor/vendor-trip-progress-stepper";
+import {
+  VendorTripProgressStepper,
+  type TripMilestoneAt,
+} from "@/components/vendor/vendor-trip-progress-stepper";
 import { messageFromApiBody, parseJsonBody } from "@/lib/api/client-fetch";
+import { clientAssets } from "@/lib/client-assets";
 import { compactRouteFromSummary } from "@/lib/client-requirements/mappers";
+import { HERO_NAVY_SWEEP_CARD } from "@/lib/hero-gradients";
 import { formatInr } from "@/lib/format";
 import { linkPath, withBasePath } from "@/lib/env";
+import { cn } from "@/lib/utils";
 
 type DriverInfo = {
   name?: string;
@@ -66,6 +76,7 @@ type TripDetail = {
     recordedAt?: string;
   } | null;
   podUpload?: { allowed: boolean; message: string };
+  milestoneAt?: TripMilestoneAt | null;
   advance?: {
     request: AdvanceRequest | null;
     canRequestAdvance?: boolean;
@@ -211,12 +222,20 @@ export function VendorTripDetailClient({
 
   return (
     <div className="space-y-5">
-      <Link
-        href={linkPath(tripsListPath)}
-        className="inline-flex items-center gap-1 text-xs font-semibold text-slate-600 transition hover:text-[#0F172A]"
-      >
-        <ArrowLeft className="size-3.5" /> Assigned trips
-      </Link>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <Link
+          href={linkPath(tripsListPath)}
+          className="inline-flex items-center gap-1.5 rounded-full border border-slate-200/90 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-700 shadow-2xs transition hover:border-slate-300 hover:bg-slate-50 hover:text-[#0F172A]"
+        >
+          <ArrowLeft className="size-3.5" /> Back to Assigned Trips
+        </Link>
+        <StatusPill
+          tone={toneForStatus(status)}
+          pulse={/IN_TRANSIT|TRANSIT|DISPATCHED|IN_PROGRESS/i.test(`${status ?? ""}`)}
+        >
+          {humanizeStatus(status)}
+        </StatusPill>
+      </div>
 
       {reloadError ? (
         <AttentionAlert tone="warning">
@@ -231,29 +250,66 @@ export function VendorTripDetailClient({
         </AttentionAlert>
       ) : null}
 
-      <header className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm sm:p-6">
-        <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">Trip reference</p>
-        <h2 className="mt-0.5 text-2xl font-bold tracking-tight text-[#0F172A]">{title}</h2>
-        <p className="mt-1 text-sm font-semibold text-[#0F172A]">{route}</p>
-        <div className="mt-3">
-          <StatusPill
-            tone={toneForStatus(status)}
-            pulse={/IN_TRANSIT|TRANSIT|DISPATCHED|IN_PROGRESS/i.test(`${status ?? ""}`)}
-          >
-            {humanizeStatus(status)}
-          </StatusPill>
-        </div>
-        {awaitingTrip ? (
-          <AttentionAlert tone="warning" className="mt-4">
-            Your load is assigned in operations. The trip (LR) will appear here once placement is
-            confirmed — you can then request advances, track movement, and upload POD.
-          </AttentionAlert>
-        ) : null}
-      </header>
+      <section className="overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-[0_20px_50px_-28px_rgba(11,19,43,0.45)]">
+        <div className="relative overflow-hidden bg-[#0B132B] px-6 py-6 text-white sm:px-7 sm:py-7">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={clientAssets.bannerTruck}
+            alt=""
+            className="pointer-events-none absolute inset-0 h-full w-full object-cover object-[78%_54%] opacity-90 saturate-[1.06]"
+          />
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-0"
+            style={{ background: HERO_NAVY_SWEEP_CARD }}
+          />
+          <div className="relative z-10 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center rounded-full border border-white/15 bg-white/15 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-[#FACC15] backdrop-blur-sm">
+                  Trip ID · {title}
+                </span>
+                <span className="inline-flex items-center rounded-full border border-white/15 bg-white/10 px-2.5 py-1 text-[11px] font-medium text-white/90 backdrop-blur-sm">
+                  {humanizeStatus(status)}
+                </span>
+              </div>
+              <h2 className="mt-3 text-2xl font-bold tracking-tight text-white sm:text-[1.85rem]">
+                <RouteSummaryInline summary={route} />
+              </h2>
+              <p className="mt-1.5 text-xs text-slate-200/85">
+                {clientName}
+                {detail.vehicle ? ` · ${detail.vehicle}` : ""}
+              </p>
+            </div>
 
-      <section className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm sm:p-5">
-        <VendorTripProgressStepper step={progressStep} className="max-w-3xl" />
+            {vendorRate != null ? (
+              <div className="w-fit shrink-0 rounded-2xl border border-white/15 bg-white/10 px-4 py-2.5 backdrop-blur-md sm:text-right">
+                <p className="text-[10px] font-semibold uppercase tracking-wider text-[#FACC15]">
+                  Your Freight
+                </p>
+                <p className="mt-0.5 text-xl font-bold tabular-nums text-white sm:text-2xl">
+                  {formatInr(String(vendorRate))}
+                </p>
+              </div>
+            ) : null}
+          </div>
+        </div>
+
+        <div className="border-t border-slate-100 bg-white px-5 py-5 sm:px-7">
+          <VendorTripProgressStepper
+            step={progressStep}
+            milestones={detail.milestoneAt}
+            className="max-w-none"
+          />
+        </div>
       </section>
+
+      {awaitingTrip ? (
+        <AttentionAlert tone="warning">
+          Your load is assigned in operations. The trip (LR) will appear here once placement is
+          confirmed — you can then request advances, track movement, and upload POD.
+        </AttentionAlert>
+      ) : null}
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <SummaryCard icon={Building2} label="Client" value={clientName} />
@@ -268,7 +324,7 @@ export function VendorTripDetailClient({
         />
         <SummaryCard
           icon={Wallet}
-          label="Your freight"
+          label="Your Freight"
           value={vendorRate != null ? formatInr(String(vendorRate)) : "—"}
         />
         <SummaryCard
@@ -282,87 +338,122 @@ export function VendorTripDetailClient({
         />
       </div>
 
-      {!awaitingTrip ? (
-        <VendorTripLiveTracking
-          tripId={apiTripId}
-          companyId={companyId}
-          rawTripStatus={rawStatus}
-          initialPing={detail.latestPing}
-        />
-      ) : null}
-
-      <section className="space-y-3 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
-        <h3 className="flex items-center gap-2 text-base font-bold text-[#0F172A]">
-          <Wallet className="size-4 text-[#CA8A04]" /> Request advance
-        </h3>
-        {activeAdvance && !canRequestAdvance ? (
-          <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700">
-            <p className="font-medium">
-              {activeAdvance.requestNumber ?? "Advance"} · {humanizeStatus(activeAdvance.status)}
-            </p>
-            {activeAdvance.requestedAmount != null ? (
-              <p className="mt-1 text-muted-foreground">
-                Requested {formatInr(String(activeAdvance.requestedAmount))}
-              </p>
-            ) : null}
-          </div>
-        ) : null}
-        {canRequestAdvance && !awaitingTrip ? (
-          <form className="space-y-3" onSubmit={(e) => void submitAdvance(e)}>
-            <label className="block text-xs font-medium">
-              Amount (INR)
-              <input
-                type="number"
-                min={0}
-                step="0.01"
-                value={advanceAmount}
-                onChange={(e) => setAdvanceAmount(e.target.value)}
-                className="mt-1 block h-11 w-full max-w-xs rounded-xl border border-slate-200 bg-white px-3 text-sm focus-visible:border-[#FACC15]/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FACC15]/25"
-              />
-            </label>
-            <label className="block text-xs font-medium">
-              Remarks
-              <textarea
-                value={advanceRemarks}
-                onChange={(e) => setAdvanceRemarks(e.target.value)}
-                rows={2}
-                className="mt-1 block w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm focus-visible:border-[#FACC15]/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FACC15]/25"
-              />
-            </label>
-            <Button type="submit" variant="brand" disabled={advanceBusy}>
-              {advanceBusy ? <Loader2 className="animate-spin" /> : null}
-              Submit advance request
-            </Button>
-          </form>
-        ) : (
-          <p className="text-sm text-slate-600">
-            {advanceBlockedReason ??
-              (activeAdvance
-                ? "An advance request is already in progress for this trip."
-                : "Advance is not available for this trip status yet.")}
-          </p>
+      <div
+        className={cn(
+          "grid grid-cols-1 gap-5",
+          !awaitingTrip && "lg:grid-cols-[minmax(0,1.25fr)_minmax(340px,1fr)] lg:items-start",
         )}
-        {advanceMessage ? (
-          <p className="text-sm text-slate-600">{advanceMessage}</p>
+      >
+        {!awaitingTrip ? (
+          <VendorTripLiveTracking
+            tripId={apiTripId}
+            companyId={companyId}
+            rawTripStatus={rawStatus}
+            initialPing={detail.latestPing}
+          />
         ) : null}
-      </section>
 
-      <section className="space-y-3 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
-        <h3 className="flex items-center gap-2 text-base font-bold text-[#0F172A]">
-          <Camera className="size-4 text-[#CA8A04]" /> Upload POD
-        </h3>
-        <p className="text-xs text-slate-600">
-          {podAllowed
-            ? "Front and back images are required."
-            : podLockedMessage ?? "POD upload unlocks after delivery is confirmed in operations."}
-        </p>
-        {podAllowed && !awaitingTrip ? (
-          <>
-            <PodUploadForm busy={podBusy} onSubmit={submitPod} />
-            {podMessage ? <p className="text-sm text-slate-600">{podMessage}</p> : null}
-          </>
-        ) : null}
-      </section>
+        <div className="space-y-5">
+          <section className="space-y-4 rounded-3xl border border-slate-200/75 bg-white p-5 shadow-[0_14px_40px_-28px_rgba(15,23,42,0.25)] sm:p-6">
+            <div className="flex items-center gap-3">
+              <span className="grid size-10 shrink-0 place-items-center rounded-2xl border border-[#FACC15]/30 bg-[#FFFBEB] text-[#CA8A04]">
+                <Wallet className="size-4.5" />
+              </span>
+              <div>
+                <h3 className="text-base font-bold text-[#0F172A]">Request Advance</h3>
+                <p className="text-xs text-slate-500">
+                  Request trip advance settlement directly from operations.
+                </p>
+              </div>
+            </div>
+
+            {activeAdvance && !canRequestAdvance ? (
+              <div className="rounded-2xl border border-slate-200/80 bg-slate-50/80 p-3.5 text-sm text-slate-700">
+                <p className="font-semibold text-[#0F172A]">
+                  {activeAdvance.requestNumber ?? "Advance"} · {humanizeStatus(activeAdvance.status)}
+                </p>
+                {activeAdvance.requestedAmount != null ? (
+                  <p className="mt-1 text-xs font-medium text-slate-600 tabular-nums">
+                    Requested {formatInr(String(activeAdvance.requestedAmount))}
+                  </p>
+                ) : null}
+              </div>
+            ) : null}
+
+            {canRequestAdvance && !awaitingTrip ? (
+              <form className="space-y-3" onSubmit={(e) => void submitAdvance(e)}>
+                <label className="block text-xs font-semibold text-slate-700">
+                  Amount (INR)
+                  <input
+                    type="number"
+                    min={0}
+                    step="0.01"
+                    placeholder="Enter advance amount"
+                    value={advanceAmount}
+                    onChange={(e) => setAdvanceAmount(e.target.value)}
+                    className="mt-1.5 block h-11 w-full rounded-2xl border border-slate-200 bg-white px-3.5 text-sm text-[#0F172A] placeholder:text-slate-400 focus-visible:border-[#FACC15] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FACC15]/25"
+                  />
+                </label>
+                <label className="block text-xs font-semibold text-slate-700">
+                  Remarks
+                  <textarea
+                    value={advanceRemarks}
+                    onChange={(e) => setAdvanceRemarks(e.target.value)}
+                    placeholder="Optional note for accounts team"
+                    rows={2}
+                    className="mt-1.5 block w-full rounded-2xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-[#0F172A] placeholder:text-slate-400 focus-visible:border-[#FACC15] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FACC15]/25"
+                  />
+                </label>
+                <Button
+                  type="submit"
+                  className="h-10 rounded-full bg-[#FACC15] px-5 text-xs font-semibold text-[#0F172A] shadow-2xs hover:bg-[#eab308]"
+                  disabled={advanceBusy}
+                >
+                  {advanceBusy ? <Loader2 className="size-3.5 animate-spin" /> : null}
+                  Submit Advance Request
+                  <ArrowRight className="size-3.5" />
+                </Button>
+              </form>
+            ) : (
+              <p className="rounded-2xl border border-dashed border-slate-200 bg-slate-50/70 px-4 py-3 text-xs font-medium text-slate-600">
+                {advanceBlockedReason ??
+                  (activeAdvance
+                    ? "An advance request is already in progress for this trip."
+                    : "Advance is not available for this trip status yet.")}
+              </p>
+            )}
+
+            {advanceMessage ? (
+              <p className="text-xs font-medium text-slate-700">{advanceMessage}</p>
+            ) : null}
+          </section>
+
+          <section className="space-y-4 rounded-3xl border border-slate-200/75 bg-white p-5 shadow-[0_14px_40px_-28px_rgba(15,23,42,0.25)] sm:p-6">
+            <div className="flex items-center gap-3">
+              <span className="grid size-10 shrink-0 place-items-center rounded-2xl border border-[#FACC15]/30 bg-[#FFFBEB] text-[#CA8A04]">
+                <Camera className="size-4.5" />
+              </span>
+              <div>
+                <h3 className="text-base font-bold text-[#0F172A]">Upload POD</h3>
+                <p className="text-xs text-slate-500">
+                  {podAllowed
+                    ? "Front and back proof-of-delivery copies are required."
+                    : podLockedMessage ?? "POD upload unlocks after delivery is confirmed in operations."}
+                </p>
+              </div>
+            </div>
+
+            {podAllowed && !awaitingTrip ? (
+              <>
+                <PodUploadForm busy={podBusy} onSubmit={submitPod} />
+                {podMessage ? (
+                  <p className="text-xs font-medium text-slate-700">{podMessage}</p>
+                ) : null}
+              </>
+            ) : null}
+          </section>
+        </div>
+      </div>
     </div>
   );
 }
@@ -377,13 +468,13 @@ function SummaryCard({
   value: string;
 }) {
   return (
-    <div className="flex items-start gap-3 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm">
-      <div className="rounded-xl bg-[#FFF7ED] p-2 text-[#EA580C]">
-        <Icon className="size-4" />
-      </div>
+    <div className="flex items-center gap-3.5 rounded-2xl border border-slate-200/75 bg-white p-4 shadow-[0_8px_28px_-20px_rgba(15,23,42,0.18)] transition hover:border-[#FACC15]/45">
+      <span className="grid size-11 shrink-0 place-items-center rounded-2xl border border-[#FACC15]/30 bg-[#FFFBEB] text-[#CA8A04]">
+        <Icon className="size-4.5" />
+      </span>
       <div className="min-w-0">
-        <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">{label}</p>
-        <p className="mt-0.5 text-sm font-semibold text-[#0F172A]">{value}</p>
+        <p className="text-[11px] font-medium text-slate-500">{label}</p>
+        <p className="mt-0.5 truncate text-sm font-bold text-[#0F172A]">{value}</p>
       </div>
     </div>
   );
@@ -406,27 +497,54 @@ function PodUploadForm({
         if (front && back) onSubmit(front, back);
       }}
     >
-      <label className="block text-xs font-medium">
-        Front
+      <label className="flex cursor-pointer items-center justify-between gap-3 rounded-2xl border border-dashed border-slate-200 bg-slate-50/60 px-4 py-3 text-xs transition hover:border-[#FACC15] hover:bg-[#FFFBEB]/40">
+        <span className="min-w-0">
+          <span className="block font-semibold text-[#0F172A]">Front Side</span>
+          <span className="mt-0.5 block truncate text-slate-500">
+            {front ? front.name : "Select image or PDF"}
+          </span>
+        </span>
+        {front ? (
+          <CheckCircle2 className="size-4 shrink-0 text-emerald-600" />
+        ) : (
+          <Upload className="size-4 shrink-0 text-slate-400" />
+        )}
         <input
           type="file"
           accept="image/*,application/pdf"
-          className="mt-1 block w-full text-sm"
+          className="sr-only"
           onChange={(e) => setFront(e.target.files?.[0] ?? null)}
         />
       </label>
-      <label className="block text-xs font-medium">
-        Back
+
+      <label className="flex cursor-pointer items-center justify-between gap-3 rounded-2xl border border-dashed border-slate-200 bg-slate-50/60 px-4 py-3 text-xs transition hover:border-[#FACC15] hover:bg-[#FFFBEB]/40">
+        <span className="min-w-0">
+          <span className="block font-semibold text-[#0F172A]">Back Side</span>
+          <span className="mt-0.5 block truncate text-slate-500">
+            {back ? back.name : "Select image or PDF"}
+          </span>
+        </span>
+        {back ? (
+          <CheckCircle2 className="size-4 shrink-0 text-emerald-600" />
+        ) : (
+          <Upload className="size-4 shrink-0 text-slate-400" />
+        )}
         <input
           type="file"
           accept="image/*,application/pdf"
-          className="mt-1 block w-full text-sm"
+          className="sr-only"
           onChange={(e) => setBack(e.target.files?.[0] ?? null)}
         />
       </label>
-      <Button type="submit" variant="brand" disabled={busy || !front || !back}>
-        {busy ? <Loader2 className="animate-spin" /> : null}
+
+      <Button
+        type="submit"
+        className="h-10 rounded-full bg-[#FACC15] px-5 text-xs font-semibold text-[#0F172A] shadow-2xs hover:bg-[#eab308]"
+        disabled={busy || !front || !back}
+      >
+        {busy ? <Loader2 className="size-3.5 animate-spin" /> : null}
         Submit POD
+        <ArrowRight className="size-3.5" />
       </Button>
     </form>
   );

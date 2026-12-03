@@ -14,9 +14,13 @@ function loginBackgroundSet(prefix: string) {
 }
 
 export const clientAssets = {
+  logoDark: withBasePath("/brand/logo-dark.webp"),
+  logoLight: withBasePath("/brand/logo-light.webp"),
+  loginBackgroundVideo: withBasePath("/auth/login-background.webm"),
   loginBackgroundVendor: loginBackgroundSet("login-background"),
   loginBackgroundClient: loginBackgroundSet("login-background-client"),
   bannerTruck: clientAsset("10_banner_shunlink_truck.webp"),
+  assignedTripsHighway: clientAsset("23_assigned_trips_highway.webp"),
   fleetTruckHero: clientAsset("22_fleet_truck_cutout.webp"),
   fleetTruckThumb: clientAsset("22_fleet_truck_thumb.webp"),
   sidebarGlowWave: clientAsset("21_sidebar_glow_wave.webp"),

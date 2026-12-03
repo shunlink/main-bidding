@@ -2,7 +2,6 @@
 
 import {
   ChevronDown,
-  Layers,
   Loader2,
   MoreVertical,
   Plus,
@@ -19,7 +18,6 @@ import { FleetRowSkeleton } from "@/components/loading/workspace-skeletons";
 import { AttentionAlert } from "@/components/motion/focus-attention";
 import { MotionEmptyState } from "@/components/motion/motion-empty-state";
 import { staggerDelay, transitionListItem } from "@/components/motion/tokens";
-import { ShellTitleIcon } from "@/components/layout/shell-title-icon";
 import { VendorPageShell } from "@/components/layout/vendor-page-shell";
 import { FleetTruckVisual } from "@/components/vendor/fleet-truck-visual";
 import { Button } from "@/components/ui/button";
@@ -34,6 +32,8 @@ import {
   fetchVendorVehicles,
 } from "@/features/vendor/api";
 import type { VendorDriver, VendorVehicle } from "@/features/vendor/types";
+import { clientAssets } from "@/lib/client-assets";
+import { HERO_NAVY_SWEEP_CARD } from "@/lib/hero-gradients";
 import { cn } from "@/lib/utils";
 
 type FleetTab = "TRUCKS" | "DRIVERS";
@@ -41,17 +41,6 @@ type SortKey = "newest" | "name";
 
 function ErrorBanner({ message }: { message: string }) {
   return <AttentionAlert>{message}</AttentionAlert>;
-}
-
-function NumberPlate({ registration }: { registration: string }) {
-  return (
-    <span className="inline-flex overflow-hidden rounded-md border-2 border-stone-900 bg-white text-stone-900 shadow-sm">
-      <span className="flex flex-col items-center justify-center bg-blue-700 px-1 text-[7px] font-bold leading-none text-white">
-        IND
-      </span>
-      <span className="px-2 py-0.5 font-mono text-sm font-bold tracking-[0.12em]">{registration.toUpperCase()}</span>
-    </span>
-  );
 }
 
 export function VendorFleetPage({ companyId }: { companyId: string }) {
@@ -184,10 +173,25 @@ export function VendorFleetPage({ companyId }: { companyId: string }) {
 
   return (
     <VendorPageShell
+      showHero={false}
       eyebrow="Fleet"
-      title="Manage your trucks and drivers for load allocation."
+      title="Fleet"
       contentClassName="space-y-5"
-      titleIcon={<ShellTitleIcon icon={Truck} />}
+      heroChildren={
+        <div className="flex items-center gap-3">
+          <span className="grid size-11 shrink-0 place-items-center rounded-2xl border border-[#FACC15]/30 bg-[#FEF9C3]/75 text-[#CA8A04] shadow-2xs">
+            <Truck className="size-5" strokeWidth={2} />
+          </span>
+          <div className="min-w-0">
+            <h1 className="text-xl font-bold tracking-tight text-[#0F172A] sm:text-2xl">
+              Fleet
+            </h1>
+            <p className="truncate text-xs text-slate-500">
+              Manage your trucks and drivers for load allocation.
+            </p>
+          </div>
+        </div>
+      }
     >
       {error ? <ErrorBanner message={error} /> : null}
       <AnimatePresence>
@@ -197,7 +201,7 @@ export function VendorFleetPage({ companyId }: { companyId: string }) {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
             className={cn(
-              "rounded-lg border px-3 py-2 text-sm",
+              "rounded-xl border px-3.5 py-2.5 text-sm",
               message.tone === "success"
                 ? "border-emerald-200 bg-emerald-50 text-emerald-900"
                 : "border-rose-200 bg-rose-50 text-rose-800",
@@ -209,285 +213,303 @@ export function VendorFleetPage({ companyId }: { companyId: string }) {
         ) : null}
       </AnimatePresence>
 
-      <div className="relative overflow-hidden rounded-3xl border border-[#0B132B] bg-[#0B132B] text-white shadow-lg">
-        <motion.div
+      <div className="relative overflow-hidden rounded-3xl border border-[#0B132B]/85 bg-[#0B132B] text-white shadow-[0_20px_50px_-28px_rgba(11,19,43,0.7)]">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={clientAssets.bannerTruck}
+          alt=""
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover object-[78%_54%] opacity-90 saturate-[1.06]"
+        />
+        <div
           aria-hidden
-          className="pointer-events-none absolute -right-4 bottom-0 top-0 w-[min(100%,22rem)] sm:w-[min(55%,28rem)]"
-          initial={{ opacity: 0, x: 24 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.45, ease: "easeOut" }}
-        >
-          <FleetTruckVisual variant="hero" className="opacity-95 drop-shadow-[0_18px_40px_rgba(0,0,0,0.45)]" />
-        </motion.div>
-        <div className="absolute inset-0 bg-gradient-to-r from-[#0B132B] via-[#0B132B]/92 to-[#0B132B]/15" />
-        <div className="relative z-10 px-6 py-8 sm:py-10">
-          <p className="text-xs font-semibold uppercase tracking-wider text-[#FACC15]">Fleet desk</p>
-          <h2 className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">
-            Manage your <span className="text-[#FACC15]">trucks &amp; drivers</span>
+          className="pointer-events-none absolute inset-0"
+          style={{ background: HERO_NAVY_SWEEP_CARD }}
+        />
+        <div className="relative z-10 px-6 py-7 sm:px-8 sm:py-9">
+          <h2 className="text-2xl font-bold leading-tight tracking-tight sm:text-[2rem]">
+            Manage Your
+            <span className="block text-[#FACC15]">Trucks &amp; Drivers</span>
           </h2>
-          <p className="mt-2 max-w-lg text-sm text-slate-300">
+          <p className="mt-2.5 max-w-md text-sm leading-relaxed text-slate-200/85">
             Keep your fleet details updated and ready for future load allocations.
           </p>
         </div>
       </div>
 
-      <section className="overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-[0_18px_50px_-32px_rgba(15,23,42,0.35)]">
-        <header className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-4 py-4 sm:px-5">
-          <div className="flex gap-2">
-            <button
-              type="button"
-              onClick={() => {
-                setTab("TRUCKS");
-                setSearch("");
-              }}
-              className={cn(
-                "inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold transition",
-                tab === "TRUCKS"
-                  ? "bg-[#FACC15] text-[#0F172A]"
-                  : "border border-slate-200 bg-white text-slate-600 hover:bg-slate-50",
-              )}
-            >
-              <Truck className="size-3.5" /> Trucks
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setTab("DRIVERS");
-                setSearch("");
-              }}
-              className={cn(
-                "inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold transition",
-                tab === "DRIVERS"
-                  ? "bg-[#FACC15] text-[#0F172A]"
-                  : "border border-slate-200 bg-white text-slate-600 hover:bg-slate-50",
-              )}
-            >
-              <Users className="size-3.5" /> Drivers
-            </button>
-          </div>
-          {tab === "TRUCKS" ? (
-            <Button
-              type="button"
-              className="rounded-full bg-[#FACC15] text-[#0F172A] hover:bg-[#eab308]"
-              onClick={() => setShowAddTruck((v) => !v)}
-            >
-              <Plus className="size-4" /> Add truck
-            </Button>
-          ) : (
-            <Button
-              type="button"
-              className="rounded-full bg-[#FACC15] text-[#0F172A] hover:bg-[#eab308]"
-              onClick={() => setShowAddDriver((v) => !v)}
-            >
-              <Plus className="size-4" /> Add driver
-            </Button>
-          )}
-        </header>
-
-        {tab === "TRUCKS" && showAddTruck ? (
-          <form
-            onSubmit={handleAddVehicle}
-            className="grid gap-3 border-b border-slate-100 bg-slate-50/80 p-4 sm:grid-cols-[1fr_1fr_auto] sm:items-end sm:px-5"
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-2.5">
+          <button
+            type="button"
+            onClick={() => {
+              setTab("TRUCKS");
+              setSearch("");
+            }}
+            className={cn(
+              "inline-flex items-center gap-2 rounded-2xl px-5 py-2.5 text-sm font-semibold transition",
+              tab === "TRUCKS"
+                ? "bg-[#FACC15] text-[#0F172A] shadow-2xs"
+                : "border border-slate-200/90 bg-white text-slate-700 shadow-2xs hover:bg-slate-50",
+            )}
           >
-            <Input
-              label="Registration"
-              name="registration"
-              placeholder="MH12AB1234"
-              required
-              className="font-mono uppercase"
-            />
-            <div className="space-y-1.5">
-              <label htmlFor="vehicleType" className="text-[13px] font-medium text-[#0F172A]">
-                Body type
-              </label>
-              <select
-                id="vehicleType"
-                name="vehicleType"
-                className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm focus-visible:border-[#FACC15] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FACC15]/25"
-                defaultValue=""
-              >
-                <option value="">Select…</option>
-                {VEHICLE_TYPES.map((type) => (
-                  <option key={type} value={type}>
-                    {VEHICLE_TYPE_LABELS[type]}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <Button
-              type="submit"
-              className="h-11 rounded-full bg-[#FACC15] text-[#0F172A] hover:bg-[#eab308]"
-              disabled={saving === "vehicle"}
-            >
-              {saving === "vehicle" ? <Loader2 className="animate-spin" /> : <Plus />}
-              Save truck
-            </Button>
-          </form>
-        ) : null}
-
-        {tab === "DRIVERS" && showAddDriver ? (
-          <form
-            onSubmit={handleAddDriver}
-            className="grid gap-3 border-b border-slate-100 bg-slate-50/80 p-4 sm:grid-cols-2 sm:px-5"
+            <Truck className="size-4" /> Trucks
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setTab("DRIVERS");
+              setSearch("");
+            }}
+            className={cn(
+              "inline-flex items-center gap-2 rounded-2xl px-5 py-2.5 text-sm font-semibold transition",
+              tab === "DRIVERS"
+                ? "bg-[#FACC15] text-[#0F172A] shadow-2xs"
+                : "border border-slate-200/90 bg-white text-slate-700 shadow-2xs hover:bg-slate-50",
+            )}
           >
-            <Input label="Full name" name="fullName" placeholder="Ramesh Kumar" required />
-            <Input label="Phone" name="phone" placeholder="10-digit mobile" />
-            <Input label="Licence no." name="licenseNo" placeholder="MH1220190012345" className="font-mono" />
-            <Button
-              type="submit"
-              className="h-11 rounded-full bg-[#FACC15] text-[#0F172A] hover:bg-[#eab308] sm:col-span-2 sm:w-fit"
-              disabled={saving === "driver"}
-            >
-              {saving === "driver" ? <Loader2 className="animate-spin" /> : <Plus />}
-              Save driver
-            </Button>
-          </form>
-        ) : null}
+            <Users className="size-4" /> Drivers
+          </button>
+        </div>
 
-        <div className="flex flex-wrap items-end gap-3 border-b border-slate-100 px-4 py-4 sm:px-5">
-          <div className="relative min-w-[200px] flex-1">
-            <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
-            <input
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder={
-                tab === "TRUCKS"
-                  ? "Search by registration no. or body type"
-                  : "Search by name, phone or licence"
-              }
-              className="h-10 w-full rounded-full border border-slate-200 bg-slate-50/80 pl-10 pr-4 text-sm focus-visible:border-[#FACC15]/50 focus-visible:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FACC15]/25"
-            />
+        {tab === "TRUCKS" ? (
+          <Button
+            type="button"
+            className="h-10 rounded-full bg-[#FACC15] px-5 text-sm font-semibold text-[#0F172A] shadow-2xs hover:bg-[#eab308]"
+            onClick={() => setShowAddTruck((v) => !v)}
+          >
+            <Plus className="size-4" /> Add Truck
+          </Button>
+        ) : (
+          <Button
+            type="button"
+            className="h-10 rounded-full bg-[#FACC15] px-5 text-sm font-semibold text-[#0F172A] shadow-2xs hover:bg-[#eab308]"
+            onClick={() => setShowAddDriver((v) => !v)}
+          >
+            <Plus className="size-4" /> Add Driver
+          </Button>
+        )}
+      </div>
+
+      {tab === "TRUCKS" && showAddTruck ? (
+        <form
+          onSubmit={handleAddVehicle}
+          className="grid gap-3 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm sm:grid-cols-[1fr_1fr_auto] sm:items-end sm:p-5"
+        >
+          <Input
+            label="Registration"
+            name="registration"
+            placeholder="MH12AB1234"
+            required
+            className="font-mono uppercase"
+          />
+          <div className="space-y-1.5">
+            <label htmlFor="vehicleType" className="text-[13px] font-medium text-[#0F172A]">
+              Body type
+            </label>
+            <select
+              id="vehicleType"
+              name="vehicleType"
+              className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm focus-visible:border-[#FACC15] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FACC15]/25"
+              defaultValue=""
+            >
+              <option value="">Select…</option>
+              {VEHICLE_TYPES.map((type) => (
+                <option key={type} value={type}>
+                  {VEHICLE_TYPE_LABELS[type]}
+                </option>
+              ))}
+            </select>
           </div>
-          {tab === "TRUCKS" ? (
+          <Button
+            type="submit"
+            className="h-11 rounded-full bg-[#FACC15] px-5 text-[#0F172A] hover:bg-[#eab308]"
+            disabled={saving === "vehicle"}
+          >
+            {saving === "vehicle" ? <Loader2 className="animate-spin" /> : <Plus />}
+            Save truck
+          </Button>
+        </form>
+      ) : null}
+
+      {tab === "DRIVERS" && showAddDriver ? (
+        <form
+          onSubmit={handleAddDriver}
+          className="grid gap-3 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm sm:grid-cols-2 sm:p-5"
+        >
+          <Input label="Full name" name="fullName" placeholder="Ramesh Kumar" required />
+          <Input label="Phone" name="phone" placeholder="10-digit mobile" />
+          <Input label="Licence no." name="licenseNo" placeholder="MH1220190012345" className="font-mono" />
+          <Button
+            type="submit"
+            className="h-11 rounded-full bg-[#FACC15] px-5 text-[#0F172A] hover:bg-[#eab308] sm:col-span-2 sm:w-fit"
+            disabled={saving === "driver"}
+          >
+            {saving === "driver" ? <Loader2 className="animate-spin" /> : <Plus />}
+            Save driver
+          </Button>
+        </form>
+      ) : null}
+
+      <div className="flex flex-wrap items-end gap-3">
+        <div className="relative min-w-[220px] flex-1">
+          <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
+          <input
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder={
+              tab === "TRUCKS"
+                ? "Search by registration no. or body type"
+                : "Search by name, phone or licence"
+            }
+            aria-label={tab === "TRUCKS" ? "Search trucks" : "Search drivers"}
+            className="h-11 w-full rounded-2xl border border-slate-200/60 bg-white/30 pl-10 pr-4 text-sm text-[#0F172A] shadow-2xs backdrop-blur-md placeholder:text-slate-500 focus-visible:border-[#FACC15] focus-visible:bg-white/60 focus-visible:outline-none"
+          />
+        </div>
+
+        {tab === "TRUCKS" ? (
+          <div className="space-y-1">
+            <label htmlFor="fleet-body-filter" className="block px-1 text-[11px] font-medium text-slate-500">
+              Body Type
+            </label>
             <div className="relative">
               <select
+                id="fleet-body-filter"
                 aria-label="Body type filter"
                 value={bodyFilter}
                 onChange={(e) => setBodyFilter(e.target.value)}
-                className="h-10 appearance-none rounded-full border border-slate-200 bg-white py-0 pl-3 pr-8 text-xs font-semibold text-slate-700"
+                className="h-11 min-w-[9.5rem] appearance-none rounded-2xl border border-slate-200/90 bg-white py-0 pl-4 pr-9 text-xs font-semibold text-[#0F172A] shadow-2xs focus-visible:border-[#FACC15] focus-visible:outline-none"
               >
-                <option value="ALL">All types</option>
+                <option value="ALL">All Types</option>
                 {VEHICLE_TYPES.map((type) => (
                   <option key={type} value={type}>
                     {VEHICLE_TYPE_LABELS[type]}
                   </option>
                 ))}
               </select>
-              <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 size-3.5 -translate-y-1/2 text-slate-400" />
-            </div>
-          ) : null}
-          <div className="flex items-center gap-2 text-xs font-semibold text-slate-600">
-            <Layers className="size-3.5 text-slate-400" />
-            <div className="relative">
-              <select
-                aria-label="Sort fleet"
-                value={sort}
-                onChange={(e) => setSort(e.target.value as SortKey)}
-                className="h-10 appearance-none rounded-full border border-slate-200 bg-white py-0 pl-3 pr-8 text-xs font-semibold text-[#0F172A]"
-              >
-                <option value="newest">Newest first</option>
-                <option value="name">{tab === "TRUCKS" ? "Registration A–Z" : "Name A–Z"}</option>
-              </select>
-              <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 size-3.5 -translate-y-1/2 text-slate-400" />
+              <ChevronDown className="pointer-events-none absolute right-3 top-1/2 size-3.5 -translate-y-1/2 text-slate-500" />
             </div>
           </div>
-        </div>
+        ) : null}
 
-        <ul className="space-y-3 p-4 sm:p-5">
-          {tab === "TRUCKS" ? (
-            vehicles === null ? (
-              <FleetRowSkeleton count={3} />
-            ) : filteredVehicles.length === 0 ? (
-              <li>
-                <MotionEmptyState
-                  title="No trucks match your filters"
-                  description="Add a truck to get started."
-                />
-              </li>
-            ) : (
-              filteredVehicles.map((vehicle, idx) => {
-                const bodyLabel = vehicle.vehicleType
-                  ? (VEHICLE_TYPE_LABELS[vehicle.vehicleType as keyof typeof VEHICLE_TYPE_LABELS] ??
-                    vehicle.vehicleType)
-                  : "Body type not set";
-                return (
-                  <motion.li
-                    key={vehicle.id}
-                    initial={{ opacity: 0, y: 6 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ ...transitionListItem, delay: staggerDelay(idx) }}
-                  >
-                    <article className="flex flex-wrap items-center gap-4 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm transition hover:border-[#FACC15]/35">
-                      <span className="relative flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-slate-200/80 bg-gradient-to-br from-slate-50 via-white to-slate-100 p-1">
-                        <FleetTruckVisual variant="thumb" className="scale-110" />
-                      </span>
-                      <div className="min-w-0 flex-1">
-                        <NumberPlate registration={vehicle.registration} />
-                        <p className="mt-2 text-sm font-semibold text-[#0F172A]">{bodyLabel}</p>
-                      </div>
-                      <div className="hidden items-center gap-2 text-xs font-medium text-slate-600 sm:flex">
-                        <Truck className="size-4 text-[#CA8A04]" />
-                        {bodyLabel}
-                      </div>
-                      <StatusPill tone={vehicle.isActive ? "success" : "muted"}>
-                        {vehicle.isActive ? "Active" : "Inactive"}
-                      </StatusPill>
-                      <button
-                        type="button"
-                        className="grid size-9 place-items-center rounded-full text-slate-400 hover:bg-slate-100"
-                        aria-label="More options"
-                      >
-                        <MoreVertical className="size-4" />
-                      </button>
-                    </article>
-                  </motion.li>
-                );
-              })
-            )
-          ) : drivers === null ? (
-            <FleetRowSkeleton count={2} tall={false} />
-          ) : filteredDrivers.length === 0 ? (
-            <li>
+        <div className="space-y-1">
+          <label htmlFor="fleet-sort-filter" className="block px-1 text-[11px] font-medium text-slate-500">
+            Sort by
+          </label>
+          <div className="relative">
+            <select
+              id="fleet-sort-filter"
+              aria-label="Sort fleet"
+              value={sort}
+              onChange={(e) => setSort(e.target.value as SortKey)}
+              className="h-11 min-w-[9.5rem] appearance-none rounded-2xl border border-slate-200/90 bg-white py-0 pl-4 pr-9 text-xs font-semibold text-[#0F172A] shadow-2xs focus-visible:border-[#FACC15] focus-visible:outline-none"
+            >
+              <option value="newest">Newest First</option>
+              <option value="name">{tab === "TRUCKS" ? "Registration A–Z" : "Name A–Z"}</option>
+            </select>
+            <ChevronDown className="pointer-events-none absolute right-3 top-1/2 size-3.5 -translate-y-1/2 text-slate-500" />
+          </div>
+        </div>
+      </div>
+
+      <ul className="space-y-3">
+        {tab === "TRUCKS" ? (
+          vehicles === null ? (
+            <FleetRowSkeleton count={3} />
+          ) : filteredVehicles.length === 0 ? (
+            <li className="rounded-3xl border border-slate-200/80 bg-white p-6">
               <MotionEmptyState
-                title="No drivers match your filters"
-                description="Add a driver to your fleet."
+                title="No trucks match your filters"
+                description="Add a truck to get started."
               />
             </li>
           ) : (
-            filteredDrivers.map((driver, idx) => (
-              <motion.li
-                key={driver.id}
-                initial={{ opacity: 0, y: 6 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ ...transitionListItem, delay: staggerDelay(idx) }}
-              >
-                <article className="flex flex-wrap items-center gap-4 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm transition hover:border-[#FACC15]/35">
-                  <span className="grid size-14 shrink-0 place-items-center rounded-xl bg-[#FACC15]/15 text-[#0F172A]">
-                    <UserRound className="size-6" />
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <p className="text-base font-bold text-[#0F172A]">{driver.fullName}</p>
-                    <p className="mt-0.5 text-sm text-slate-600">
-                      {[driver.phone, driver.licenseNo].filter(Boolean).join(" · ") ||
-                        "No contact details"}
-                    </p>
-                  </div>
-                  <StatusPill tone={driver.isActive ? "success" : "muted"}>
-                    {driver.isActive ? "Active" : "Inactive"}
-                  </StatusPill>
+            filteredVehicles.map((vehicle, idx) => {
+              const bodyLabel = vehicle.vehicleType
+                ? (VEHICLE_TYPE_LABELS[vehicle.vehicleType as keyof typeof VEHICLE_TYPE_LABELS] ??
+                  vehicle.vehicleType)
+                : "Body type not set";
+              return (
+                <motion.li
+                  key={vehicle.id}
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ ...transitionListItem, delay: staggerDelay(idx) }}
+                >
+                  <article className="flex flex-wrap items-center gap-4 rounded-2xl border border-slate-200/75 bg-white px-5 py-3.5 shadow-[0_8px_28px_-20px_rgba(15,23,42,0.18)] transition hover:border-[#FACC15]/45 hover:shadow-[0_14px_34px_-22px_rgba(15,23,42,0.22)]">
+                    <span className="relative flex h-14 w-24 shrink-0 items-center justify-center overflow-hidden">
+                      <FleetTruckVisual variant="thumb" className="scale-105" />
+                    </span>
+                    <div className="min-w-[9rem] flex-1 sm:max-w-[16rem]">
+                      <p className="font-mono text-base font-bold tracking-tight text-[#0F172A]">
+                        {vehicle.registration.toUpperCase()}
+                      </p>
+                      <p className="mt-0.5 text-xs font-medium text-slate-500">{bodyLabel}</p>
+                    </div>
+                    <div className="hidden min-w-0 flex-1 items-center gap-2.5 border-l border-slate-100 pl-6 text-sm font-medium text-slate-700 sm:flex">
+                      <Truck className="size-4 shrink-0 text-slate-600" />
+                      <span className="truncate">{bodyLabel}</span>
+                    </div>
+                    <div className="ml-auto flex items-center gap-2.5">
+                      {!vehicle.isActive ? (
+                        <StatusPill tone="muted">Inactive</StatusPill>
+                      ) : null}
+                      <button
+                        type="button"
+                        className="grid size-9 place-items-center rounded-full border border-slate-100 bg-slate-50/70 text-slate-500 transition hover:bg-slate-100 hover:text-slate-800"
+                        aria-label={`More options for ${vehicle.registration}`}
+                      >
+                        <MoreVertical className="size-4" />
+                      </button>
+                    </div>
+                  </article>
+                </motion.li>
+              );
+            })
+          )
+        ) : drivers === null ? (
+          <FleetRowSkeleton count={2} tall={false} />
+        ) : filteredDrivers.length === 0 ? (
+          <li className="rounded-3xl border border-slate-200/80 bg-white p-6">
+            <MotionEmptyState
+              title="No drivers match your filters"
+              description="Add a driver to your fleet."
+            />
+          </li>
+        ) : (
+          filteredDrivers.map((driver, idx) => (
+            <motion.li
+              key={driver.id}
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ ...transitionListItem, delay: staggerDelay(idx) }}
+            >
+              <article className="flex flex-wrap items-center gap-4 rounded-2xl border border-slate-200/75 bg-white px-5 py-3.5 shadow-[0_8px_28px_-20px_rgba(15,23,42,0.18)] transition hover:border-[#FACC15]/45 hover:shadow-[0_14px_34px_-22px_rgba(15,23,42,0.22)]">
+                <span className="grid size-12 shrink-0 place-items-center rounded-xl border border-[#FACC15]/30 bg-[#FFFBEB] text-[#CA8A04]">
+                  <UserRound className="size-5" />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="text-base font-bold text-[#0F172A]">{driver.fullName}</p>
+                  <p className="mt-0.5 text-xs font-medium text-slate-500">
+                    {[driver.phone, driver.licenseNo].filter(Boolean).join(" · ") ||
+                      "No contact details"}
+                  </p>
+                </div>
+                <div className="ml-auto flex items-center gap-2.5">
+                  {!driver.isActive ? (
+                    <StatusPill tone="muted">Inactive</StatusPill>
+                  ) : null}
                   <button
                     type="button"
-                    className="grid size-9 place-items-center rounded-full text-slate-400 hover:bg-slate-100"
-                    aria-label="More options"
+                    className="grid size-9 place-items-center rounded-full border border-slate-100 bg-slate-50/70 text-slate-500 transition hover:bg-slate-100 hover:text-slate-800"
+                    aria-label={`More options for ${driver.fullName}`}
                   >
                     <MoreVertical className="size-4" />
                   </button>
-                </article>
-              </motion.li>
-            ))
-          )}
-        </ul>
-      </section>
+                </div>
+              </article>
+            </motion.li>
+          ))
+        )}
+      </ul>
     </VendorPageShell>
   );
 }

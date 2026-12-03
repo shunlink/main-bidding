@@ -25,6 +25,8 @@ export function buildListQueryString(query: RequirementsListQuery): string {
   params.set("search", query.search);
   params.set("status", query.status);
   params.set("vehicleType", query.vehicleType);
+  if (query.pickupFrom) params.set("pickupFrom", query.pickupFrom);
+  if (query.pickupTo) params.set("pickupTo", query.pickupTo);
   params.set("sortBy", query.sortBy);
   params.set("sortDir", query.sortDir);
   params.set("page", String(query.page));

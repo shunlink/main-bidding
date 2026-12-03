@@ -5,6 +5,7 @@ import {
   Building2,
   Gauge,
   HandCoins,
+  HelpCircle,
   LayoutDashboard,
   LayoutGrid,
   LogOut,
@@ -26,6 +27,7 @@ import { BrandMark } from "@/components/layout/brand-mark";
 import { ClientAssetImage } from "@/components/ui/client-asset-image";
 import type { BiddingNavItem, NavIconKey, Persona } from "@/components/layout/workspace-nav";
 import { clientAssets } from "@/lib/client-assets";
+import { SIDEBAR_WAVE_MASK } from "@/lib/hero-gradients";
 import { cn } from "@/lib/utils";
 
 const ICONS: Record<NavIconKey, ComponentType<{ className?: string }>> = {
@@ -43,6 +45,7 @@ const ICONS: Record<NavIconKey, ComponentType<{ className?: string }>> = {
   vendorHome: Warehouse,
   verify: BadgeCheck,
   onboarding: Building2,
+  faq: HelpCircle,
 };
 
 type SidebarProps = {
@@ -86,7 +89,8 @@ export function AppSidebar({ nav, persona, brandHref, user, signOutAction }: Sid
           />
           <div
             aria-hidden
-            className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#0B132B]/96 via-[#0B132B]/78 to-[#0B132B]/28"
+            className="pointer-events-none absolute inset-0"
+            style={{ background: SIDEBAR_WAVE_MASK }}
           />
         </>
       ) : null}
@@ -220,7 +224,7 @@ export function MobileNav({
   return (
     <div
       className={cn(
-        "relative overflow-hidden border-b lg:hidden",
+        "relative shrink-0 overflow-hidden border-b lg:hidden",
         persona === "client" || persona === "vendor"
           ? "border-[#0B132B] bg-[#0B132B] text-white"
           : "border-border bg-surface",

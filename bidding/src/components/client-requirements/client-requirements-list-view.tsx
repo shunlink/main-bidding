@@ -3,12 +3,11 @@
 import {
   Calendar,
   ChevronDown,
-  Filter,
-  Layers,
   Package,
   Plus,
   Search,
   Truck,
+  X,
 } from "lucide-react";
 import type { ReactNode } from "react";
 
@@ -159,37 +158,12 @@ export function ClientRequirementsListView({
                 onChange={(event) => onSearchChange(event.target.value)}
                 placeholder="Search by lane, cargo, requirement ID…"
                 aria-label="Search requirements"
-                className="flex h-10 w-full items-center rounded-full border border-slate-200/90 bg-white py-2 pl-10 pr-4 text-xs text-slate-700 shadow-[0_1px_3px_rgba(0,0,0,0.02)] placeholder:text-slate-400 focus-visible:border-[#FACC15] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FACC15]/30"
+                className="flex h-10 w-full items-center rounded-full border border-slate-200/60 bg-white/30 py-2 pl-10 pr-4 text-xs text-slate-700 shadow-[0_1px_3px_rgba(0,0,0,0.02)] backdrop-blur-md placeholder:text-slate-500 focus-visible:border-[#FACC15] focus-visible:bg-white/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FACC15]/30"
               />
             </div>
             <div className="flex flex-wrap items-center gap-2.5">
               <VehicleSelect query={query} onQueryChange={onQueryChange} />
-              <span className="inline-flex items-center gap-2 rounded-full border border-slate-200/90 bg-white px-4 py-2 text-xs font-medium text-slate-500">
-                <Layers className="size-3.5" />
-                Cargo type
-                <ChevronDown className="size-3.5" />
-              </span>
-              <span className="inline-flex items-center gap-2 rounded-full border border-slate-200/90 bg-white px-4 py-2 text-xs font-medium text-slate-500">
-                <Calendar className="size-3.5" />
-                Pickup date
-                <ChevronDown className="size-3.5" />
-              </span>
-              <button
-                type="button"
-                onClick={() => {
-                  onSearchChange("");
-                  onQueryChange({
-                    search: "",
-                    status: "ALL",
-                    vehicleType: "ALL",
-                    page: 1,
-                  });
-                }}
-                className="inline-flex items-center gap-2 rounded-full border border-slate-200/90 bg-white px-4 py-2 text-xs font-medium text-slate-700 hover:border-slate-300"
-              >
-                <Filter className="size-3.5" />
-                Filters
-              </button>
+              <PickupDateRangePair query={query} onQueryChange={onQueryChange} />
             </div>
           </div>
 
@@ -199,7 +173,7 @@ export function ClientRequirementsListView({
             </p>
           ) : null}
 
-          <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-[0_2px_12px_rgba(15,23,42,0.03)]">
+          <div className="overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-[0_18px_50px_-32px_rgba(15,23,42,0.35)]">
             <ShipperRequirementsTable
               companyId={companyId}
               items={result.items}
@@ -260,15 +234,15 @@ function VehicleSelect({
   onQueryChange: (patch: Partial<RequirementsListQuery>) => void;
 }) {
   return (
-    <label className="inline-flex items-center gap-2 rounded-full border border-slate-200/90 bg-white px-3 py-2 text-xs font-medium text-slate-700">
-      <Truck className="size-3.5 shrink-0 text-slate-500" />
-      <span className="hidden sm:inline">Vehicle type</span>
+    <label className="relative inline-flex items-center gap-2 rounded-full border border-slate-200/90 bg-white py-2 pl-3.5 pr-8 text-xs font-medium text-slate-700 shadow-[0_1px_3px_rgba(0,0,0,0.02)]">
+      <Truck className="size-3.5 shrink-0 text-slate-500" aria-hidden />
+      <span className="hidden sm:inline text-slate-500">Vehicle type</span>
       <select
         value={query.vehicleType}
         onChange={(e) =>
           onQueryChange({ vehicleType: e.target.value as VehicleType | "ALL", page: 1 })
         }
-        className="max-w-[7.5rem] cursor-pointer border-0 bg-transparent text-xs font-medium text-slate-700 focus:outline-none"
+        className="max-w-[8rem] appearance-none cursor-pointer border-0 bg-transparent pr-1 text-xs font-medium text-slate-800 focus:outline-none"
       >
         <option value="ALL">All</option>
         {VEHICLE_TYPES.map((type) => (
@@ -277,8 +251,77 @@ function VehicleSelect({
           </option>
         ))}
       </select>
-      <ChevronDown className="size-3.5 text-slate-400" />
+      <ChevronDown
+        className="pointer-events-none absolute right-3 top-1/2 size-3.5 -translate-y-1/2 text-slate-400"
+        aria-hidden
+      />
     </label>
+  );
+}
+
+function PickupDateRangePair({
+  query,
+  onQueryChange,
+}: {
+  query: RequirementsListQuery;
+  onQueryChange: (patch: Partial<RequirementsListQuery>) => void;
+}) {
+  const hasRange = Boolean(query.pickupFrom || query.pickupTo);
+  return (
+    <div className="inline-flex flex-wrap items-center gap-2 rounded-full border border-slate-200/90 bg-white px-3.5 py-1.5 text-xs font-medium text-slate-700 shadow-[0_1px_3px_rgba(0,0,0,0.02)]">
+      <Calendar className="size-3.5 shrink-0 text-slate-500" aria-hidden />
+      <label className="inline-flex items-center gap-1.5">
+        <span className="text-[11px] font-medium text-slate-500">From</span>
+        <input
+          type="date"
+          aria-label="Pickup date from"
+          value={query.pickupFrom ?? ""}
+          max={query.pickupTo || undefined}
+          onChange={(e) =>
+            onQueryChange({
+              pickupFrom: e.target.value || undefined,
+              page: 1,
+            })
+          }
+          className="cursor-pointer border-0 bg-transparent text-xs font-medium text-slate-800 focus:outline-none"
+        />
+      </label>
+      <span className="text-slate-300" aria-hidden>
+        –
+      </span>
+      <label className="inline-flex items-center gap-1.5">
+        <span className="text-[11px] font-medium text-slate-500">To</span>
+        <input
+          type="date"
+          aria-label="Pickup date to"
+          value={query.pickupTo ?? ""}
+          min={query.pickupFrom || undefined}
+          onChange={(e) =>
+            onQueryChange({
+              pickupTo: e.target.value || undefined,
+              page: 1,
+            })
+          }
+          className="cursor-pointer border-0 bg-transparent text-xs font-medium text-slate-800 focus:outline-none"
+        />
+      </label>
+      {hasRange ? (
+        <button
+          type="button"
+          onClick={() =>
+            onQueryChange({
+              pickupFrom: undefined,
+              pickupTo: undefined,
+              page: 1,
+            })
+          }
+          aria-label="Clear pickup date window"
+          className="grid size-5 place-items-center rounded-full text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+        >
+          <X className="size-3" />
+        </button>
+      ) : null}
+    </div>
   );
 }
 

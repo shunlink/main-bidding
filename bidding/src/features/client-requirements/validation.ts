@@ -1,9 +1,6 @@
 import { z } from "zod";
 
-import {
-  MIN_BID_DURATION_HOURS,
-  PICKUP_CLOSE_BUFFER_HOURS,
-} from "@/lib/auction/auction-close-schedule";
+import { MIN_BID_DURATION_HOURS } from "@/lib/auction/auction-close-schedule";
 
 import { deriveRequirementTitle } from "./derive-requirement-title";
 import { REQUIREMENT_STATUSES, VEHICLE_TYPES } from "./types";
@@ -29,13 +26,12 @@ const timingSchema = z
     pickupAt: z.string().min(1, "Pickup date and time is required"),
     deliveryBy: z.string().optional(),
     bidDurationHours: z.coerce
-      .number({ invalid_type_error: "Bid window hours is required" })
-      .int("Bid window must be a whole number of hours")
+      .number({ invalid_type_error: "Pickup confirmation time is required" })
       .min(
         MIN_BID_DURATION_HOURS,
-        `Bid window must be at least ${MIN_BID_DURATION_HOURS} hours`,
+        `Please allow at least ${MIN_BID_DURATION_HOURS} hours to arrange pickup`,
       )
-      .max(168, "Bid window cannot exceed 168 hours (1 week)"),
+      .max(168, "Cannot exceed 168 hours (1 week)"),
   })
   .superRefine((value, ctx) => {
     const pickup = Date.parse(value.pickupAt);
@@ -55,13 +51,11 @@ const timingSchema = z
         path: ["pickupAt"],
       });
     }
-    const minPickupMs =
-      now +
-      (value.bidDurationHours + PICKUP_CLOSE_BUFFER_HOURS) * MS_PER_HOUR;
+    const minPickupMs = now + value.bidDurationHours * MS_PER_HOUR;
     if (pickup < minPickupMs) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
-        message: `Pickup must be at least ${value.bidDurationHours + PICKUP_CLOSE_BUFFER_HOURS} hours from now (bid window + 1h buffer before pickup)`,
+        message: `Pickup time must be at least ${value.bidDurationHours} hours from now`,
         path: ["pickupAt"],
       });
     }
@@ -234,6 +228,14 @@ export const listQuerySchema = z.object({
   search: z.string(),
   status: z.union([z.literal("ALL"), z.enum(REQUIREMENT_STATUSES)]),
   vehicleType: z.union([z.literal("ALL"), z.enum(VEHICLE_TYPES)]),
+  pickupFrom: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/)
+    .optional(),
+  pickupTo: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/)
+    .optional(),
   sortBy: z.enum(["pickupAt", "updatedAt", "status"]),
   sortDir: z.enum(["asc", "desc"]),
   page: z.number().int().positive(),

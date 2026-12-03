@@ -14,6 +14,7 @@ import { motion } from "motion/react";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 
+import { RouteSummaryInline } from "@/components/bidding/route-visual";
 import { TableRowsSkeleton } from "@/components/loading/workspace-skeletons";
 import { Skeleton } from "@/components/ui/skeleton";
 import { AttentionAlert, FocusCta } from "@/components/motion/focus-attention";
@@ -256,7 +257,7 @@ export function VendorDashboardHome({ companyId }: { companyId: string }) {
             variant="outline"
             className="rounded-full border-white/30 bg-white/10 text-white hover:bg-white/20"
           >
-            <Link href={linkPath("/onboarding")}>
+            <Link href={linkPath("/faq")}>
               <CirclePlay className="size-4" /> How it works
             </Link>
           </Button>
@@ -475,11 +476,12 @@ function LoadOpportunitiesTable({
                   className="border-t border-slate-100 hover:bg-slate-50/60"
                 >
                   <td className="px-3 py-3 pl-4 align-middle sm:pl-5">
-                    <span className="flex min-w-0 items-center gap-1.5 font-semibold text-[#0F172A]">
+                    <span
+                      className="flex min-w-0 items-center gap-1.5 font-semibold text-[#0F172A]"
+                      title={row.route}
+                    >
                       <Route className="size-3.5 shrink-0 text-[#EAB308]" strokeWidth={2.25} aria-hidden />
-                      <span className="truncate" title={row.route}>
-                        {row.route}
-                      </span>
+                      <RouteSummaryInline summary={row.route} className="min-w-0" />
                     </span>
                   </td>
                   <td className="px-2 py-3 align-middle">
