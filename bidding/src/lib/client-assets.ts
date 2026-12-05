@@ -7,9 +7,6 @@ function clientAsset(file: string) {
 function loginBackgroundSet(prefix: string) {
   return {
     webp: withBasePath(`/auth/${prefix}.webp`),
-    webp1920: withBasePath(`/auth/${prefix}-1920.webp`),
-    webp2560: withBasePath(`/auth/${prefix}-2560.webp`),
-    avif: withBasePath(`/auth/${prefix}.avif`),
   } as const;
 }
 
